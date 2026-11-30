@@ -290,8 +290,10 @@ class BrandScopeTests(TestCase):
         self.client.logout()
         sign_in = self.client.get(reverse("wagtailadmin_login"))
         self.assertContains(sign_in, "Sign in")
-        self.assertContains(sign_in, "automex.webp")
-        self.assertContains(sign_in, "infinity.webp")
+        self.assertContains(sign_in, "Website Admin")
+        self.assertNotContains(sign_in, "automex.webp")
+        self.assertNotContains(sign_in, "infinity.webp")
+        self.assertNotContains(sign_in, "login-language")
         login = self.client.post(reverse("wagtailadmin_login"), {
             "username": account.username, "password": "unrelated-password-29573",
         })
@@ -331,6 +333,9 @@ class BrandScopeTests(TestCase):
         self.assertContains(invalid, f'value="{username}"')
         self.assertNotContains(invalid, "wrong-test-password")
 
-        valid = client.post(login_url, {**post_data, "username": username, "password": "unique-test-password"})
+        valid = client.post(login_url, {
+            **post_data, "username": username, "password": "unique-test-password", "remember": "on",
+        })
         self.assertRedirects(valid, account_url)
+        self.assertFalse(client.session.get_expire_at_browser_close())
         self.assertEqual(client.get(reverse("workspace_brand_details", args=["infinity"])).status_code, 403)

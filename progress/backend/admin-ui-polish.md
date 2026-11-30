@@ -168,3 +168,9 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 - The [workspace selector](../../backend/brands/admin_views.py) offers authorized companies. New and legacy All brands sessions default to Automex when accessible and to Infinity for Infinity-only staff. Explicit company choices stay selected through reloads.
 - The dashboard and its drilldowns use the selected company and its role permissions. Authorized cross-company list filters remain separate from the header.
 - All 49 Django tests passed on disposable PostgreSQL. Chromium verified the default, the two choices for an Owner, switching, and reload persistence at 1440, 390, and 320 px.
+
+### 2026-11-30 · AUI-20 · Complete
+
+- Redesigned the [shared sign-in template](../../backend/templates/wagtailadmin/login.html) and [responsive stylesheet](../../backend/static/workspace/login.css). Removed both logos and the English badge. The Website Admin panel and form sit side by side on wider screens and stack on phones. The form uses Wagtail’s username label and groups Remember me and Forgot password above the full-width submit button.
+- All 49 Django tests passed on disposable PostgreSQL. Chromium verified the layout at 1440, 768, 390, and 320 px, with no horizontal overflow. Checked keyboard order and visible focus, required fields, invalid credentials, password-reset navigation, and successful sign-in to the requested page. Django coverage also verified the Remember me session. The local development sign-in route returned HTTP 200.
+- The [desktop preview](admin-ui-polish/follow-up/20-sign-in-desktop.png) and [mobile preview](admin-ui-polish/follow-up/20-sign-in-mobile.png) are stored locally under the existing Git ignore rules.
