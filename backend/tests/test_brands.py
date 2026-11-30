@@ -104,6 +104,37 @@ class BrandScopeTests(TestCase):
         self.assertEqual(self.client.get(infinity).status_code, 200)
         self.assertEqual(self.client.get(reverse("workspace_staff_list")).status_code, 200)
 
+    def test_workspace_shell_brand_and_account_navigation(self):
+        self.client.force_login(self.owner)
+        home = reverse("workspace_home")
+        account = reverse("wagtailadmin_account")
+        logout = reverse("wagtailadmin_logout")
+        document = BeautifulSoup(self.client.get(home).content, "html.parser")
+        wordmark = document.select_one(".workspace-product .wordmark")
+        self.assertEqual(wordmark.get_text(strip=True), "All brands")
+        self.assertIsNotNone(wordmark.select_one('use[href="#workspace-icon-globe"]'))
+        navigation = document.select_one("#workspace-navigation")
+        inquiries = navigation.find("a", href=reverse("workspace_inbox"))
+        self.assertEqual(inquiries.find_next_sibling("a")["href"], reverse("workspace_staff_list"))
+        footer = navigation.select_one(".workspace-nav-footer")
+        self.assertEqual(footer.select_one("summary").get_text(strip=True), "Settings")
+        self.assertIsNotNone(footer.select_one(f'form[method="post"][action="{logout}"] use[href="#workspace-icon-log-out"]'))
+        menu = document.select_one(".workspace-account-menu")
+        self.assertEqual(menu.select_one(f'a[href="{account}#account-profile-details"]').get_text(strip=True), "Profile")
+        self.assertEqual(menu.select_one(f'a[href="{account}"]').get_text(strip=True), "Account")
+        self.assertTrue(menu.find("a", href=reverse("workspace_brand_details", args=["automex"])))
+
+        for brand, name in (("automex", "Automex"), ("infinity", "Infinity")):
+            self.client.post(reverse("workspace_select_brand"), {"brand": brand})
+            document = BeautifulSoup(self.client.get(home).content, "html.parser")
+            wordmark = document.select_one(".workspace-product .wordmark")
+            self.assertEqual(wordmark.get_text(strip=True), name)
+            self.assertTrue(wordmark.img["src"].endswith(f"/{brand}-mark.webp"))
+            self.assertEqual(document.select_one(".brand-picker .workspace-brand-switch").get_text(strip=True), name)
+            self.assertIsNotNone(document.select_one(
+                f'.workspace-account-menu a[href="{reverse("workspace_brand_details", args=[brand])}"]'
+            ))
+
     def test_users_and_access_is_an_owner_sidebar_section(self):
         self.client.force_login(self.owner)
         staff_url = reverse("workspace_staff_list")
@@ -198,6 +229,8 @@ class BrandScopeTests(TestCase):
         self.assertFalse(profile.approved_notifications)
         self.assertTrue(self.owner.check_password("account-change-test-right"))
         self.assertContains(self.client.get(account), f'src="{photo_url}"')
+        home = BeautifulSoup(self.client.get(reverse("workspace_home")).content, "html.parser")
+        self.assertEqual(home.select_one(".account-control .workspace-avatar img")["src"], photo_url)
         photo = self.client.get(photo_url)
         self.assertEqual(photo.status_code, 200)
         self.assertEqual(photo["Content-Type"], "image/png")

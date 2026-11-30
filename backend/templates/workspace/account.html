@@ -26,7 +26,7 @@
         {% for tab, panels in panels_by_tab.items %}
             <div id="account-{{ tab.name|cautious_slugify }}" class="workspace-panel-stack" data-account-panel>
                 {% for panel, form in panels %}
-                    <section class="workspace-glass workspace-form-panel">
+                    <section class="workspace-glass workspace-form-panel"{% if panel.name == 'name_email' %} id="account-profile-details"{% endif %}>
                         <h2>{{ panel.title }}</h2>
                         {% if panel.help_text %}<p class="workspace-form-muted">{{ panel.help_text }}</p>{% endif %}
                         {% if form %}

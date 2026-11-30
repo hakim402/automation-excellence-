@@ -51,6 +51,7 @@ def workspace_context(request):
     active_roles = [assignments for code, assignments in roles.items() if active in ("all", code)]
     return {
         "workspace_brand": active,
+        "workspace_brand_name": next(option["name"] for option in options if option["code"] == active),
         "brand_options": options,
         "active_brand": active,
         "is_owner": is_owner(request.user),

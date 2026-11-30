@@ -146,3 +146,9 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Rebuilt [Account](../../backend/templates/workspace/account.html) in the shared admin shell on the existing URL. It reuses Wagtail account panels, form validation, preference storage, and password updates, with branded tabs and form controls. The [account view](../../backend/brands/account.py) serves uploaded photos under the signed-in user’s account and supports removal.
 - Nine brand and access tests passed on disposable PostgreSQL, including profile and locale updates, notification preferences, invalid and successful password changes, session continuity, avatar upload and removal, and scoped staff access. Chromium passed 1440, 390, and 320 px checks for navigation, tab keyboard controls, and validation focus. [Desktop](admin-ui-polish/follow-up/15-account-desktop.png) · [Mobile](admin-ui-polish/follow-up/15-account-mobile.png)
+
+### 2026-11-30 · AUI-16 · Complete
+
+- Updated the [shared shell](../../backend/templates/workspace/base.html) to show the selected brand’s name and mark, with a globe for All brands. Moved Users & Access below Inquiries and placed the logout button alongside Settings in the sidebar footer.
+- Made the brand selector borderless. The avatar opens Profile, Account, Settings, and Log out. Both logout controls share the Wagtail POST form. Profiles with an uploaded photo display it in the header.
+- Thirteen brand and dashboard tests passed on disposable PostgreSQL. Chromium verified brand switching, keyboard use, profile photo and menu actions, navigation order, and logout at 1440, 390, and 320 px. Desktop and mobile review images are stored locally under [follow-up](admin-ui-polish/follow-up/) and excluded by `.gitignore`.

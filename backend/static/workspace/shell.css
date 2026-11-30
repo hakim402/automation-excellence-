@@ -106,15 +106,12 @@
 }
 
 .workspace-account,
-.workspace-language,
 .workspace-brand-label {
     display: inline-flex;
     align-items: center;
     gap: .4375rem;
 }
 
-.workspace-account { gap: 1.5rem; }
-.workspace-language { font-size: .75rem; font-weight: 650; }
 .workspace-brand-label img { object-fit: contain; flex: none; mix-blend-mode: multiply; }
 
 .workspace .workspace-control {
@@ -161,7 +158,8 @@
 .workspace-popover summary, .workspace-settings > summary { list-style: none; cursor: pointer; }
 .workspace-popover summary::-webkit-details-marker, .workspace-settings > summary::-webkit-details-marker { display: none; }
 .workspace-popover summary > .workspace-icon:last-child { margin-inline-start: .0625rem; }
-.workspace-popover[open] summary > .workspace-icon:last-child { transform: rotate(180deg); }
+.workspace-popover[open] > summary > .workspace-icon:last-child,
+.workspace-settings[open] > summary > .workspace-icon:last-child { transform: rotate(180deg); }
 
 .workspace-popover-panel {
     position: absolute;
@@ -177,7 +175,7 @@
 
 .workspace-popover-panel.popover-end { inset-inline: auto 0; }
 
-.workspace .workspace-popover-panel :is(button, a) {
+.workspace .workspace-popover-panel :is(button, a, .workspace-settings > summary) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -195,10 +193,30 @@
     text-decoration: none;
 }
 
-.workspace .workspace-popover-panel :is(button, a):hover,
+.workspace .workspace-popover-panel :is(button, a, .workspace-settings > summary):hover,
 .workspace .workspace-popover-panel [aria-current] { color: #164e89; background: #e7f0fa; }
 
-.workspace .account-control { padding: 0; gap: .75rem; border-color: transparent; background: transparent; }
+.workspace :is(.workspace-brand-switch, .account-control) {
+    border: 0;
+    background: transparent;
+}
+
+.workspace .workspace-brand-switch { padding-inline: 0; }
+.workspace .account-control { padding: 0; border-radius: 50%; }
+.workspace-avatar img {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.workspace .workspace-popover-panel.workspace-account-menu :is(a, button, summary) { justify-content: start; }
+.workspace .workspace-account-menu .workspace-icon { color: var(--muted); }
+.workspace .workspace-account-menu .workspace-settings > a {
+    inline-size: auto;
+    margin-inline-start: 1.25rem;
+}
+
 .workspace-avatar {
     display: grid;
     place-items: center;
@@ -242,6 +260,7 @@
 }
 
 .wordmark > span {
+    flex: none;
     display: grid;
     place-items: center;
     inline-size: 2.1875rem;
@@ -251,6 +270,8 @@
     background: #e8f2fc;
     color: var(--blue);
 }
+
+.wordmark img { object-fit: contain; mix-blend-mode: multiply; }
 
 .workspace-nav { display: flex; flex: 1; flex-direction: column; gap: .25rem; }
 
@@ -269,20 +290,36 @@
 }
 
 .workspace-nav .workspace-icon { color: #567291; font-size: 1rem; }
-.workspace-nav a:hover, .workspace-settings > summary:hover { background: #edf4fb; }
+.workspace-nav :is(a, button):hover, .workspace-settings > summary:hover { background: #edf4fb; }
 .workspace-nav a[aria-current] { background: #e4f0fc; border-color: #d0e4f9; color: #164e89; }
 .workspace-nav a[aria-current] .workspace-icon { color: var(--blue); }
 .workspace-settings > summary .workspace-icon:last-child { margin-inline-start: auto; font-size: .75rem; }
 .workspace-settings > a { margin-inline-start: 1rem; }
 .workspace-nav-divider { border: 0; border-block-start: 1px solid #d9e4ee; margin: .625rem .5rem; }
 .workspace-nav-bottom { margin-block-start: auto; }
+.workspace-nav-footer {
+    display: flex;
+    align-items: start;
+    gap: .25rem;
+}
+.workspace-nav-footer > :first-child { flex: 1; min-inline-size: 0; }
+.workspace-nav-footer .workspace-logout {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    border: 0;
+    border-radius: .5625rem;
+    background: transparent;
+    cursor: pointer;
+}
+
 .workspace .workspace-nav-toggle { display: none; }
 
 @media (max-width: 48rem) {
     .workspace .workspace-primary { min-block-size: 2.75rem; }
     .workspace-grid { grid-template: "toolbar" auto "sidebar" auto "main" 1fr / minmax(0, 1fr); }
     .workspace-bar { min-block-size: 3.75rem; }
-    .workspace-account { gap: .625rem; }
     .workspace-sidebar { border-inline-end: 0; border-block-end: 1px solid white; }
     .workspace-sidebar-content { position: static; block-size: auto; padding: .5rem 1rem; overflow: visible; }
     .workspace-product { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -290,7 +327,7 @@
     .workspace .workspace-nav-toggle:not([hidden]) { display: inline-flex; min-block-size: 2.75rem; }
     .workspace-product:has(.workspace-nav-toggle:not([hidden])[aria-expanded="false"]) + .workspace-nav { display: none; }
     .workspace-nav { padding-block-start: .5rem; }
-    .workspace-nav a, .workspace-settings > summary, .workspace .workspace-popover-panel :is(button, a),
+    .workspace-nav a, .workspace-settings > summary, .workspace .workspace-popover-panel :is(button, a, .workspace-settings > summary),
     .workspace-bar summary.workspace-control { min-block-size: 2.75rem; }
 }
 
