@@ -33,6 +33,12 @@ Use a feature title, scope and requirement links, then a numbered list of steps.
 
 Link the plan at the top. Add one entry per attempted or completed step. Include the date, step ID, status, change summary, verification and results, and any remaining work or blocker. Link the relevant files or mockups so the next agent can pick up the work.
 
+## Repository publishing
+
+- Review [`.gitignore`](.gitignore) before staging any frontend or backend change. Keep real environment files, credentials, private documents, database exports, and local review captures out of Git. Publish only sanitized configuration examples and synthetic fixtures.
+- Stage the files for the verified change and inspect the staged paths and diff for secrets or private data. Include the matching plan and progress updates.
+- Commit each verified frontend or backend change and push it to GitHub. Use `origin/main` unless the user specifies a different branch. Preserve unrelated work and report any commit or push blocker.
+
 ## Development rules
 
 - Keep Automex and Infinity independently deployable. Both use the shared backend, with server-side brand and locale checks for content, previews, media, inquiries, and staff access. Keep shared API changes compatible with both frontends.
