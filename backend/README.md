@@ -31,6 +31,32 @@ Generate a distinct random value for each frontend token with `.venv/bin/python 
 
 Run `.venv/bin/python manage.py check` to check the Django configuration and `.venv/bin/python manage.py test` for the backend test suite. Run database tests with local development credentials that can create a disposable PostgreSQL test database.
 
+### Local password-reset email
+
+Local Django prints email to the terminal by default. To send real reset emails as `info@automex.tech`, use Hostinger SMTP at `smtp.hostinger.com` on port `587` with STARTTLS. Set `INQUIRY_SMTP_HOST`, `INQUIRY_SMTP_PORT`, `INQUIRY_SMTP_USER` and `INQUIRY_FROM_EMAIL` in `backend/.env`. Use `info@automex.tech` for the username and sender.
+
+Create a Hostinger app password for local development if available. From `backend/`, run the following in an interactive terminal. The input is hidden and saved to the Git-ignored `.env` with owner-only permissions.
+
+```sh
+.venv/bin/python - <<'PY'
+from getpass import GetPassWarning, getpass
+from pathlib import Path
+import warnings
+from dotenv import set_key
+
+warnings.simplefilter("error", GetPassWarning)
+password = getpass("Hostinger SMTP app password: ")
+if not password.strip():
+    raise SystemExit("A password is required.")
+env = Path(".env")
+env.chmod(0o600)
+set_key(env, "INQUIRY_SMTP_PASSWORD", password)
+set_key(env, "DJANGO_LOCAL_SMTP_ENABLED", "true")
+PY
+```
+
+Restart the development server, then open [Forgot password](http://127.0.0.1:8000/admin/password_reset/). Enter the email address saved on an active **local** account. To receive the test in the `info@automex.tech` mailbox, use a local account with that email address. Open the reset link on the machine running the local server. Set `DJANGO_LOCAL_SMTP_ENABLED=false` and restart to return to console email.
+
 ## Staging and production settings
 
 Run Gunicorn from `backend/` with `config.wsgi:application`. Set `DJANGO_SETTINGS_MODULE=config.settings.staging` for staging and `config.settings.production` for production. Set the database variables, a secret key, both frontend tokens, explicit allowed hosts, the HTTPS admin base URL, and any required CSRF trusted origins in the service environment. Use a dedicated database role in hosted environments. Use the appropriate PostgreSQL TLS verification mode and CA for remote connections. Let the trusted reverse proxy overwrite `X-Forwarded-Proto` and keep the Gunicorn listener private.
