@@ -202,7 +202,24 @@
 }
 
 .workspace .workspace-brand-switch { padding-inline: 0; }
-.workspace .account-control { padding: 0; border-radius: 50%; }
+.workspace .account-control {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.account-control .workspace-avatar {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 0;
+    background: transparent;
+}
+
+.account-control .workspace-avatar:not(:has(img)) {
+    box-shadow: 0 0 0 1px var(--line);
+}
+
 .workspace-avatar img {
     inline-size: 100%;
     block-size: 100%;
@@ -210,11 +227,47 @@
     object-fit: cover;
 }
 
-.workspace .workspace-popover-panel.workspace-account-menu :is(a, button, summary) { justify-content: start; }
-.workspace .workspace-account-menu .workspace-icon { color: var(--muted); }
+.workspace .workspace-account-menu {
+    inline-size: min(14rem, calc(100vw - 2rem));
+    min-inline-size: 0;
+    padding: .375rem;
+    border-color: var(--line);
+    border-radius: .875rem;
+    background: #fff;
+    box-shadow: 0 10px 28px #0b254522;
+}
+
+.workspace-account-menu-name {
+    padding: .625rem .75rem;
+    border-block-end: 1px solid var(--line);
+    margin-block-end: .25rem;
+    color: var(--ink);
+    font-size: .8125rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.workspace .workspace-popover-panel.workspace-account-menu :is(a, button, summary) {
+    justify-content: start;
+    min-block-size: 2.75rem;
+    padding-inline: .75rem;
+    gap: .625rem;
+}
+
+.workspace .workspace-account-menu .workspace-icon {
+    flex: none;
+    color: var(--muted);
+}
+
 .workspace .workspace-account-menu .workspace-settings > a {
     inline-size: auto;
     margin-inline-start: 1.25rem;
+}
+
+.workspace-account-menu > form {
+    padding-block-start: .25rem;
+    margin-block-start: .25rem;
+    border-block-start: 1px solid var(--line);
 }
 
 .workspace-avatar {
@@ -259,15 +312,10 @@
     white-space: nowrap;
 }
 
-.wordmark > span {
+.wordmark > :is(img, .workspace-icon) {
     flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: 2.1875rem;
-    block-size: 2.1875rem;
-    border: 1px solid #d6e7f7;
-    border-radius: .6875rem;
-    background: #e8f2fc;
+    inline-size: 1.625rem;
+    block-size: 1.375rem;
     color: var(--blue);
 }
 
@@ -275,7 +323,7 @@
 
 .workspace-nav { display: flex; flex: 1; flex-direction: column; gap: .25rem; }
 
-.workspace-nav a, .workspace-settings > summary {
+.workspace-nav :is(a, .workspace-logout), .workspace-settings > summary {
     display: flex;
     align-items: center;
     gap: .6875rem;
@@ -298,20 +346,25 @@
 .workspace-nav-divider { border: 0; border-block-start: 1px solid #d9e4ee; margin: .625rem .5rem; }
 .workspace-nav-bottom { margin-block-start: auto; }
 .workspace-nav-footer {
-    display: flex;
-    align-items: start;
+    display: grid;
     gap: .25rem;
 }
-.workspace-nav-footer > :first-child { flex: 1; min-inline-size: 0; }
+
 .workspace-nav-footer .workspace-logout {
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    border: 0;
-    border-radius: .5625rem;
+    inline-size: 100%;
     background: transparent;
+    font-family: inherit;
     cursor: pointer;
+}
+
+.workspace :is(.workspace-nav-footer, .workspace-account-menu) button.workspace-logout,
+.workspace :is(.workspace-nav-footer, .workspace-account-menu) .workspace-logout .workspace-icon {
+    color: #b52a19;
+}
+
+.workspace :is(.workspace-nav-footer, .workspace-account-menu) button.workspace-logout:hover {
+    color: #b52a19;
+    background: #fff0eb;
 }
 
 .workspace .workspace-nav-toggle { display: none; }
@@ -327,7 +380,7 @@
     .workspace .workspace-nav-toggle:not([hidden]) { display: inline-flex; min-block-size: 2.75rem; }
     .workspace-product:has(.workspace-nav-toggle:not([hidden])[aria-expanded="false"]) + .workspace-nav { display: none; }
     .workspace-nav { padding-block-start: .5rem; }
-    .workspace-nav a, .workspace-settings > summary, .workspace .workspace-popover-panel :is(button, a, .workspace-settings > summary),
+    .workspace-nav :is(a, .workspace-logout), .workspace-settings > summary, .workspace .workspace-popover-panel :is(button, a, .workspace-settings > summary),
     .workspace-bar summary.workspace-control { min-block-size: 2.75rem; }
 }
 

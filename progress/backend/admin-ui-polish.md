@@ -152,3 +152,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 - Updated the [shared shell](../../backend/templates/workspace/base.html) to show the selected brand’s name and mark, with a globe for All brands. Moved Users & Access below Inquiries and placed the logout button alongside Settings in the sidebar footer.
 - Made the brand selector borderless. The avatar opens Profile, Account, Settings, and Log out. Both logout controls share the Wagtail POST form. Profiles with an uploaded photo display it in the header.
 - Thirteen brand and dashboard tests passed on disposable PostgreSQL. Chromium verified brand switching, keyboard use, profile photo and menu actions, navigation order, and logout at 1440, 390, and 320 px. Desktop and mobile review images are stored locally under [follow-up](admin-ui-polish/follow-up/) and excluded by `.gitignore`.
+
+### 2026-11-30 · AUI-17 · Complete
+
+- Refined the [profile dropdown and sidebar](../../backend/templates/workspace/base.html) with aligned menu rows, a clear account name, and a red logout action. Settings and Log out share one column in the footer. The brand mark renders directly on the sidebar and the header photo uses a plain circular frame.
+- Thirteen brand and dashboard tests passed. Chromium verified both brands, the All brands globe, menu focus and dismissal, a real profile image, and stacked red logout at 1440, 390, and 320 px. Desktop and mobile captures remain local under `progress/backend/admin-ui-polish/follow-up/`.

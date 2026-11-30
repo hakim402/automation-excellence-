@@ -43,7 +43,7 @@
                 {% endif %}
             </form>
             <div class="workspace-account">
-                <details class="workspace-popover" data-workspace-popover name="workspace-popover">
+                <details class="workspace-popover" data-workspace-popover data-account-popover name="workspace-popover">
                     <summary class="workspace-control account-control">
                         <span class="workspace-visually-hidden">Account menu</span>
                         <span class="workspace-avatar" aria-hidden="true">
@@ -55,6 +55,7 @@
                         </span>
                     </summary>
                     <div class="workspace-popover-panel popover-end workspace-account-menu">
+                        <div class="workspace-account-menu-name">{{ request.user.get_full_name|default:request.user.get_username }}</div>
                         <a href="{% url 'wagtailadmin_account' %}#account-profile-details">{% include 'workspace/icon.html' with icon='user' only %} Profile</a>
                         <a href="{% url 'wagtailadmin_account' %}"{% if request.resolver_match.url_name == 'wagtailadmin_account' %} aria-current="page"{% endif %}>{% include 'workspace/icon.html' with icon='account' only %} Account</a>
                         {% include 'workspace/settings_nav.html' %}
@@ -67,7 +68,7 @@
             <div class="workspace-sidebar-content">
                 <div class="workspace-product">
                     <a class="wordmark" href="{% url 'workspace_home' %}">
-                        <span>{% include 'workspace/brand_mark.html' with code=workspace_brand only %}</span> {{ workspace_brand_name }}
+                        {% include 'workspace/brand_mark.html' with code=workspace_brand only %} {{ workspace_brand_name }}
                     </a>
                     <button class="workspace-control workspace-nav-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="false" hidden>
                         {% include 'workspace/icon.html' with icon='menu' only %} Menu
@@ -90,7 +91,7 @@
                         <hr class="workspace-nav-divider">
                         <div class="workspace-nav-footer">
                             {% include 'workspace/settings_nav.html' %}
-                            {% include 'workspace/logout_button.html' with icon_only=True %}
+                            {% include 'workspace/logout_button.html' %}
                         </div>
                     </div>
                 </nav>

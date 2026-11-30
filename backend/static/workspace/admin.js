@@ -121,6 +121,13 @@ for (const trigger of document.querySelectorAll("[data-move-form]")) {
     });
 }
 
+const accountPopover = document.querySelector("[data-account-popover]");
+accountPopover?.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !accountPopover.contains(event.relatedTarget)) {
+        accountPopover.open = false;
+    }
+});
+
 document.addEventListener("click", (event) => {
     for (const popover of document.querySelectorAll("[data-workspace-popover][open]")) {
         if (!popover.contains(event.target)) popover.open = false;
