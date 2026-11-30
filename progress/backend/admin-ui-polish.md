@@ -196,3 +196,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Recorded the owner's removal of the original sign-in mockup and updated the [design index](../../designs/admin-dashboard/README.md) and backend plans to point to the current implementation and review record.
 - Git showed one tracked image deletion. Verified the replacement template and review heading and confirmed no Markdown links reference the retired image.
+
+### 2026-11-30 · AUI-25 · Complete
+
+- Made the three shared admin favicons circular with transparent corners. Added a small inset to the Automex mark to keep it inside the circle. The [favicon partial](../../backend/templates/workspace/favicon.html) uses new URLs so browsers fetch the updated assets.
+- Verified the alpha channel at 16, 32, and 48 px and reviewed the rendered sizes. Chromium at 1440 and 390 px confirmed delivery and decoding on sign-in and Forgot password, the default Automex dashboard, and Infinity after workspace switching and reload.
