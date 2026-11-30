@@ -1,0 +1,6 @@
+[Unit]
+Description=Forward private staging SMTP to Hostinger
+
+[Service]
+ExecStart=/lib/systemd/systemd-socket-proxyd --exit-idle-time=30s --connections-max=8 smtp.hostinger.com:587
+NoNewPrivileges=true

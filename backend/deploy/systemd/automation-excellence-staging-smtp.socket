@@ -1,0 +1,11 @@
+[Unit]
+Description=Private SMTP socket for Automex staging
+
+[Socket]
+ListenStream=%h/apps/automation-excellence/shared/run/smtp.sock
+SocketMode=0600
+DirectoryMode=0700
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

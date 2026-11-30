@@ -41,6 +41,8 @@ docker compose --env-file deploy/release.env -f deploy/compose.yaml \
   exec web /opt/venv/bin/python manage.py changepassword staging-owner
 ```
 
+The [staging email plan](../plans/backend/staging-email.md) records Hostinger mailbox provisioning and the password-reset test. The [private SMTP socket](../backend/deploy/systemd/automation-excellence-staging-smtp.socket) forwards to Hostinger's SMTP submission endpoint. Configure Django's `INQUIRY_SMTP_HOST` as `smtp.hostinger.com`, `INQUIRY_SMTP_PORT` as `587`, and `INQUIRY_SMTP_SOCKET` as `/run/staging-app/smtp.sock`. Leave STARTTLS enabled so Django verifies the Hostinger certificate. On the VPS, the hidden `deploy/store-staging-mail-credential.py` prompt authenticates to SMTP and IMAP before saving the app credential in `shared/mail.env` with mode `0600`.
+
 ## Monitoring and simulated incidents
 
 The minute worker handles due inquiry jobs and independent Owner alerts. The five-minute monitor checks private readiness, both public dynamic URLs, overdue and terminal jobs, overdue Owner alerts, and a backup pair older than 26 hours. Configure deduplication in the operations service because unresolved incidents are reported on subsequent monitor runs. Keep webhook credentials in the environment. Alert payloads contain check names, counts, and opaque references.

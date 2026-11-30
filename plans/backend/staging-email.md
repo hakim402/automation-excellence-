@@ -1,0 +1,7 @@
+# Staging email for Automex
+
+Connect the shared staging Wagtail backend to the `info@automex.tech` Hostinger mailbox. Verify Wagtail password-reset delivery with a staging test account using that address. Keep credentials on the VPS, preserve the staging container's network isolation, and leave Infinity recipient routing for a separate decision. Relevant requirements are [ADM-05, ADM-07 and INQ-02](../../requirements/WEBSITE-REQUIREMENTS.md). Follow the [operations runbook](../../operations/RUNBOOK.md).
+
+1. **MAIL-01 — Prepare the SMTP transport.** Use a private Unix socket to reach the authorized SMTP host over certificate-verified STARTTLS. Preserve the existing direct SMTP option and staging dummy default. Verify that the isolated VPS container can reach the relay and rejects an unexpected TLS hostname. **Status** Complete.
+2. **MAIL-02 — Verify the Hostinger mailbox and domain.** Confirm authenticated SMTP and IMAP for `info@automex.tech` with a credential entered directly on the VPS. Verify MX, DKIM and SPF and correct the missing SPF entry through the authorized DNS account. **Status** Pending mailbox and DNS access.
+3. **MAIL-03 — Enable email and verify staging recovery.** Back up the database and retain the prior release and settings. Enable real staging SMTP, request a password reset through Wagtail for a controlled account, and confirm receipt in the Hostinger mailbox and a valid HTTPS staging link. Remove the disposable account and keep the existing Owner accounts intact. **Status** Pending authenticated SMTP and IMAP access.
