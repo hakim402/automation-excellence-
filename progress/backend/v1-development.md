@@ -98,6 +98,11 @@
 - Deployed GitHub `main` revision `4a0662d661145366be7c96851b607d6a2f6a5092` and retained the preceding staging image and static assets for rollback. Saved a restricted PostgreSQL dump on the VPS and validated its checksum, archive catalog, and full contents. The migration check found no pending migrations. Collected 105 static files. The deployment check reported the two existing HSTS policy warnings with no errors.
 - Verified HTTPS sign-in and the branded password reset page, the deployed `auth.css` file, and sign-in with the existing Owner account in the two-brand workspace. Public API and readiness returned 404. Private HTTPS readiness and authenticated API checks passed for both brands, including rejection of missing credentials and an out-of-scope locale. Hosted password-reset email delivery remains pending the SMTP setup.
 
+## 2026-11-30 · BE-11.6 · Circular admin favicons deployed to staging
+
+- Verified GitHub `main` at `61456e133d73c6e0c0a0413d8eedb7dbe15e9806` and deployed that backend release. Saved a restricted PostgreSQL dump on the VPS and validated its checksum, catalog and full archive. The migration check found no pending migrations. Collected 108 static files. The prior release and its settings remain available for rollback. Django reported the two existing HSTS policy warnings and no deployment errors.
+- Checked [the favicon partial](../../backend/templates/workspace/favicon.html) through the hosted HTTPS sign-in and password-reset pages and an Owner session that switched from Automex to Infinity. All three served ICO files matched the release. Private HTTPS readiness and both authenticated brand scopes passed, and the public API and probe paths returned 404. The staged SMTP connection authenticated to Hostinger over STARTTLS without sending a message.
+
 ## 2026-11-30 · BE-12 · Local fixture rehearsal passed, joint staging sign-off pending
 
 - Ran the [launch rehearsal test](../../backend/tests/test_launch_rehearsal.py) from Wagtail uploads and revision approval through Automex English and Infinity Pashto API reads. Verified the Marketing featured video, SEO image demo, and Video Marketing demo with authorized byte ranges. Unpublishing Infinity’s SEO page revoked its page and previously copied media URL while the Automex equivalents remained available.
