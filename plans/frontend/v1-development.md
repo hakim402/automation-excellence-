@@ -10,7 +10,7 @@ Start FE-01 and design preparation alongside BE-01. Use the shared API fixtures 
 
 ## 1. FE-01 — Set up the two frontend apps
 
-**Status** Planned. **Requirements** §1, API-01, OPS-01. **Depends on** BE-01 for agreed fixtures and local API configuration.
+**Status** In progress. The directory structure is in place. Workspace and build setup are pending. **Requirements** §1, API-01, OPS-01. **Depends on** BE-01 for agreed fixtures and local API configuration.
 
 Set up the Astro workspace, separate app builds and runtime configurations, shared `packages/ui`, and TypeScript types in `packages/api-contract`. Keep backend credentials in server-only configuration. Use the selected stack and repository layout.
 
@@ -18,6 +18,17 @@ Set up the Astro workspace, separate app builds and runtime configurations, shar
 
 - Build and run each app independently with its own site URL and API configuration. Confirm an Automex release can be prepared without using Infinity's build or credentials.
 - Check representative content and inquiry success and error fixtures against the shared types. Inspect browser assets and requests to confirm they contain no backend credential or private API URL.
+
+### FE-01.1 — Create the frontend directory structure
+
+**Status** Complete. **Scope** Automex English, Infinity Dari, Pashto, and English, and their shared UI. **Requirements** [§1, API-01, OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Project structure](../../tech-stack/PROJECT-STRUCTURE.md) and the existing [API contract](../../packages/api-contract/README.md).
+
+Create the documented app and shared UI directories with empty `.gitkeep` files in each leaf so Git records the structure. Workspace manifests, dependencies, runtime configuration, and application implementation belong to later FE-01 work.
+
+**Acceptance checks**
+
+- Both app trees include the documented folders for public assets, tests, routes, components, layouts, locale messages, fonts, styles, and server code. The shared UI tree includes navigation, cards, media, and forms.
+- The change contains only empty directory markers and the plan and progress records.
 
 ## 2. FE-02 — Prepare the public design references
 
