@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Website Admin{% endblock %}</title>
+    {% include 'workspace/favicon.html' with code=workspace_brand only %}
     <link rel="stylesheet" href="{% static 'workspace/admin.css' %}">
     <link rel="stylesheet" href="{% static 'workspace/ribbon.css' %}">
     <link rel="stylesheet" href="{% static 'workspace/shell.css' %}">

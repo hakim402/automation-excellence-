@@ -186,3 +186,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 - A fresh request to port 8000 returned the current CSS under the original URL. Supplying the original `login.css` to the current template in Chromium reproduced the reported unstyled identity panel and narrow form.
 - Moved the shared sign-in and recovery stylesheet to [auth.css](../../backend/static/workspace/auth.css) and updated the [authentication shell](../../backend/templates/workspace/auth_base.html) to load the new URL. A normal reload in the same Chromium session fetched the new URL and displayed the desktop split layout. Sign-in and Forgot password also stacked correctly on mobile without horizontal overflow.
 - Django found the stylesheet through staticfiles, the served file matched the source, and all 11 brand and account tests passed. Refreshed the local [desktop](admin-ui-polish/follow-up/20-sign-in-desktop.png) and [mobile](admin-ui-polish/follow-up/20-sign-in-mobile.png) sign-in captures and the corresponding Forgot password captures from port 8000.
+
+### 2026-11-30 · AUI-23 · Complete
+
+- Added one [favicon partial](../../backend/templates/workspace/favicon.html) to the dashboard and authentication layouts. The admin tab uses the existing brand-kit favicon for the selected company, with a globe drawn from the shared admin icon for sign-in and recovery.
+- All 14 Django brand and dashboard tests passed on disposable PostgreSQL. Chromium at 1440 and 390 px verified the globe on sign-in and Forgot password, the default Automex icon, and the Infinity icon after switching and reloading. Each icon served successfully and decoded in Chromium, and all three ICO files contain valid 16, 32, and 48 px sizes.
