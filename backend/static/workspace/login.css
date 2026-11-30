@@ -100,7 +100,8 @@
     color: var(--muted);
 }
 
-.login-panel form {
+.login-panel form,
+.login-actions {
     display: grid;
     gap: 1rem;
 }
@@ -129,6 +130,21 @@
     opacity: 1;
 }
 
+.login-help {
+    margin-block-start: .5rem;
+    color: var(--muted);
+    font-size: .8125rem;
+}
+
+.login-help ul {
+    margin: 0;
+    padding-inline-start: 1.125rem;
+}
+
+.login-help li + li {
+    margin-block-start: .125rem;
+}
+
 .login-options {
     display: flex;
     flex-wrap: wrap;
@@ -140,7 +156,8 @@
 }
 
 .login-remember,
-.login-page .login-reset {
+.login-page .login-reset,
+.login-page .login-back {
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
@@ -159,12 +176,21 @@
     accent-color: var(--accent);
 }
 
-.login-page .login-reset {
-    margin-inline-start: auto;
+.login-page .login-reset,
+.login-page .login-back {
     color: #15589f;
     font-weight: 650;
     text-decoration: underline;
     text-underline-offset: .16em;
+}
+
+.login-page .login-reset {
+    margin-inline-start: auto;
+}
+
+.login-page .login-back {
+    margin-block-start: .5rem;
+    font-size: .875rem;
 }
 
 .login-page .login-submit {
@@ -173,6 +199,12 @@
     box-shadow: 0 5px 13px #1e5fa838;
     font-size: 1rem;
     font-weight: 700;
+}
+
+.login-page a.login-submit {
+    display: grid;
+    place-items: center;
+    text-align: center;
 }
 
 .login-page .login-submit:hover {

@@ -3,6 +3,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 from bs4 import BeautifulSoup
+from django.core import mail
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -339,3 +340,59 @@ class BrandScopeTests(TestCase):
         self.assertRedirects(valid, account_url)
         self.assertFalse(client.session.get_expire_at_browser_close())
         self.assertEqual(client.get(reverse("workspace_brand_details", args=["infinity"])).status_code, 403)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        WAGTAILADMIN_BASE_URL="http://testserver",
+    )
+    def test_branded_password_reset_preserves_wagtail_flow(self):
+        client = Client(enforce_csrf_checks=True)
+        reset_url = reverse("wagtailadmin_password_reset")
+        done_url = reverse("wagtailadmin_password_reset_done")
+        complete_url = reverse("wagtailadmin_password_reset_complete")
+        sign_in_url = reverse("wagtailadmin_login")
+        account = self.staff["editor"]
+
+        page = client.get(reset_url)
+        self.assertTemplateUsed(page, "workspace/auth_base.html")
+        self.assertContains(page, 'for="id_email"')
+        self.assertContains(page, f'href="{sign_in_url}"')
+        csrf = {"csrfmiddlewaretoken": client.cookies["csrftoken"].value}
+        invalid_email = client.post(reset_url, {**csrf, "email": "invalid"})
+        self.assertContains(invalid_email, 'id="id_email_error"')
+        self.assertContains(invalid_email, 'aria-describedby="id_email_error"')
+
+        unknown = client.post(reset_url, {**csrf, "email": "unknown@example.test"}, follow=True)
+        self.assertRedirects(unknown, done_url)
+        self.assertTemplateUsed(unknown, "workspace/auth_base.html")
+        self.assertEqual(len(mail.outbox), 0)
+
+        known = client.post(reset_url, {**csrf, "email": account.email}, follow=True)
+        self.assertRedirects(known, done_url)
+        self.assertHTMLEqual(unknown.content.decode(), known.content.decode())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [account.email])
+        reset_link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http://testserver/"))
+
+        confirm = client.get(urlsplit(reset_link).path, follow=True)
+        self.assertTemplateUsed(confirm, "workspace/auth_base.html")
+        self.assertTrue(confirm.context["validlink"])
+        self.assertContains(confirm, 'aria-describedby="id_new_password1_helptext"')
+        self.assertContains(confirm, 'id="id_new_password1_helptext"')
+        confirm_url = confirm.request["PATH_INFO"]
+        password = "sample-new-password-418"
+        invalid_password = client.post(confirm_url, {**csrf, "new_password1": password, "new_password2": "different"})
+        self.assertContains(invalid_password, 'id="id_new_password2_error"')
+        self.assertContains(invalid_password, 'aria-invalid="true"')
+        self.assertNotContains(invalid_password, password)
+
+        complete = client.post(confirm_url, {**csrf, "new_password1": password, "new_password2": password}, follow=True)
+        self.assertRedirects(complete, complete_url)
+        self.assertTemplateUsed(complete, "workspace/auth_base.html")
+        self.assertContains(complete, f'href="{sign_in_url}"')
+        used_link = client.get(urlsplit(reset_link).path)
+        self.assertTemplateUsed(used_link, "workspace/auth_base.html")
+        self.assertFalse(used_link.context["validlink"])
+        self.assertContains(used_link, f'href="{reset_url}"')
+        self.assertNotContains(used_link, 'name="new_password1"')
+        self.assertTrue(client.login(username=account.username, password=password))

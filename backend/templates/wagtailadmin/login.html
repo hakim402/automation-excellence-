@@ -1,66 +1,33 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in | Website Admin</title>
-    <link rel="stylesheet" href="{% static 'workspace/admin.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/ribbon.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/login.css' %}">
-</head>
-<body class="workspace login-page">
-    <div class="workspace-ribbon" aria-hidden="true"></div>
-    <main class="login-card" id="main">
-        <div class="login-identity">
-            <p class="login-product">Website Admin</p>
-            <p class="login-description">Manage content and inquiries for Automex and Infinity.</p>
-        </div>
-        <div class="login-panel">
-            <header class="login-intro">
-                <h1>Sign in</h1>
-                <p>Use your staff account to continue.</p>
-            </header>
-            {% if messages %}
-                <ul class="login-messages" role="status">
-                    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
-                </ul>
-            {% endif %}
-            <form method="post" action="{% url 'wagtailadmin_login' %}"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ next }}">
-                {% if form.non_field_errors %}
-                    <div class="login-alert" id="login-errors" role="alert">{{ form.non_field_errors }}</div>
-                {% endif %}
-                <div class="login-field">
-                    <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-                    {{ form.username }}
-                    {{ form.username.errors }}
-                </div>
-                <div class="login-field">
-                    <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-                    {{ form.password }}
-                    {{ form.password.errors }}
-                </div>
-                {% for field_name, field in form.extra_fields %}
-                    <div class="login-field">{{ field.as_field_group }}</div>
-                {% endfor %}
-                {% if form.remember or show_password_reset %}
-                    <div class="login-options">
-                        {% if form.remember %}
-                            <div>
-                                <label class="login-remember" for="{{ form.remember.id_for_label }}">{{ form.remember }} Remember me</label>
-                                {{ form.remember.errors }}
-                            </div>
-                        {% endif %}
-                        {% if show_password_reset %}
-                            <a class="login-reset" href="{% url 'wagtailadmin_password_reset' %}">Forgot password?</a>
-                        {% endif %}
+{% extends "workspace/auth_base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% translate "Sign in" %}{% endblock %}
+{% block heading %}{% translate "Sign in" %}{% endblock %}
+{% block introduction %}<p>{% translate "Use your staff account to continue." %}</p>{% endblock %}
+
+{% block content %}
+    <form method="post" action="{% url 'wagtailadmin_login' %}"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "workspace/auth_errors.html" %}
+        {% include "workspace/auth_field.html" with field=form.username only %}
+        {% include "workspace/auth_field.html" with field=form.password only %}
+        {% for field_name, field in form.extra_fields %}
+            <div class="login-field">{{ field.as_field_group }}</div>
+        {% endfor %}
+        {% if form.remember or show_password_reset %}
+            <div class="login-options">
+                {% if form.remember %}
+                    <div>
+                        <label class="login-remember" for="{{ form.remember.id_for_label }}">{{ form.remember }} {% translate "Remember me" %}</label>
+                        {{ form.remember.errors }}
                     </div>
                 {% endif %}
-                <button class="login-submit" type="submit">Sign in</button>
-            </form>
-        </div>
-    </main>
-</body>
-</html>
+                {% if show_password_reset %}
+                    <a class="login-reset" href="{% url 'wagtailadmin_password_reset' %}">{% translate "Forgot password?" %}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+        <button class="login-submit" type="submit">{% translate "Sign in" %}</button>
+    </form>
+{% endblock %}
