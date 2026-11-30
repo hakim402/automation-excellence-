@@ -157,3 +157,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Refined the [profile dropdown and sidebar](../../backend/templates/workspace/base.html) with aligned menu rows, a clear account name, and a red logout action. Settings and Log out share one column in the footer. The brand mark renders directly on the sidebar and the header photo uses a plain circular frame.
 - Thirteen brand and dashboard tests passed. Chromium verified both brands, the All brands globe, menu focus and dismissal, a real profile image, and stacked red logout at 1440, 390, and 320 px. Desktop and mobile captures remain local under `progress/backend/admin-ui-polish/follow-up/`.
+
+### 2026-11-30 · AUI-18 · Complete
+
+- Aligned Settings on the left and the icon-only red Log out button on the right within the same [sidebar footer row](../../backend/static/workspace/shell.css). The icon has an accessible Log out label and uses the existing Wagtail POST form.
+- Thirteen brand and dashboard tests passed. Chromium checked All brands with Settings expanded, Automex, and Infinity at 1440, 390, and 320 px. Verified row alignment, responsive width, and keyboard logout. The two local footer captures are excluded by `.gitignore`.

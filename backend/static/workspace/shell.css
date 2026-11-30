@@ -347,13 +347,16 @@
 .workspace-nav-bottom { margin-block-start: auto; }
 .workspace-nav-footer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    align-items: start;
     gap: .25rem;
 }
 
 .workspace-nav-footer .workspace-logout {
+    justify-content: center;
     inline-size: 100%;
+    padding-inline: 0;
     background: transparent;
-    font-family: inherit;
     cursor: pointer;
 }
 
