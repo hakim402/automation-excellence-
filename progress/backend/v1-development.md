@@ -93,6 +93,11 @@
 - Deployed `fe207475dfa36f6f99b44a7343740bf30e47945a` after it became the latest backend commit on GitHub `main`. Preserved the preceding staging image and release files for rollback. Took a restricted `automex_infinity_db` dump and verified its checksum and archive catalog. The migration check found no pending migrations.
 - Collected 105 static files. Verified that the updated stylesheet served over HTTPS matches the deployed artifact, that the updated login signs the Owner into the two-brand workspace, and that the public API and readiness paths return 404. Private HTTPS readiness returned 200 using the current database.
 
+## 2026-11-30 · BE-11.5 · Shared authentication update deployed
+
+- Deployed GitHub `main` revision `4a0662d661145366be7c96851b607d6a2f6a5092` and retained the preceding staging image and static assets for rollback. Saved a restricted PostgreSQL dump on the VPS and validated its checksum, archive catalog, and full contents. The migration check found no pending migrations. Collected 105 static files. The deployment check reported the two existing HSTS policy warnings with no errors.
+- Verified HTTPS sign-in and the branded password reset page, the deployed `auth.css` file, and sign-in with the existing Owner account in the two-brand workspace. Public API and readiness returned 404. Private HTTPS readiness and authenticated API checks passed for both brands, including rejection of missing credentials and an out-of-scope locale. Hosted password-reset email delivery remains pending the SMTP setup.
+
 ## 2026-11-30 · BE-12 · Local fixture rehearsal passed, joint staging sign-off pending
 
 - Ran the [launch rehearsal test](../../backend/tests/test_launch_rehearsal.py) from Wagtail uploads and revision approval through Automex English and Infinity Pashto API reads. Verified the Marketing featured video, SEO image demo, and Video Marketing demo with authorized byte ranges. Unpublishing Infinity’s SEO page revoked its page and previously copied media URL while the Automex equivalents remained available.
