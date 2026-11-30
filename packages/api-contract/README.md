@@ -1,6 +1,6 @@
 # Shared API fixture contract
 
-Both frontend apps can read these JSON fixtures before they connect to the Django API. The [versioned contract](../../tech-stack/IMPLEMENTATION-GUIDE.md#3-define-the-versioned-api-contract) describes the wire format. The TypeScript shapes are in [src](src/).
+Start with the [frontend API integration guide](FRONTEND-INTEGRATION.md) for setup, endpoint and field reference, and Astro integration checks. Both frontend apps can read these JSON fixtures before they connect to Django. The TypeScript wire shapes are in [src](src/).
 
 Each file describes one request and expected response. Its `brand` identifies the frontend credential to simulate. A brand is derived from a server-only bearer credential in a live request. Within the fixture, `request.path` contains the backend URL path and query string, while page paths, quote source paths, and media URLs in response bodies are relative to the public frontend domain. An explicit empty `Authorization` header simulates the missing-credential case.
 

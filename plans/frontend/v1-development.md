@@ -4,7 +4,7 @@
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
-**Inputs** [v1 requirements](../../requirements/WEBSITE-REQUIREMENTS.md) · [Agent guide](../../AGENTS.md) · [Project structure](../../tech-stack/PROJECT-STRUCTURE.md) · [API contract](../../tech-stack/IMPLEMENTATION-GUIDE.md#3-define-the-versioned-api-contract) · [Public design inventory](../../designs/public-website/README.md) · [Brand styling and CSS Modules](../../brand-kit/CSS-MODULES.md) · [Backend v1 plan](../backend/v1-development.md)
+**Inputs** [v1 requirements](../../requirements/WEBSITE-REQUIREMENTS.md) · [Agent guide](../../AGENTS.md) · [Project structure](../../tech-stack/PROJECT-STRUCTURE.md) · [Frontend API integration guide](../../packages/api-contract/FRONTEND-INTEGRATION.md) · [Public design inventory](../../designs/public-website/README.md) · [Brand styling and CSS Modules](../../brand-kit/CSS-MODULES.md) · [Backend v1 plan](../backend/v1-development.md)
 
 Start FE-01 and design preparation alongside BE-01. Use the shared API fixtures to develop public UI while endpoints are being built. Complete integration checks against the shared backend in staging. As development starts, record the date, step ID, status, checks, and unresolved work in `progress/frontend/v1-development.md` using the [frontend progress format](../../progress/frontend/README.md). Update each step's status after its acceptance checks.
 

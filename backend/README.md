@@ -65,7 +65,7 @@ Run migrations, `setup_brands`, and `collectstatic` with the same settings befor
 
 Authorized media responses delegate to the [private Nginx location](deploy/nginx-private-media.conf) in staging and production. Use the same `MEDIA_ROOT` for Django and the Nginx `alias`, and retain the `internal` directive. The local settings serve authorized files and single byte ranges directly from Django. Public files and private media use separate roots.
 
-The shared fixtures and TypeScript shapes are under [packages/api-contract](../packages/api-contract/README.md).
+Use the [frontend API integration guide](../packages/api-contract/FRONTEND-INTEGRATION.md) to connect Astro to this backend. The shared [fixture index and TypeScript shapes](../packages/api-contract/README.md) are in the same package.
 
 The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`. Call it from the frontend server using the matching bearer token. A newly bootstrapped local database has site and locale trees. Published page routes become available after editorial publication. Tests load representative records into their disposable database.
 
