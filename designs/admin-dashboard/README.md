@@ -1,14 +1,15 @@
 # Automex and Infinity admin mockups
 
-The 14 desktop mockups show one shared admin for both websites. The shared shell uses Automex navy and Infinity blue, with glass panels and a blue ribbon background. Automex's primary action uses its brand red when that workspace is selected.
+The desktop mockups show one shared admin for both websites. The shared shell uses Automex navy and Infinity blue, with glass panels and a blue ribbon background. Automex's primary action uses its brand red when that workspace is selected.
 
 All names, messages, media thumbnails, and metrics are illustrative. The screen set is for design review.
 
 ## Main screens
 
+For the current login, see the [sign-in implementation](../../backend/templates/wagtailadmin/login.html) and its [review record](../../progress/backend/admin-ui-polish.md#2026-11-30--aui-20--complete).
+
 | # | Mockup | What to review |
 |---|---|---|
-| 01 | [Sign in](01-sign-in.png) | Shared login and both brand marks |
 | 02 | [Dashboard](02-dashboard.png) | Metrics, inquiry charts, items needing attention, and publishing activity |
 | 03 | [Website Pages](03-website-pages.png) | Page list, translation status, and filters |
 | 04 | [Website Page Editor](04-website-page-editor.png) | Home content, page sections, SEO, translations, and publishing |

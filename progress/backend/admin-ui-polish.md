@@ -191,3 +191,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Added one [favicon partial](../../backend/templates/workspace/favicon.html) to the dashboard and authentication layouts. The admin tab uses the existing brand-kit favicon for the selected company, with a globe drawn from the shared admin icon for sign-in and recovery.
 - All 14 Django brand and dashboard tests passed on disposable PostgreSQL. Chromium at 1440 and 390 px verified the globe on sign-in and Forgot password, the default Automex icon, and the Infinity icon after switching and reloading. Each icon served successfully and decoded in Chromium, and all three ICO files contain valid 16, 32, and 48 px sizes.
+
+### 2026-11-30 · AUI-24 · Complete
+
+- Recorded the owner's removal of the original sign-in mockup and updated the [design index](../../designs/admin-dashboard/README.md) and backend plans to point to the current implementation and review record.
+- Git showed one tracked image deletion. Verified the replacement template and review heading and confirmed no Markdown links reference the retired image.

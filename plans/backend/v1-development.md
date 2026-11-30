@@ -25,7 +25,7 @@ Use `backend/.env` for local configuration with `automex_infinity_db` and `postg
 
 ## 2. BE-02 — Create brand scopes, locales, staff roles, and admin shell
 
-**Status** Complete. **Requirements** §1, ADM-05, ADM-07, API-01. **Depends on** BE-01. **Design** [Sign in](../../designs/admin-dashboard/01-sign-in.png) · [Brand selector](../../designs/admin-dashboard/references/21-brand-selector.png) · [Users and access](../../designs/admin-dashboard/references/19-users-and-access.png) · [Add user](../../designs/admin-dashboard/references/20-add-user.png)
+**Status** Complete. **Requirements** §1, ADM-05, ADM-07, API-01. **Depends on** BE-01. **Design** [Sign-in review](../../progress/backend/admin-ui-polish.md#2026-11-30--aui-20--complete) · [Brand selector](../../designs/admin-dashboard/references/21-brand-selector.png) · [Users and access](../../designs/admin-dashboard/references/19-users-and-access.png) · [Add user](../../designs/admin-dashboard/references/20-add-user.png)
 
 Set up one Wagtail Site and scoped page tree per brand, with its allowed locale branches. Bind each frontend credential to its brand. Add the branded admin shell, Owner access, scoped Editor, Publisher, and Inquiry Manager roles, and self-service account controls. Derive available workspaces from permissions and audit staff access changes.
 
