@@ -144,7 +144,7 @@ Derive permitted inquiry and content brands independently for the active workspa
 
 ## 11. BE-11 — Prepare staging, monitoring, and recovery
 
-**Status** Local preparation and rehearsal passed. Hosted acceptance pending. **Requirements** API-01, OPS-01. **Depends on** BE-01 for provisioning and BE-02–BE-10 for the recovery rehearsal. Coordinate staging handoff with FE-10.
+**Status** VPS staging backend deployed and verified. Scheduled operations and joint recovery acceptance pending. **Requirements** API-01, OPS-01. **Depends on** BE-01 for provisioning and BE-02–BE-10 for the recovery rehearsal. Coordinate staging handoff with FE-10.
 
 Configure the shared staging backend and admin, private API access, media storage, and scheduled jobs. Document the selected admin hostname, service versions, deployment and recovery procedures, alert channels, and contact ownership in the planned operations runbook. Keep daily encrypted off-server PostgreSQL and media backup pairs for 30 days. Track deleted inquiry IDs separately until applicable snapshots expire. Use compatible migrations during the rollback window and keep the previous backend artifact available.
 
@@ -155,6 +155,13 @@ Prepare configurable reverse proxy and systemd deployment files, structured read
 - Verify private backend readiness and database connectivity. Configure probes for both public domains and simulate backend failures, stalled and terminal notification jobs, and stale backups. Confirm both operations contacts receive alerts and the Owner receives terminal delivery alerts.
 - Rehearse backend rollback against the current database using the preceding supported artifact. Verify a newly saved inquiry survives the rollback and the previous API contract still works.
 - Restore a matched database and media pair into isolation with scheduled jobs and email disabled. Reapply prior inquiry deletions, verify staff and brand isolation and live media, review pending notifications before enabling delivery, and record the result and recovery time.
+
+### Automex VPS staging deployment
+
+1. **BE-11.1 — Inventory and back up the previous Automex deployment.** Confirm the GitHub `main` commit, live host routing, application owners, exact Docker volumes, and database ownership. Save a restricted server-side backup before staging migrations. Validate the PostgreSQL archive by restoring it into a disposable database. Preserve the portfolio and other companies' routes. **Status** Complete.
+2. **BE-11.2 — Prepare and start the staging backend.** Deploy Django/Wagtail for both brands using the [operations runbook](../../operations/RUNBOOK.md). Use PostgreSQL 17 and a dedicated `automex_infinity_db` database and role. Install the reviewed release with the dependency lock in the company's rootless Docker environment. Keep secrets and media outside the release, run migrations, set up the brands and staging Owner, collect static assets, and run deployment checks under staging settings. **Status** Complete.
+3. **BE-11.3 — Switch the Automex hosts and verify.** Serve the Wagtail admin via `api.automex.tech` and expose the API and readiness via a private HTTPS listener. Retire the previous frontend route at `automex.tech` until the new frontend is ready. Verify public TLS, staff login, private readiness, two brand scopes, rejection of public API access, and portfolio availability. Retire the verified old application resources once the new route is healthy and keep the requested pre-migration recovery copy restricted to the server. **Status** Complete.
+4. **BE-11.4 — Deploy the admin sign-in update from `main`.** Back up the staging database, prepare the reviewed sign-in release and static files, and check the existing migration state. Keep the previous staging image and static files available for rollback. Verify the updated public login, Owner workspace, and private readiness against the same database. **Status** Complete.
 
 ## 12. BE-12 — Complete joint staging and launch acceptance
 

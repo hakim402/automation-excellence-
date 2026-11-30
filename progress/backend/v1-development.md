@@ -70,6 +70,29 @@
 - Hosted staging still needs a target and admin hostname, a private network and proxy, off-server backup and journal mounts, and Owner and operations contact destinations. Nginx and systemd files were prepared for the Linux target. They were not loaded on the local macOS host. The deletion journal requires reconciliation of the interval after its latest export before any recovered inbox can reopen.
 - Verified settings for dummy email by default, staging SMTP opt-in with a configured relay and sender, and dummy email under recovery settings even when staging SMTP is enabled.
 
+## 2026-11-30 · BE-11.1 · Existing deployment inventoried and backed up
+
+- Verified that the GitHub `main` branch pointed to `7d3735da4d5f0633737228cfd709beb2eaed8fce`. Identified the live Automex frontend, backend, rootless application volumes, private Nginx configuration, and separate PostgreSQL 14 service.
+- Stored a restricted PostgreSQL 15 dump on the VPS before staging migrations. Verified its checksum, restored it successfully in a disposable isolated PostgreSQL instance, and matched the 128 public tables with the live database. The new release uses a fresh database.
+
+## 2026-11-30 · BE-11.2 · Staging backend healthy on the VPS
+
+- Deployed the reviewed release with Python 3.13.18 and PostgreSQL 17.12 in Automex's rootless Docker daemon. Created `automex_infinity_db` with a dedicated application role. The app and database use Unix sockets without TCP ports. Secrets and the private TLS key are in owner-readable files outside the release.
+- Verified the migration state, `setup_brands`, 105 collected static files, the staging Owner bootstrap, and the enabled user service. Django's deployment check reported two HSTS policy warnings for subdomain coverage and preload, with no errors.
+- Verified Nginx 1.18.0 and OpenSSL 3.0.2 on the host. The private HTTPS readiness route returned 200. Scoped site requests returned 200 for Automex English and Infinity Dari, Pashto and English. The proxy returned 401 for missing credentials, 403 for an Automex credential requesting Dari, and 404 for direct private media and private listener admin requests.
+
+## 2026-11-30 · BE-11.3 · Public admin cut over and previous apps retired
+
+- Cut over `https://api.automex.tech/admin/` to the shared staging backend. Verified the public certificate, Owner sign-in, both brand choices, and the login stylesheet. Public requests to readiness, API, and direct private media returned 404. `automex.tech` serves HTTP 503 pending the new frontend, and `hakim.automex.tech` returned 200.
+- Captured the old PostgreSQL 15 database again after stopping its writers and confirmed a second isolated restore with 128 public tables. Verified checksums for the source, media, runtime image, Redis and configuration recovery material under the restricted `~/backups/automation-excellence-premigration` directory. The separate PostgreSQL 14 service and volume were deleted at the owner's direction without creating a backup. The pre-existing protected shared VPS migration snapshot remains under its retention policy.
+- Removed both old application trees, Compose services and project resources, PM2 frontend entry, legacy startup units, and dedicated Nginx configuration, cache and logs. Used the documented administrator account for files owned by the host. Verified that the old service ports are closed and the portfolio process remains online.
+- Restarted the staging user service and verified that both containers reached healthy status. Django connected to `automex_infinity_db` as `automex_infinity_app` over the local database socket. Certificate-verified private readiness returned 200 again. Scheduled backups, monitoring and inquiry delivery await their destinations, contacts and staging relay. Live frontend integration and the paired recovery drill remain pending.
+
+## 2026-11-30 · BE-11.4 · Updated admin sign-in release deployed
+
+- Deployed `fe207475dfa36f6f99b44a7343740bf30e47945a` after it became the latest backend commit on GitHub `main`. Preserved the preceding staging image and release files for rollback. Took a restricted `automex_infinity_db` dump and verified its checksum and archive catalog. The migration check found no pending migrations.
+- Collected 105 static files. Verified that the updated stylesheet served over HTTPS matches the deployed artifact, that the updated login signs the Owner into the two-brand workspace, and that the public API and readiness paths return 404. Private HTTPS readiness returned 200 using the current database.
+
 ## 2026-11-30 · BE-12 · Local fixture rehearsal passed, joint staging sign-off pending
 
 - Ran the [launch rehearsal test](../../backend/tests/test_launch_rehearsal.py) from Wagtail uploads and revision approval through Automex English and Infinity Pashto API reads. Verified the Marketing featured video, SEO image demo, and Video Marketing demo with authorized byte ranges. Unpublishing Infinity’s SEO page revoked its page and previously copied media URL while the Automex equivalents remained available.

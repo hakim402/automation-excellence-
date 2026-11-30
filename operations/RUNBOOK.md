@@ -6,8 +6,8 @@
 
 | Item | Configuration |
 |---|---|
-| Shared backend runtime | Python 3.13.18, PostgreSQL 17.5 in local rehearsal. Django 5.2.19, Wagtail 7.4.4 and Gunicorn 26.2.0 in the [dependency lock](../backend/requirements.txt). Record actual hosted PostgreSQL, Nginx and OpenSSL versions with the deployed artifact. |
-| Admin hostname and private API | Staging hostnames, private address, and allowed application and monitoring addresses pending. Example hostnames are in the [staging environment](../backend/deploy/staging.env.example). |
+| Shared backend runtime | VPS staging uses Python 3.13.18, PostgreSQL 17.12, Nginx 1.18.0 and OpenSSL 3.0.2. Django 5.2.19, Wagtail 7.4.4 and Gunicorn 26.2.0 are in the [dependency lock](../backend/requirements.txt). |
+| Admin hostname and private API | The staging admin is at `https://api.automex.tech/admin/`. The private API and readiness paths use the same hostname over a socket owned by the `automex` account. |
 | Public probes | Configure a representative dynamic URL for Automex English and Infinity Dari in their staging environments when reachable. |
 | Primary and backup operations contacts | Pending. Route the monitor webhook to both and verify each independently receives the same test incident. |
 | Business Owner delivery alerts | Pending. Route the independent terminal inquiry webhook to the Owner and verify receipt with a synthetic inquiry. |
@@ -18,8 +18,28 @@
 1. Prepare a dedicated PostgreSQL database and role. Store runtime credentials in a restricted environment file outside the release tree. Use TLS for remote PostgreSQL and private HTTPS for frontend-to-backend traffic.
 2. Extract a versioned backend artifact into its own release directory with a hash-pinned virtual environment. Retain the preceding supported artifact with its matching configuration and release identifier. Keep media outside the release directory.
 3. Set the active release path, run `migrate`, `setup_brands`, `collectstatic --noinput`, and `check --deploy` before starting the service. Create the initial Wagtail Owner through the documented setup. Give the Nginx worker read and traverse access to the media group and static directories. Keep folders private from other system users.
-4. Install the Nginx staging configuration with the actual hostnames and private interface. Update the [internal media alias](../backend/deploy/nginx-private-media.conf) to the configured storage path. Validate with `nginx -t`. Keep Gunicorn loopback-only. The admin host exposes admin and static paths, and the private listener handles API and probes. Confirm the public exposure of the private listener is blocked and each frontend credential is scoped to its own brand.
+4. Install the Nginx staging configuration with the actual hostnames and private interface. Update the [internal media alias](../backend/deploy/nginx-private-media.conf) to the configured storage path. Validate with `nginx -t`. Bind Gunicorn to a private Unix socket or loopback address. The admin host exposes admin and static paths, and the private listener handles API and probes. Confirm the public exposure of the private listener is blocked and each frontend credential is scoped to its own brand.
 5. Install the [systemd units](../backend/deploy/systemd). Start the backend and check its private HTTPS readiness route from the monitoring network. Enable inquiry and retention timers after confirming the Owner webhook and staging email settings. Staging uses dummy email by default. Set `INQUIRY_STAGING_SMTP_ENABLED=true` after provisioning a staging relay and sender. Enable monitor and backup timers when their destinations are provisioned.
+
+### Automex VPS staging instance
+
+Connect using `ssh vps-automex` and work from `~/apps/automation-excellence`. The user service `automation-excellence-staging.service` starts rootless Compose using `deploy/compose.yaml` and `deploy/release.env`. The non-secret `RELEASE_SHA` identifies the image and should match `current/REVISION`. Use the existing administrator-managed public TLS and the company-managed Nginx configuration under `~/services/nginx/conf.d/`. The public `automex.tech` host serves a maintenance response until the frontend is deployed.
+
+The application connects to `automex_infinity_db` over a shared PostgreSQL socket. Nginx connects to Gunicorn over a separate socket. `shared/` contains the restricted runtime configuration, private media, and the private API TLS material. Run the readiness check from the Automex account with certificate verification enabled. Provision a private transport and trust for the frontend and monitoring processes before integrating them.
+
+```sh
+cd ~/apps/automation-excellence
+systemctl --user status automation-excellence-staging.service --no-pager
+curl --fail --silent --show-error --unix-socket shared/run/private-api.sock \
+  --cacert shared/tls/api-crt.pem https://api.automex.tech/readyz/
+```
+
+The initial Wagtail username is `staging-owner`. To set its password interactively from the VPS, run the following and remove `shared/bootstrap-owner-password` after verifying the new login.
+
+```sh
+docker compose --env-file deploy/release.env -f deploy/compose.yaml \
+  exec web /opt/venv/bin/python manage.py changepassword staging-owner
+```
 
 ## Monitoring and simulated incidents
 
