@@ -21,6 +21,8 @@ Use `backend/.env` for local configuration with `automex_infinity_db` and `postg
 - Run migrations on an empty development database and start the backend and Wagtail admin from the documented setup. Confirm environment examples contain placeholders and shared secrets are loaded only at runtime.
 - Review representative fixtures for both brands and all supported locales. Confirm the documented live, missing, redirect, and inquiry error formats are usable by both frontends.
 
+1. **BE-01.1 — Restore local PostgreSQL connectivity.** **Status** Complete. Remove the staging SSL override from the private loopback development configuration and document the local setting in the [backend setup guide](../../backend/README.md#local-setup). Verify migration status, database readiness, and the Wagtail sign-in page on port 8000.
+
 ## 2. BE-02 — Create brand scopes, locales, staff roles, and admin shell
 
 **Status** Complete. **Requirements** §1, ADM-05, ADM-07, API-01. **Depends on** BE-01. **Design** [Sign in](../../designs/admin-dashboard/01-sign-in.png) · [Brand selector](../../designs/admin-dashboard/references/21-brand-selector.png) · [Users and access](../../designs/admin-dashboard/references/19-users-and-access.png) · [Add user](../../designs/admin-dashboard/references/20-add-user.png)

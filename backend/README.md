@@ -15,7 +15,7 @@ The shared Wagtail admin and versioned Django API use Python 3.13 and PostgreSQL
    .venv/bin/python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
    ```
 
-3. Set `DJANGO_SECRET_KEY` to a freshly generated key and `POSTGRES_PASSWORD` to your database password in `backend/.env`. The example uses database `automex_infinity_db`, user `postgres`, and `127.0.0.1:5432`. Change those values if your local instance uses different settings. Quote values with spaces or `#` in the dotenv file. Keep credentials private.
+3. Set `DJANGO_SECRET_KEY` to a freshly generated key and `POSTGRES_PASSWORD` to your database password in `backend/.env`. The example uses database `automex_infinity_db`, user `postgres`, and `127.0.0.1:5432`. Change those values if your local instance uses different settings. Quote values with spaces or `#` in the dotenv file. Keep credentials private. Leave `POSTGRES_SSLMODE` unset for loopback development PostgreSQL without TLS so Django uses its default `prefer` mode. Use `verify-full` only with a TLS-enabled PostgreSQL server and a certificate that matches its hostname.
 4. Run the database setup and start the development server from `backend/`.
 
    ```sh

@@ -104,3 +104,8 @@
 - Submitted the Pashto quote fixture, verified its scope, source, and selections in the inquiry, confirmed a retry returned the original result with one stored inquiry and notification job, and checked the Inbox and independent Owner alert using test transports. A Publisher without inquiry access and a credential from the other brand were denied.
 - The full backend suite passed **35 tests** on a fresh disposable PostgreSQL database. `manage.py check`, `migrate --check`, and `makemigrations --check --dry-run` passed against the local project configuration. BE-11 records the local rollback and restore rehearsal.
 - Live frontend integration, independent frontend rollbacks, and joint verification against the hosted rollback and recovery artifacts remain pending. Launch also needs Owner confirmation of the public catalog, Cybersecurity offerings, client permissions, claims and media, contact details, localized privacy wording, admin hostname, notification recipients, and operations contacts. Fixture content was confined to test data.
+
+## 2026-11-30 · BE-01.1 · Local PostgreSQL connectivity restored
+
+- The private development configuration required `verify-full` against loopback PostgreSQL, which does not offer TLS. Removed that one override so the local connection uses the default `prefer` mode. The private file remains Git-ignored and owner-readable only. Documented the local configuration in the [backend setup guide](../../backend/README.md#local-setup).
+- `manage.py migrate --check` found no pending migrations and `manage.py check` passed. The development server started on port 8000. PostgreSQL readiness and the Wagtail sign-in page both returned HTTP 200.
