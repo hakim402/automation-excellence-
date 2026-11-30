@@ -42,23 +42,21 @@ def workspace_context(request):
     if not roles:
         raise PermissionDenied
     options = [{"code": code, "name": site.name} for code, site in SITES.items() if code in roles]
-    if len(options) > 1:
-        options.insert(0, {"code": "all", "name": "All brands"})
-    permitted = {option["code"] for option in options}
     active = request.session.get("active_brand")
-    if active not in permitted:
-        active = options[0]["code"]
-    active_roles = [assignments for code, assignments in roles.items() if active in ("all", code)]
+    if active not in roles:
+        active = "automex" if "automex" in roles else options[0]["code"]
+        request.session["active_brand"] = active
+    active_roles = roles[active]
     return {
         "workspace_brand": active,
-        "workspace_brand_name": next(option["name"] for option in options if option["code"] == active),
+        "workspace_brand_name": SITES[active].name,
         "brand_options": options,
         "active_brand": active,
         "is_owner": is_owner(request.user),
         "staff_section_label": "Users & Access",
         "workspace_roles": roles,
-        "can_edit_content": any(EDITOR_ROLES & value for value in active_roles),
-        "can_read_inquiries": any(Role.INQUIRY_MANAGER in value for value in active_roles),
+        "can_edit_content": bool(EDITOR_ROLES & active_roles),
+        "can_read_inquiries": Role.INQUIRY_MANAGER in active_roles,
     }
 
 
@@ -86,11 +84,10 @@ def workspace_section_unavailable(request, context, permitted, section, heading)
 def home(request):
     context = workspace_context(request)
     active = context["active_brand"]
-    context["sites"] = [
-        {"code": code, "name": SITES[code].name, "roles": [Role(role).label for role in sorted(roles)]}
-        for code, roles in context["workspace_roles"].items()
-        if active in ("all", code)
-    ]
+    context["sites"] = [{
+        "code": active, "name": SITES[active].name,
+        "roles": [Role(role).label for role in sorted(context["workspace_roles"][active])],
+    }]
     content_codes = scoped_brands(context, EDITOR_ROLES)
     inquiry_codes = scoped_brands(context, {Role.INQUIRY_MANAGER})
     if content_codes:
@@ -120,12 +117,11 @@ def dashboard_records(request, listing):
 def select_brand(request):
     context = workspace_context(request)
     selected = request.POST.get("brand")
-    if selected not in {option["code"] for option in context["brand_options"]}:
+    if selected not in context["workspace_roles"]:
         raise PermissionDenied
     request.session["active_brand"] = selected
     section = request.POST.get("section")
-    assignments = context["workspace_roles"]
-    selected_roles = set().union(*assignments.values()) if selected == "all" else assignments[selected]
+    selected_roles = context["workspace_roles"][selected]
     if section in EDITOR_SECTIONS and EDITOR_ROLES & selected_roles:
         return redirect("workspace_records", listing=section)
     if section == "inquiries" and Role.INQUIRY_MANAGER in selected_roles:

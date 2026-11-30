@@ -16,9 +16,8 @@ from .registry import LANGUAGES, SITES
 
 
 def scoped_brands(context, roles):
-    active = context["active_brand"]
-    return [code for code, assignments in context["workspace_roles"].items()
-            if (active == "all" or active == code) and roles.intersection(assignments)]
+    active = context["workspace_brand"]
+    return [active] if roles & context["workspace_roles"][active] else []
 
 
 def trend_points(values, ceiling):

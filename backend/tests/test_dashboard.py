@@ -75,29 +75,42 @@ class DashboardTests(TestCase):
         self.client.force_login(self.owner)
         response = self.dashboard()
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["workspace_brand"], "automex")
         content = response.context["dashboard_content"]
         self.assertEqual([(row["brand"], row["locale"], row["total"]) for row in content["locales"]],
-                         [("Automex", "English", 1), ("Infinity", "Dari", 2), ("Infinity", "Pashto", 0),
-                          ("Infinity", "English", 1)])
+                         [("Automex", "English", 1)])
+        self.assertEqual(content["missing"], [])
+        self.assertEqual(content["pending"], [])
+        inquiry = response.context["dashboard_inquiries"]
+        self.assertEqual((inquiry["new"], inquiry["unassigned"], inquiry["current"], inquiry["previous"]), (3, 2, 2, 2))
+        self.assertEqual([week["count"] for week in inquiry["weeks"]], [1, 0, 0, 1])
+        self.assertEqual([week["compare_count"] for week in inquiry["weeks"]], [1, 0, 0, 1])
+        self.assertContains(response, 'class="trend-current" points="0,75 100,100 200,100 300,75"')
+        self.assertContains(response, 'class="trend-comparison" points="0,75 100,100 200,100 300,75"')
+        self.assertNotContains(response, "Infinity Confidential Inquiry")
+        for field in ("new", "unassigned"):
+            linked = self.client.get(inquiry[f"{field}_url"])
+            self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
+
+        combined = self.client.get(reverse("workspace_inbox"), {"brand": "all"})
+        self.assertContains(combined, "Automex Visible Inquiry")
+        self.assertContains(combined, "Infinity Confidential Inquiry")
+        self.assertEqual(self.client.session["active_brand"], "automex")
+
+        self.client.post(reverse("workspace_select_brand"), {"brand": "infinity"})
+        scoped = self.dashboard()
+        self.assertEqual(scoped.context["workspace_brand"], "infinity")
+        self.assertNotContains(scoped, "Automex Visible Inquiry")
+        self.assertContains(scoped, "Infinity Confidential Inquiry")
+        self.assertEqual(scoped.context["dashboard_inquiries"]["current"], 1)
+        content = scoped.context["dashboard_content"]
+        self.assertEqual([(row["brand"], row["locale"], row["total"]) for row in content["locales"]],
+                         [("Infinity", "Dari", 2), ("Infinity", "Pashto", 0), ("Infinity", "English", 1)])
         self.assertEqual(len(content["missing"]), 3)
         self.assertEqual(len(content["pending"]), 2)
         for key in ("live", "missing", "pending"):
             linked = self.client.get(reverse("workspace_dashboard_records", args=[key]))
             self.assertEqual(linked.context["records"], content[key])
-        inquiry = response.context["dashboard_inquiries"]
-        self.assertEqual((inquiry["new"], inquiry["unassigned"], inquiry["current"], inquiry["previous"]), (4, 3, 3, 2))
-        self.assertEqual([week["count"] for week in inquiry["weeks"]], [2, 0, 0, 1])
-        self.assertEqual([week["compare_count"] for week in inquiry["weeks"]], [1, 0, 0, 1])
-        self.assertContains(response, 'class="trend-current" points="0,50 100,100 200,100 300,75"')
-        self.assertContains(response, 'class="trend-comparison" points="0,75 100,100 200,100 300,75"')
-        self.assertContains(response, "Infinity Confidential Inquiry")
-        for field in ("new", "unassigned"):
-            linked = self.client.get(inquiry[f"{field}_url"])
-            self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
-        self.client.post(reverse("workspace_select_brand"), {"brand": "infinity"})
-        scoped = self.dashboard()
-        self.assertNotContains(scoped, "Automex Visible Inquiry")
-        self.assertEqual(scoped.context["dashboard_inquiries"]["current"], 1)
 
     def test_mixed_roles_and_brand_switch_do_not_leak_metrics(self):
         self.client.force_login(self.staff)
@@ -105,20 +118,20 @@ class DashboardTests(TestCase):
         self.assertContains(response, "Automex Visible Inquiry")
         self.assertNotContains(response, "Infinity Confidential Inquiry")
         self.assertNotContains(response, "Automex private publishing title")
-        self.assertContains(response, reverse("workspace_add", args=["page", "infinity"]))
-        self.assertNotContains(response, reverse("workspace_add", args=["page", "automex"]))
+        self.assertNotContains(response, "Recent publishing activity")
+        self.assertNotContains(response, "New page")
         self.assertEqual(response.context["dashboard_inquiries"]["current"], 2)
-        self.assertEqual(len(response.context["dashboard_content"]["live"]), 3)
+
         choose = reverse("workspace_select_brand")
         drill = reverse("workspace_dashboard_records", args=["live"])
-        self.client.post(choose, {"brand": "automex"})
-        scoped = self.dashboard()
-        self.assertNotContains(scoped, "Recent publishing activity")
-        self.assertNotContains(scoped, "New page")
         self.assertEqual(self.client.get(drill).status_code, 403)
         self.client.post(choose, {"brand": "infinity"})
-        self.assertNotContains(self.dashboard(), "New inquiries")
-        self.assertNotContains(self.dashboard(), "Delivery failed")
+        scoped = self.dashboard()
+        self.assertNotContains(scoped, "New inquiries")
+        self.assertNotContains(scoped, "Delivery failed")
+        self.assertContains(scoped, reverse("workspace_add", args=["page", "infinity"]))
+        self.assertNotContains(scoped, reverse("workspace_add", args=["page", "automex"]))
+        self.assertEqual(len(scoped.context["dashboard_content"]["live"]), 3)
         self.assertEqual(self.client.get(drill).status_code, 200)
         self.assertEqual(self.client.get(reverse("workspace_inbox"), {"brand": "infinity"}).status_code, 403)
 

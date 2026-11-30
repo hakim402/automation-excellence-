@@ -162,3 +162,9 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Aligned Settings on the left and the icon-only red Log out button on the right within the same [sidebar footer row](../../backend/static/workspace/shell.css). The icon has an accessible Log out label and uses the existing Wagtail POST form.
 - Thirteen brand and dashboard tests passed. Chromium checked All brands with Settings expanded, Automex, and Infinity at 1440, 390, and 320 px. Verified row alignment, responsive width, and keyboard logout. The two local footer captures are excluded by `.gitignore`.
+
+### 2026-11-30 · AUI-19 · Complete
+
+- The [workspace selector](../../backend/brands/admin_views.py) offers authorized companies. New and legacy All brands sessions default to Automex when accessible and to Infinity for Infinity-only staff. Explicit company choices stay selected through reloads.
+- The dashboard and its drilldowns use the selected company and its role permissions. Authorized cross-company list filters remain separate from the header.
+- All 49 Django tests passed on disposable PostgreSQL. Chromium verified the default, the two choices for an Owner, switching, and reload persistence at 1440, 390, and 320 px.

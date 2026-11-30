@@ -101,7 +101,7 @@
             {% if messages %}
                 <ul class="workspace-messages" role="status">{% for message in messages %}<li data-level="{{ message.level_tag }}">{{ message }}</li>{% endfor %}</ul>
             {% endif %}
-            {% if workspace_brand != 'all' and workspace_brand != active_brand %}
+            {% if workspace_brand != active_brand %}
                 {% for brand in brand_options %}{% if brand.code == active_brand %}
                     <form class="workspace-scope-notice workspace-glass" method="post" action="{% url 'workspace_select_brand' %}">
                         {% csrf_token %}
