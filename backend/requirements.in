@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+wagtail>=7.4,<7.5
+psycopg[binary]>=3.2,<4
+gunicorn>=23,<27
+python-dotenv>=1.2,<2
+iso3166>=3,<4

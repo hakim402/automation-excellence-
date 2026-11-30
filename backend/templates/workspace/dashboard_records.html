@@ -1,0 +1,17 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}{{ heading }} | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
+<header class="workspace-form-header"><a class="workspace-form-back" href="{% url 'workspace_home' %}">{% include 'workspace/icon.html' with icon='left' only %} Dashboard</a><h1 class="workspace-page-heading">{{ heading }}</h1></header>
+<section class="workspace-glass">
+    <div class="table-scroll workspace-record-scroll" tabindex="0" role="region" aria-label="{{ heading }} table"><table class="workspace-record-table">
+        <thead><tr><th scope="col">Record</th><th scope="col">Brand</th><th scope="col">Language</th></tr></thead>
+        <tbody>
+            {% for row in records %}
+                <tr><th scope="row"><a href="{{ row.url }}">{{ row.title }}</a></th><td>{{ row.brand }}</td><td>{{ row.locale }}</td></tr>
+            {% empty %}<tr><td colspan="3">No records in this workspace.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

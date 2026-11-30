@@ -1,0 +1,28 @@
+{
+  "name": "automex-en-privacy",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/privacy/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "privacy",
+        "locale": "en",
+        "path": "/en/privacy/",
+        "title": "Automex",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "bodyHtml": "<p>A sample search report.</p>"
+        }
+      }
+    }
+  }
+}

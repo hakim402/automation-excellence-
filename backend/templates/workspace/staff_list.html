@@ -1,0 +1,24 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}{{ heading }} | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
+<div class="website-pages">
+    <header class="website-pages-header">
+        <div><h1 class="workspace-page-heading">{{ heading }}</h1><p>Manage staff accounts and brand permissions.</p></div>
+        <div class="workspace-list-actions">
+            <a class="workspace-primary" href="{% url 'workspace_staff_add' %}">{% include 'workspace/icon.html' with icon='plus' only %} Add user</a>
+        </div>
+    </header>
+    <section class="workspace-glass website-pages-panel" aria-label="Staff accounts">
+        {% include 'workspace/list_tabs.html' %}
+        {% include 'workspace/list_toolbar.html' %}
+        <div class="website-pages-content">
+            {% if rows %}
+                {% include 'workspace/list_table.html' with items=rows %}
+                {% include 'workspace/list_pagination.html' with record_label='user' record_plural='s' %}
+            {% else %}{% include 'workspace/list_empty.html' with heading='users' %}{% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

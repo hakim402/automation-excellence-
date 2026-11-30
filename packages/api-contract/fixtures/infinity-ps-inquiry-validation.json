@@ -1,0 +1,34 @@
+{
+  "name": "infinity-ps-inquiry-validation",
+  "brand": "infinity",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/inquiries/",
+    "body": {
+      "locale": "ps",
+      "submissionId": "d6849dda-2b62-43fa-8c21-f5e02fdce693",
+      "name": "Sample Visitor",
+      "email": "visitor@example.test",
+      "company": null,
+      "phone": null,
+      "description": "د لټون یو بېلګه‌ییز راپور.",
+      "location": {
+        "province": null,
+        "city": null
+      },
+      "sourcePath": "/ps/services/digital-marketing/seo/",
+      "serviceKey": "digital-marketing",
+      "capabilityRef": "missing-capability"
+    }
+  },
+  "response": {
+    "status": 422,
+    "body": {
+      "code": "validation_failed",
+      "fields": {
+        "location": "invalid_location",
+        "capabilityRef": "invalid_selection"
+      }
+    }
+  }
+}

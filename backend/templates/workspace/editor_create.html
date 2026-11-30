@@ -1,0 +1,32 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}{{ heading }} | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endif %}{% endblock %}
+{% block content %}
+    {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% else %}<header class="workspace-form-header">
+        <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/icon.html' with icon='left' only %} {{ list_label }}</a>
+        <h1 class="workspace-page-heading">{{ heading }}</h1>
+    </header>{% endif %}
+    <div class="workspace-create-grid">
+        <section class="workspace-glass workspace-form-panel workspace-create-scope" aria-labelledby="creation-scope">
+            <h2 id="creation-scope">{% if language %}Website and language{% else %}Website{% endif %}</h2>
+            <dl>
+                <div><dt>Brand</dt><dd>{% include 'workspace/brand_label.html' with code=brand.pk label=brand only %}</dd></div>
+                {% if language %}<div><dt>Content language</dt><dd>{{ language }}</dd></div>{% endif %}
+            </dl>
+            {% if language %}<p>The draft can be reviewed before publishing.</p>{% endif %}
+        </section>
+        <section class="workspace-glass workspace-form-panel workspace-create-details" aria-labelledby="creation-details">
+            <h2 id="creation-details">{% if details_label %}{{ details_label }}{% elif creation_kind == 'page' %}Page details{% elif upload %}File details{% else %}Demo details{% endif %}</h2>
+            <form class="workspace-form" method="post" data-pending{% if upload %} enctype="multipart/form-data"{% endif %}>
+                {% csrf_token %}
+                {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+                {% include 'workspace/form_errors.html' with form=form only %}
+                <div class="workspace-form-fields{% if creation_kind == 'page' %} workspace-form-page-fields{% endif %}">
+                    {% for field in form.visible_fields %}{% include 'workspace/form_field.html' with field=field only %}{% endfor %}
+                </div>
+                {% include 'workspace/form_actions.html' with return_url=return_url submit_label=submit_label only %}
+            </form>
+        </section>
+    </div>
+{% endblock %}

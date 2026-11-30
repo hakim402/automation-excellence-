@@ -1,0 +1,55 @@
+{
+  "name": "automex-en-sitemap",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/sitemap/?locale=en"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "entries": [
+        {
+          "path": "/en/",
+          "alternates": []
+        },
+        {
+          "path": "/en/services/",
+          "alternates": []
+        },
+        {
+          "path": "/en/services/digital-marketing/",
+          "alternates": []
+        },
+        {
+          "path": "/en/services/digital-marketing/seo/",
+          "alternates": []
+        },
+        {
+          "path": "/en/services/digital-marketing/video-marketing/",
+          "alternates": []
+        },
+        {
+          "path": "/en/work/",
+          "alternates": []
+        },
+        {
+          "path": "/en/work/sample-search-report/",
+          "alternates": []
+        },
+        {
+          "path": "/en/about/",
+          "alternates": []
+        },
+        {
+          "path": "/en/contact/",
+          "alternates": []
+        },
+        {
+          "path": "/en/privacy/",
+          "alternates": []
+        }
+      ]
+    }
+  }
+}

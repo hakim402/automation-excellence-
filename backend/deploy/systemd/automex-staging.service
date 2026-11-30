@@ -1,0 +1,16 @@
+[Unit]
+Description=Automex and Infinity shared staging backend
+After=network-online.target
+
+[Service]
+User=automex-staging
+Group=automex-staging
+WorkingDirectory=/srv/automex-backend/staging/current
+EnvironmentFile=/etc/automex-backend/staging.env
+ExecStart=/srv/automex-backend/staging/current/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8081 --workers 3 --timeout 30
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

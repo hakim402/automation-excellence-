@@ -1,0 +1,143 @@
+# v1 frontend development plan
+
+**Status** Planned for both public sites.
+
+Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
+
+**Inputs** [v1 requirements](../../requirements/WEBSITE-REQUIREMENTS.md) · [Agent guide](../../AGENTS.md) · [Project structure](../../tech-stack/PROJECT-STRUCTURE.md) · [API contract](../../tech-stack/IMPLEMENTATION-GUIDE.md#3-define-the-versioned-api-contract) · [Public design inventory](../../designs/public-website/README.md) · [Brand styling and CSS Modules](../../brand-kit/CSS-MODULES.md) · [Backend v1 plan](../backend/v1-development.md)
+
+Start FE-01 and design preparation alongside BE-01. Use the shared API fixtures to develop public UI while endpoints are being built. Complete integration checks against the shared backend in staging. As development starts, record the date, step ID, status, checks, and unresolved work in `progress/frontend/v1-development.md` using the [frontend progress format](../../progress/frontend/README.md). Update each step's status after its acceptance checks.
+
+## 1. FE-01 — Set up the two frontend apps
+
+**Status** Planned. **Requirements** §1, API-01, OPS-01. **Depends on** BE-01 for agreed fixtures and local API configuration.
+
+Set up the Astro workspace, separate app builds and runtime configurations, shared `packages/ui`, and TypeScript types in `packages/api-contract`. Keep backend credentials in server-only configuration. Use the selected stack and repository layout.
+
+**Acceptance checks**
+
+- Build and run each app independently with its own site URL and API configuration. Confirm an Automex release can be prepared without using Infinity's build or credentials.
+- Check representative content and inquiry success and error fixtures against the shared types. Inspect browser assets and requests to confirm they contain no backend credential or private API URL.
+
+## 2. FE-02 — Prepare the public design references
+
+**Status** In progress. **Requirements** §1, SVC-01–SVC-04, ADM-04–ADM-05, INQ-01–INQ-03. **Depends on** The public design inventory and both brand kits.
+
+Use the existing [Automex and Infinity desktop and mobile Home references](../../designs/public-website/README.md#current-home-assets) as the starting point. For each UI step, confirm its reference covers the page and required states. Prepare missing references in the documented page folders before implementing the affected UI. Register any new page or state, such as temporary service unavailability, in the inventory first and follow the user's review sequence. Reuse service, capability, and case study templates when they cover the variation.
+
+**Acceptance checks**
+
+- Link the references used for Home sections, shared navigation, service and capability variants, Work, company pages, quote forms, and error states. Record which pieces reuse an existing reference and which still need review.
+- Review desktop and mobile layouts. Check Dari and Pashto for RTL reading order, mixed-direction text, and wrapping. Check Infinity's English layout in LTR. Record and resolve layout issues before implementing the affected page.
+
+### FE-02.1 — Design the Home Services section
+
+**Status** Complete and ready for design review. **Scope** Automex in English and Infinity in Dari. **Requirements** [§1, SVC-01, ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home heroes and public design guide](../../designs/public-website/README.md#current-home-assets), [brand kits](../../brand-kit/BRAND-GUIDELINES.md), and [service catalogues](../../services/).
+
+Show the six service categories with a short summary and a direct link for each. Include a secondary link to the localized Services directory. Follow each hero’s typography, palette, and spacing. Keep Cybersecurity copy at the category level while its specific offerings are pending confirmation.
+
+**Acceptance check** Save and open one 1440 px desktop PNG and one 390 px mobile PNG for each brand using the Home naming convention. Check the six categories, readable text, contrast, touch target sizes, wrapping, and clipping. Check that Infinity starts on the right and that its arrows point in the RTL reading direction. Link the exports in the public design inventory.
+
+**Review files** [Automex and Infinity Services mockups](../../designs/public-website/README.md#services-section) · [Verification record](../../progress/frontend/v1-development.md#2026-11-30--fe-021--complete)
+
+## 3. FE-03 — Build the shared layout and locale routing
+
+**Status** Planned. **Requirements** §1, ADM-05, API-01. **Depends on** FE-01, relevant FE-02 references, and BE-05 for live integration.
+
+Build each brand's header, responsive menu, footer, and site layout. Load the brand tokens, licensed fonts, appropriate logos, favicon, and touch icon. Keep reusable components styled with CSS Modules and logical properties. Use CMS navigation links and frontend message files for interface labels. Build Infinity's switcher from the current page's published alternatives.
+
+**Acceptance checks**
+
+- Verify Automex root redirects to `/en/` and Infinity root redirects to `/prs/`. Check Infinity `/prs/`, `/ps/`, and `/en/` for document language, direction, and fonts. A missing translation stays out of the switcher and returns 404 at its direct URL.
+- Operate menus, switcher, and skip link by keyboard at mobile and desktop widths. Check visible focus, closing behavior, contact text direction, logo treatment, and live same-site links.
+
+## 4. FE-04 — Build both Home pages
+
+**Status** Planned. **Requirements** §1, ADM-04–ADM-05, API-01. **Depends on** FE-03, Home references from FE-02, and BE-05.
+
+Build the Hero, Services, Featured Work, and Contact sections with the supplied hero artwork and brand styling. Render published copy, actions, and approved media. Populate Services and Featured Work from live records in the active locale.
+
+**Acceptance checks**
+
+- Compare each brand's hero and header with its desktop and mobile references. Confirm its primary action opens the localized Contact page and its service cards open the intended live service pages.
+- In staging, revise Home content in Wagtail. The current page stays visible during review, then shows the published update without a frontend release. Featured Work appears when a case study is live in that locale and disappears after the last one is unpublished.
+
+## 5. FE-05 — Build Services, capability pages, and media
+
+**Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
+
+Build a directory and reusable main-service route for Website & Web Services, Software Development, Mobile App Development, AI & Automation, Digital Marketing & SEO, and Cybersecurity. Build nested capability pages with short parent-page summaries, full detail copy, approved image and video galleries, and quote actions. Use the same video component for featured service videos and capability demos. Serve media through each site's same-domain route with posters, captions, and video seeking.
+
+**Acceptance checks**
+
+- With staging content for all six categories, every live directory entry opens a service page with its goal, capabilities in published order, and a quote action. An unpublished capability and its direct URL disappear only in the affected brand and locale.
+- Play the featured video on Digital Marketing & SEO, open the SEO work link to view its approved examples, and play the demo on Video Marketing. Verify alt text, captions, and mobile playback, including seeking. After unpublishing a placement, confirm its direct asset link stops serving.
+- Check a Cybersecurity service page with no featured video and a capability with no approved demo. Both still explain the offer and lead to Contact. The capability omits the empty media section.
+
+## 6. FE-06 — Build Work, About, Contact content, and Privacy
+
+**Status** Planned. **Requirements** §1, ADM-03–ADM-05, INQ-04. **Depends on** FE-03, relevant FE-02 references, and BE-05.
+
+Build the Work directory and case study detail template, About page, Contact page content, and Privacy page. Show approved project outcomes, images, and related services on case studies. Render each brand's approved contact information and localized privacy text. Keep the Work directory, navigation entry, and Home feature conditional on live case studies in the current locale.
+
+**Acceptance checks**
+
+- Publish and unpublish a first case study in one locale. Verify Work, its navigation entry, and its links appear and then disappear for that locale. Other live locales stay available.
+- Verify About, Contact, and Privacy content and links in all four brand and language combinations. Check that Privacy explains inquiry use and retention and gives a working contact path.
+
+## 7. FE-07 — Build the localized quote form
+
+**Status** Planned. **Requirements** SVC-04, INQ-01–INQ-04, API-01. **Depends on** FE-05 for source links, FE-06 for the Contact page, relevant FE-02 form states, and BE-08–BE-09 for integration.
+
+Support direct visits and service or capability preselection using `service`, `capability`, and `from`. Collect required name, email, description, and project location, with optional company and phone. Ask for the country on Automex and an Afghan province or city on Infinity. Post on the current frontend domain. Carry a submission ID through timeouts, preserve entered data on errors, and explain stale selections in the active language. Provide accessible validation, spam limits, a service error, and confirmation after the API accepts the inquiry.
+
+**Acceptance checks**
+
+- Submit from the SEO capability in Pashto. Confirm RTL form and messages and find the correct brand, locale, source, service, capability, and location in the Infinity inbox. Verify an Automex submission asks for country and appears in its inbox.
+- Test a direct visit, stale preselection, missing required fields, cross-origin submission, throttling, and recovery from a backend timeout. Field errors are announced and valid entries stay in the form.
+- Repeat an accepted request with the same ID within 24 hours and verify one inquiry, one notification job, and the same confirmation. For a changed retry, preserve the fields and allow resubmission with a fresh ID.
+
+## 8. FE-08 — Finish SEO, redirects, and errors
+
+**Status** Planned. **Requirements** §1, ADM-05, API-01–API-02. **Depends on** FE-03–FE-06, relevant FE-02 error references, and BE-05.
+
+Add current canonicals, published language alternates, per-page metadata with locale defaults, brand social previews, sitemap, and robots rules. Map the backend's route results to their correct HTTP statuses. Localize error pages and provide a way back to Home or Services.
+
+**Acceptance checks**
+
+- Verify each sitemap lists only current live paths from its own domain, with published alternates. Inspect metadata on pages with and without SEO overrides. Preview, unpublished, and redirect paths stay out of the sitemap.
+- Publish a slug change twice. An old URL returns a one-hop 301 to the latest live path. After unpublishing the target, the old and current URLs return a localized 404. Backend timeouts return a localized 503. Unexpected frontend failures return 500.
+
+## 9. FE-09 — Connect private draft previews
+
+**Status** Planned. **Requirements** ADM-01–ADM-02, ADM-08, API-01. **Depends on** FE-03–FE-06 and BE-06.
+
+Open draft page, demo placement, or settings previews on the matching frontend and reuse the normal page layouts. Keep the grant in the server-side preview context after handoff. Request draft media through that context. Keep the preview out of navigation, indexing, and caches.
+
+**Acceptance checks**
+
+- Preview a draft on the correct brand and locale, including draft media and a draft navigation change. Verify the public page still shows its live revision.
+- Verify an expired or wrong-brand grant is denied. A draft media URL copied to a public session fails. Preview pages and media return no-store responses.
+
+## 10. FE-10 — Configure and rehearse independent releases
+
+**Status** Planned. **Requirements** API-01, OPS-01. **Depends on** FE-01 and FE-03–FE-09 for the release candidates, plus BE-11 for shared staging.
+
+Configure two staging services with separate build artifacts, environment settings, and host routing. Keep the previous artifact and configuration for each. Build both apps whenever shared components or contract types change. Include route and form smoke checks in each app's release procedure.
+
+**Acceptance checks**
+
+- Release, smoke-test, and roll back Automex, then repeat for Infinity. During each operation verify that the other site continues serving its dynamic content and can submit a test inquiry.
+- Verify each frontend's environment routes to the intended brand, the shared backend remains compatible, and health probes detect a regression on the affected domain.
+
+## 11. FE-11 — Complete public staging acceptance
+
+**Status** Planned. **Requirements** §6–§7, OPS-01. **Depends on** FE-03–FE-10 and the BE-11 staging environment. Run the joint checks alongside BE-12.
+
+Run the public release checks on desktop and mobile for Automex English and Infinity Dari, Pashto, and English. Use staging fixtures until the Owner confirms production contact details, approved localized copy and privacy text, the published capabilities for each brand, especially Cybersecurity, and approved marketing media and client work. Keep the launch decision open until those approvals and the staging checks are recorded.
+
+**Acceptance checks**
+
+- Walk Home → Services → Digital Marketing & SEO → SEO or Video Marketing → Contact → confirmation on each brand. Verify the Pashto inbox record with the backend owner and test draft versus live behavior with a Publisher.
+- Check case study visibility, mobile and keyboard use, translated copy with Dari and Pashto speakers, and actual page load and video playback from Afghanistan. Record results by site and locale in frontend progress.
+- Check production content and assets against the Owner's approvals and record any launch blocker. A public release candidate passes once its acceptance evidence, independent rollback result, and required approvals are recorded.

@@ -1,0 +1,15 @@
+{
+  "name": "missing-translation",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=prs&path=/prs/work/untranslated/"
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "fields": {}
+    }
+  }
+}

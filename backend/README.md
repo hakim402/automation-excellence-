@@ -1,0 +1,48 @@
+# Automex and Infinity backend
+
+The shared Wagtail admin and versioned Django API use Python 3.13 and PostgreSQL 17. The backend development plan records which steps have been verified and which are pending. [Plan](../plans/backend/v1-development.md) · [Progress](../progress/backend/v1-development.md)
+
+## Local setup
+
+1. Start a PostgreSQL 17 server. Use an empty development database for the first migration.
+2. In the repository root, run the setup below. If `backend/.env` already exists, keep it and check the required settings there.
+
+   ```sh
+   cd backend
+   python3.13 -m venv .venv
+   .venv/bin/pip install --require-hashes -r requirements.txt
+   cp -n .env.example .env
+   .venv/bin/python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+   ```
+
+3. Set `DJANGO_SECRET_KEY` to a freshly generated key and `POSTGRES_PASSWORD` to your database password in `backend/.env`. The example uses database `automex_infinity_db`, user `postgres`, and `127.0.0.1:5432`. Change those values if your local instance uses different settings. Quote values with spaces or `#` in the dotenv file. Keep credentials private.
+4. Run the database setup and start the development server from `backend/`.
+
+   ```sh
+   .venv/bin/python manage.py migrate
+   .venv/bin/python manage.py setup_brands
+   .venv/bin/python manage.py createsuperuser
+   .venv/bin/python manage.py runserver 127.0.0.1:8000
+   ```
+
+5. Open [Wagtail admin](http://127.0.0.1:8000/admin/). Sign in as the Django superuser to access both brands as Owner and add scoped staff accounts in Users & Access. The local [health check](http://127.0.0.1:8000/healthz/) reports that Django is running. The [readiness check](http://127.0.0.1:8000/readyz/) also requires a PostgreSQL connection.
+
+Generate a distinct random value for each frontend token with `.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'`. Put each value in the matching `FRONTEND_AUTOMEX_TOKEN` or `FRONTEND_INFINITY_TOKEN` and configure the same value in the matching Astro server when it is available.
+
+Run `.venv/bin/python manage.py check` to check the Django configuration and `.venv/bin/python manage.py test` for the backend test suite. Run database tests with local development credentials that can create a disposable PostgreSQL test database.
+
+## Staging and production settings
+
+Run Gunicorn from `backend/` with `config.wsgi:application`. Set `DJANGO_SETTINGS_MODULE=config.settings.staging` for staging and `config.settings.production` for production. Set the database variables, a secret key, both frontend tokens, explicit allowed hosts, the HTTPS admin base URL, and any required CSRF trusted origins in the service environment. Use a dedicated database role in hosted environments. Use the appropriate PostgreSQL TLS verification mode and CA for remote connections. Let the trusted reverse proxy overwrite `X-Forwarded-Proto` and keep the Gunicorn listener private.
+
+Run migrations, `setup_brands`, and `collectstatic` with the same settings before starting the hosted release. Serve the collected static directory through the reverse proxy and keep the media directory private. Staging uses Django's dummy mail backend. Deployment, monitoring, and recovery checks are tracked by BE-11.
+
+Authorized media responses delegate to the [private Nginx location](deploy/nginx-private-media.conf) in staging and production. Use the same `MEDIA_ROOT` for Django and the Nginx `alias`, and retain the `internal` directive. The local settings serve authorized files and single byte ranges directly from Django. Public files and private media use separate roots.
+
+The shared fixtures and TypeScript shapes are under [packages/api-contract](../packages/api-contract/README.md).
+
+The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`. Call it from the frontend server using the matching bearer token. A newly bootstrapped local database has site and locale trees. Published page routes become available after editorial publication. Tests load representative records into their disposable database.
+
+The Wagtail preview action issues a five-minute link for the matching frontend. Set `FRONTEND_AUTOMEX_PREVIEW_ORIGIN` and `FRONTEND_INFINITY_PREVIEW_ORIGIN` to the frontend origins for that environment. Local defaults are `http://127.0.0.1:4321` and `http://127.0.0.1:4322`, respectively. Staging requires explicit HTTPS origins for preview, and production defaults to the public brand origins. Its preview route exchanges the grant through `POST /api/v1/preview/` and holds it server-side for draft requests using `X-Preview-Grant`. Do not log the handoff query string. The fixture client exercises this contract locally while frontend integration is pending.
+
+Quote submissions go to `POST /api/v1/inquiries/` with the same server-side bearer credential. Preserve the submission ID when retrying the same details. Django validates the brand and locale, checks the current source and selection, and stores the inquiry and one pending notification together. The frontend is responsible for its same-origin submission and visitor-facing validation and confirmation.

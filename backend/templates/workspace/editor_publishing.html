@@ -1,0 +1,63 @@
+<section class="workspace-glass workspace-form-panel workspace-publishing">
+    <h2>{% if settings_tabs %}Site summary{% else %}Publishing{% endif %}</h2>
+    <dl class="workspace-publishing-scope">
+        <div><dt>Brand</dt><dd>{% include 'workspace/brand_label.html' with code=active_brand label=brand_name only %}</dd></div>
+        <div><dt>Content language</dt><dd>{{ language }}</dd></div>
+        <div><dt>Website</dt><dd><bdi>{{ website }}</bdi></dd></div>
+        <div><dt>Status</dt><dd>{% include 'workspace/status.html' with status=status only %}{% if live_note %}<small>{{ live_note }}</small>{% endif %}</dd></div>
+    </dl>
+    {% if translations %}
+        <div class="workspace-publishing-section">
+            <h3>Translations</h3>
+            <ul class="workspace-activity workspace-translations">
+                {% for translation in translations %}
+                    <li>
+                        {% if translation.url and not translation.current %}
+                            <a href="{{ translation.url }}"{% if translation.status == 'Missing' %} aria-label="Create {{ translation.name }} translation"{% endif %}>{{ translation.name }}</a>
+                        {% else %}<span>{{ translation.name }}{% if not translation.url %}<small>Translate parent first</small>{% endif %}</span>{% endif %}
+                        {% include 'workspace/status.html' with status=translation.status only %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    <div class="workspace-form-actions workspace-publishing-actions">
+        {% if obj.latest_revision_id %}
+            {% if kind != 'demo' or preview_pages %}
+                <form action="{% url 'workspace_preview' obj.latest_revision_id %}" method="post"{% if preview_pages %} class="workspace-preview-form"{% endif %}>
+                    {% csrf_token %}
+                    {% if preview_pages %}
+                        <div class="workspace-field"><label for="id_preview_page">Preview placement</label><select id="id_preview_page" name="page" required>
+                            {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
+                        </select></div>
+                    {% endif %}
+                    <button class="workspace-control" type="submit">Preview</button>
+                </form>
+            {% endif %}
+        {% endif %}
+        <button class="workspace-control" type="submit" form="workspace-editor-form">Save draft</button>
+        {% if pending and publisher %}
+            <a class="workspace-primary button" href="{% url 'workspace_editorial_action' kind obj.pk 'approve' %}">Review and publish</a>
+        {% elif not pending and obj.latest_revision_id and obj.latest_revision_id != obj.live_revision_id %}
+            <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'submit' %}" data-pending>
+                {% csrf_token %}<input type="hidden" name="revision" value="{{ obj.latest_revision_id }}">
+                <button class="workspace-primary" type="submit">Submit for review</button>
+            </form>
+        {% endif %}
+    </div>
+    {% if pending and publisher %}
+        <details class="workspace-section-disclosure">
+            <summary>Return to draft {% include 'workspace/icon.html' with icon='down' only %}</summary>
+            <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'return' %}" data-pending>
+                {% csrf_token %}<input type="hidden" name="revision" value="{{ pending.revision_id }}">
+                <div class="workspace-field"><label for="id_review_feedback">Feedback</label><textarea id="id_review_feedback" name="feedback" rows="2" required></textarea></div>
+                <div class="workspace-form-actions"><button class="workspace-control" type="submit">Return to draft</button></div>
+            </form>
+        </details>
+    {% endif %}
+    {% if obj.live and publisher %}
+        <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
+            {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
+        </form>
+    {% endif %}
+</section>

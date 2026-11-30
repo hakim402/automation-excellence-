@@ -1,0 +1,15 @@
+{
+  "name": "invalid-brand-locale",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/site/?locale=ps"
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "code": "forbidden",
+      "fields": {}
+    }
+  }
+}

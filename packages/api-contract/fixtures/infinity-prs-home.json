@@ -1,0 +1,94 @@
+{
+  "name": "infinity-prs-home",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=prs&path=/prs/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "home",
+        "locale": "prs",
+        "path": "/prs/",
+        "title": "Infinity",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [
+          {
+            "locale": "ps",
+            "path": "/ps/"
+          },
+          {
+            "locale": "en",
+            "path": "/en/"
+          }
+        ],
+        "content": {
+          "hero": {
+            "heading": "Infinity",
+            "summary": "نمونهٔ گزارش جستجو.",
+            "action": {
+              "label": "Infinity",
+              "path": "/prs/contact/"
+            },
+            "media": null
+          },
+          "services": {
+            "heading": "دیدن خدمات",
+            "summary": "نمونهٔ گزارش جستجو.",
+            "action": {
+              "label": "دیدن خدمات",
+              "path": "/prs/services/"
+            },
+            "media": null,
+            "items": [
+              {
+                "serviceKey": "digital-marketing",
+                "title": "بازاریابی دیجیتال و سئو",
+                "path": "/prs/services/digital-marketing/",
+                "summary": "نمونهٔ گزارش جستجو."
+              }
+            ]
+          },
+          "featuredWork": {
+            "heading": "نمونهٔ گزارش جستجو.",
+            "summary": "نمونهٔ گزارش جستجو.",
+            "action": null,
+            "media": null,
+            "items": [
+              {
+                "title": "نمونهٔ گزارش جستجو.",
+                "path": "/prs/work/sample-search-report/",
+                "summary": "نمونهٔ گزارش جستجو.",
+                "cover": {
+                  "kind": "image",
+                  "url": "/media/infinity-prs-case-cover/",
+                  "alt": "نمونهٔ گزارش جستجو.",
+                  "caption": "نمونهٔ گزارش جستجو.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                }
+              }
+            ]
+          },
+          "contact": {
+            "heading": "درخواست قیمت",
+            "summary": "نمونهٔ گزارش جستجو.",
+            "action": {
+              "label": "درخواست قیمت",
+              "path": "/prs/contact/"
+            },
+            "media": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "automex-image",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/media/automex-en-seo/?locale=en"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "image/webp"
+    }
+  }
+}

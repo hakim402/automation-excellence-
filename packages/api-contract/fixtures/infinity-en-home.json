@@ -1,0 +1,94 @@
+{
+  "name": "infinity-en-home",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "home",
+        "locale": "en",
+        "path": "/en/",
+        "title": "Infinity",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [
+          {
+            "locale": "prs",
+            "path": "/prs/"
+          },
+          {
+            "locale": "ps",
+            "path": "/ps/"
+          }
+        ],
+        "content": {
+          "hero": {
+            "heading": "Infinity",
+            "summary": "A sample search report.",
+            "action": {
+              "label": "Infinity",
+              "path": "/en/contact/"
+            },
+            "media": null
+          },
+          "services": {
+            "heading": "Explore services",
+            "summary": "A sample search report.",
+            "action": {
+              "label": "Explore services",
+              "path": "/en/services/"
+            },
+            "media": null,
+            "items": [
+              {
+                "serviceKey": "digital-marketing",
+                "title": "Digital Marketing & SEO",
+                "path": "/en/services/digital-marketing/",
+                "summary": "A sample search report."
+              }
+            ]
+          },
+          "featuredWork": {
+            "heading": "A sample search report.",
+            "summary": "A sample search report.",
+            "action": null,
+            "media": null,
+            "items": [
+              {
+                "title": "A sample search report.",
+                "path": "/en/work/sample-search-report/",
+                "summary": "A sample search report.",
+                "cover": {
+                  "kind": "image",
+                  "url": "/media/infinity-en-case-cover/",
+                  "alt": "A sample search report.",
+                  "caption": "A sample search report.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                }
+              }
+            ]
+          },
+          "contact": {
+            "heading": "Request a quote",
+            "summary": "A sample search report.",
+            "action": {
+              "label": "Request a quote",
+              "path": "/en/contact/"
+            },
+            "media": null
+          }
+        }
+      }
+    }
+  }
+}

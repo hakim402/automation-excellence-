@@ -1,0 +1,36 @@
+{
+  "name": "automex-en-services",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/services/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "services",
+        "locale": "en",
+        "path": "/en/services/",
+        "title": "Explore services",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "bodyHtml": "<p>A sample search report.</p>",
+          "items": [
+            {
+              "serviceKey": "digital-marketing",
+              "title": "Digital Marketing & SEO",
+              "path": "/en/services/digital-marketing/",
+              "summary": "A sample search report."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

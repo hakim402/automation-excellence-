@@ -1,0 +1,18 @@
+<dialog class="workspace-dialog workspace-media-picker" data-media-picker aria-labelledby="picker-title">
+    <header class="workspace-dialog-header">
+        <h2 id="picker-title">Select media or demo</h2><p data-picker-placement></p>
+    </header>
+    <div class="workspace-dialog-body">
+        <div class="workspace-picker-grid">
+            <div>
+                <div class="workspace-field"><label for="picker-search">Search choices</label><input id="picker-search" type="search"></div>
+                <div class="workspace-picker-choices" data-picker-choices></div>
+            </div>
+            <div class="workspace-picker-preview" data-picker-preview></div>
+        </div>
+        <form method="dialog" class="workspace-form-actions">
+            <button type="submit" class="workspace-control" value="cancel">Cancel</button>
+            <button type="submit" class="workspace-primary" value="apply">Use selection</button>
+        </form>
+    </div>
+</dialog>

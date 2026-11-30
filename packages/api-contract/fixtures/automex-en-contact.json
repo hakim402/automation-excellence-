@@ -1,0 +1,28 @@
+{
+  "name": "automex-en-contact",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/contact/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "contact",
+        "locale": "en",
+        "path": "/en/contact/",
+        "title": "Request a quote",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "bodyHtml": "<p>A sample search report.</p>"
+        }
+      }
+    }
+  }
+}

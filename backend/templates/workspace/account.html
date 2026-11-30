@@ -1,0 +1,65 @@
+{% extends 'workspace/base.html' %}
+{% load i18n static wagtailadmin_tags %}
+{% block title %}{{ page_title }} | Website Admin{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/account.css' %}">
+    {{ media }}
+    <script defer src="{% static 'workspace/account.js' %}"></script>
+{% endblock %}
+{% block content %}
+<div class="workspace-account-page">
+    <header class="workspace-form-header">
+        <h1 class="workspace-page-heading">{{ page_title }}</h1>
+    </header>
+    <form class="workspace-form workspace-account-form" method="post" action="{% url 'wagtailadmin_account' %}" enctype="multipart/form-data" novalidate data-pending>
+        {% csrf_token %}
+        {% if panels_by_tab|length > 1 or menu_items %}
+            <nav class="workspace-glass website-pages-tabs" aria-label="{% translate 'Account sections' %}" data-account-tabs>
+                {% for tab in panels_by_tab.keys %}
+                    <a id="account-link-{{ tab.name|cautious_slugify }}" href="#account-{{ tab.name|cautious_slugify }}">{{ tab.title }}</a>
+                {% endfor %}
+                {% if menu_items %}<a id="account-link-actions" href="#account-actions">{% translate 'More actions' %}</a>{% endif %}
+            </nav>
+        {% endif %}
+        {% for tab, panels in panels_by_tab.items %}
+            <div id="account-{{ tab.name|cautious_slugify }}" class="workspace-panel-stack" data-account-panel>
+                {% for panel, form in panels %}
+                    <section class="workspace-glass workspace-form-panel">
+                        <h2>{{ panel.title }}</h2>
+                        {% if panel.help_text %}<p class="workspace-form-muted">{{ panel.help_text }}</p>{% endif %}
+                        {% if form %}
+                            {% include 'workspace/form_errors.html' with form=form only %}
+                            {% if panel.name == 'avatar' %}
+                                {% include 'workspace/account_photo.html' with field=form.avatar request=request only %}
+                            {% else %}
+                                <div class="workspace-form-fields workspace-account-fields">
+                                    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+                                    {% for field in form.visible_fields %}
+                                        {% include 'workspace/form_field.html' with field=field only %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            {{ panel.render }}
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        {% if menu_items %}
+            <div id="account-actions" class="workspace-glass workspace-form-panel" data-account-panel>
+                <h2>{% translate 'More actions' %}</h2>
+                <ul class="workspace-activity">
+                    {% for item in menu_items %}<li><a href="{{ item.url }}">{{ item.label }}</a><small>{{ item.help_text }}</small></li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        <div class="workspace-form-actions">
+            <span class="pending" role="status" hidden>{{ submit_button_active_label }}</span>
+            <button class="workspace-primary" type="submit">{% translate 'Save changes' %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

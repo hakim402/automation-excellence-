@@ -1,0 +1,41 @@
+{% load tz %}
+<section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-trend-heading">
+    <div class="dashboard-panel-heading">
+        <h2 id="dashboard-trend-heading">Inquiries over time</h2><small>Last 4 completed weeks</small>
+    </div>
+    <div class="dashboard-trend">
+        <div class="dashboard-trend-summary">
+            <strong>{{ inquiries.current }}</strong><small>Total inquiries</small>
+            <small>{{ inquiries.previous }} prior period</small>
+        </div>
+        <div class="dashboard-plot" aria-hidden="true">
+            <div class="dashboard-ticks">
+                {% for value, position in inquiries.trend.ticks %}<span style="--tick: {{ position }}%">{{ value }}</span>{% endfor %}
+            </div>
+            <svg class="dashboard-trend-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
+                <defs><linearGradient id="dashboard-trend-fill" x2="0" y2="100%"><stop offset="0" stop-color="#1e5fa8" stop-opacity=".25"/><stop offset="1" stop-color="#3fbaeb" stop-opacity=".025"/></linearGradient></defs>
+                {% for value, position in inquiries.trend.ticks %}<line class="trend-gridline" x1="0" x2="300" y1="{{ position }}" y2="{{ position }}"/>{% endfor %}
+                <polygon points="0,100 {{ inquiries.trend.current }} 300,100" fill="url(#dashboard-trend-fill)"/>
+                <polyline class="trend-comparison" points="{{ inquiries.trend.previous }}"/>
+                <polyline class="trend-current" points="{{ inquiries.trend.current }}"/>
+            </svg>
+            <div class="dashboard-dates">
+                {% for week in inquiries.weeks %}<span>{{ week.date|utc|date:'M j' }}</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-trend-footer">
+        <details class="dashboard-weekly">
+            <summary>Weekly totals</summary>
+            <div class="table-scroll dashboard-table-scroll" tabindex="0" role="region" aria-label="Completed weeks in UTC">
+                <table class="dashboard-table">
+                    <thead><tr><th scope="col">Current week (UTC)</th><th scope="col">Inquiries</th><th scope="col">Prior week (UTC)</th><th scope="col">Inquiries</th></tr></thead>
+                    <tbody>{% for week in inquiries.weeks %}
+                        <tr><th scope="row">{{ week.date|utc|date:'M j, Y' }}</th><td>{{ week.count }}</td><td>{{ week.compare_date|utc|date:'M j, Y' }}</td><td>{{ week.compare_count }}</td></tr>
+                    {% endfor %}</tbody>
+                </table>
+            </div>
+        </details>
+        <ul class="dashboard-legend" aria-hidden="true"><li>Current period</li><li>Previous period</li></ul>
+    </div>
+</section>

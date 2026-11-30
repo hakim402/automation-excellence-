@@ -1,0 +1,32 @@
+from django.urls import path, reverse
+from wagtail import hooks
+from wagtail.admin.menu import MenuItem
+
+from . import admin_views
+
+
+@hooks.register("register_admin_urls")
+def workspace_urls():
+    return [
+        path(route, admin_views.workspace_access(view), name=name)
+        for route, view, name in (
+            ("workspace/dashboard/<slug:listing>/", admin_views.dashboard_records, "workspace_dashboard_records"),
+            ("workspace/select/", admin_views.select_brand, "workspace_select_brand"),
+            ("workspace/brands/<slug:code>/", admin_views.brand_details, "workspace_brand_details"),
+            ("workspace/staff/", admin_views.staff_list, "workspace_staff_list"),
+            ("workspace/staff/add/", admin_views.staff_edit, "workspace_staff_add"),
+            ("workspace/staff/<int:account_id>/", admin_views.staff_edit, "workspace_staff_edit"),
+        )
+    ]
+
+
+@hooks.register("construct_main_menu")
+def scope_native_menu(request, menu_items):
+    menu_items[:] = [
+        MenuItem("Dashboard", reverse("workspace_home"), name="workspace-home", icon_name="home")
+    ]
+
+
+@hooks.register("construct_settings_menu")
+def scope_native_settings_menu(request, menu_items):
+    menu_items.clear()

@@ -1,0 +1,15 @@
+{% if form.order_rows %}
+    <div class="table-scroll workspace-form-table" tabindex="0" role="region" aria-label="{{ title }}">
+        <table>
+            <thead><tr><th scope="col">Order</th><th scope="col">{% if form.order_field == "service_order" %}Service{% else %}Capability{% endif %}</th><th scope="col">Short description</th><th scope="col">Status</th></tr></thead>
+            <tbody>{% for child, position in form.order_rows %}
+                <tr>
+                    <td><div class="workspace-field"><span class="workspace-visually-hidden">{{ position.label_tag }}</span>{{ position }}{{ position.errors }}</div></td>
+                    <th scope="row"><a href="{% url 'workspace_editor' 'page' child.pk %}"><bdi>{{ child.title }}</bdi></a></th>
+                    <td><bdi>{{ child.summary|default:'—' }}</bdi></td>
+                    <td>{% if child.live %}{% include 'workspace/status.html' with status='Published' only %}{% else %}{% include 'workspace/status.html' with status='Draft' only %}{% endif %}</td>
+                </tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+{% else %}<p class="workspace-form-muted">{% if form.order_field == "service_order" %}No services yet.{% else %}No capabilities yet.{% endif %}</p>{% endif %}

@@ -1,0 +1,7 @@
+<nav class="website-pages-tabs" aria-label="{{ heading }} views">
+    {% for value, label in tabs %}
+        {% if tab_param == 'kind' %}{% querystring page=None kind=value as tab_url %}
+        {% else %}{% querystring page=None status=value as tab_url %}{% endif %}
+        <a href="{{ tab_url }}"{% if tab_active == value %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>

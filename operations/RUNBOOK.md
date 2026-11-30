@@ -1,0 +1,59 @@
+# Automex and Infinity shared backend operations
+
+[Backend plan](../plans/backend/v1-development.md) · [Acceptance record](../progress/backend/v1-development.md) · [Deployment examples](../backend/deploy)
+
+## Release and ownership
+
+| Item | Configuration |
+|---|---|
+| Shared backend runtime | Python 3.13.18, PostgreSQL 17.5 in local rehearsal. Django 5.2.19, Wagtail 7.4.4 and Gunicorn 26.2.0 in the [dependency lock](../backend/requirements.txt). Record actual hosted PostgreSQL, Nginx and OpenSSL versions with the deployed artifact. |
+| Admin hostname and private API | Staging hostnames, private address, and allowed application and monitoring addresses pending. Example hostnames are in the [staging environment](../backend/deploy/staging.env.example). |
+| Public probes | Configure a representative dynamic URL for Automex English and Infinity Dari in their staging environments when reachable. |
+| Primary and backup operations contacts | Pending. Route the monitor webhook to both and verify each independently receives the same test incident. |
+| Business Owner delivery alerts | Pending. Route the independent terminal inquiry webhook to the Owner and verify receipt with a synthetic inquiry. |
+| Off-server pair storage and independent deletion journal storage | Both destinations pending. Mount them separately and verify their availability and permissions before starting timers. |
+
+## Provision staging
+
+1. Prepare a dedicated PostgreSQL database and role. Store runtime credentials in a restricted environment file outside the release tree. Use TLS for remote PostgreSQL and private HTTPS for frontend-to-backend traffic.
+2. Extract a versioned backend artifact into its own release directory with a hash-pinned virtual environment. Retain the preceding supported artifact with its matching configuration and release identifier. Keep media outside the release directory.
+3. Set the active release path, run `migrate`, `setup_brands`, `collectstatic --noinput`, and `check --deploy` before starting the service. Create the initial Wagtail Owner through the documented setup. Give the Nginx worker read and traverse access to the media group and static directories. Keep folders private from other system users.
+4. Install the Nginx staging configuration with the actual hostnames and private interface. Update the [internal media alias](../backend/deploy/nginx-private-media.conf) to the configured storage path. Validate with `nginx -t`. Keep Gunicorn loopback-only. The admin host exposes admin and static paths, and the private listener handles API and probes. Confirm the public exposure of the private listener is blocked and each frontend credential is scoped to its own brand.
+5. Install the [systemd units](../backend/deploy/systemd). Start the backend and check its private HTTPS readiness route from the monitoring network. Enable inquiry and retention timers after confirming the Owner webhook and staging email settings. Staging uses dummy email by default. Set `INQUIRY_STAGING_SMTP_ENABLED=true` after provisioning a staging relay and sender. Enable monitor and backup timers when their destinations are provisioned.
+
+## Monitoring and simulated incidents
+
+The minute worker handles due inquiry jobs and independent Owner alerts. The five-minute monitor checks private readiness, both public dynamic URLs, overdue and terminal jobs, overdue Owner alerts, and a backup pair older than 26 hours. Configure deduplication in the operations service because unresolved incidents are reported on subsequent monitor runs. Keep webhook credentials in the environment. Alert payloads contain check names, counts, and opaque references.
+
+In isolated staging, configure a frontend probe fixture returning 503, stop or isolate the backend briefly, seed a pending job more than ten minutes overdue and a terminal job, and point the monitor at a stale backup directory. Record timestamps for delivery to the primary and backup contacts. Trigger a synthetic terminal inquiry alert and record the Owner receipt. Restore the normal configuration after the drill.
+
+## Encrypted backup and deletion journals
+
+Use OpenSSL 3 and PostgreSQL 17 command-line clients. Keep the recovery private key separate from the application server, ciphertext stores, and backup certificate. Provision an RSA recovery certificate. The commands encrypt with CMS AES-256-GCM and an RSA-OAEP recipient. Grant only the service account authority to upload encrypted files and expire its own pairs. Configure remote access controls to prevent ciphertext replacement. Use mounted storage that supports atomic hard links. [OpenSSL CMS reference](https://docs.openssl.org/3.5/man1/openssl-cms/)
+
+Schedule one pair daily with `manage.py backup_scheduled`. It publishes a single archive containing the database dump and private media, then prunes pairs older than 30 days. PostgreSQL is dumped before media is copied. Media assets are immutable and written before their database rows commit. Suspend any out-of-band media deletion or replacement during backup. Choose an encrypted scratch volume for `TMPDIR` on the service. Keep the mounted destination outside the media root. Record the artifact version, pair filename and checksum in the release log.
+
+Run `manage.py backup_scheduled --deletions-only` independently. It exports a cumulative journal with the opaque inquiry ID, brand, deletion time, and reason. Restores carry those records forward so subsequent exports still include them. Keep the newest verified cumulative export and previous versions until their snapshots expire. Export after a planned deletion batch as well as on the timer. Before any restore is reopened, reconcile the journal with the surviving source database or independently retained audit evidence for the interval after the latest export. If you cannot establish completeness, keep the restored inbox and notification worker isolated. A scheduled export alone leaves a gap between a committed deletion and the next successful export.
+
+## Restore and release validation
+
+1. Use an isolated host or network, a fresh empty database and user, and an empty media directory. Set `DJANGO_SETTINGS_MODULE=config.settings.recovery`, the isolated database and media values, and synthetic frontend credentials. Keep all systemd timers disabled. Recovery settings also disable outgoing inquiry mail, Owner webhooks, queue execution, and the retention sweep.
+2. Run the following from the release directory with the selected pair and the latest reconciled journal. Pass multiple `--journal` arguments when joining longer retention history or recovery-key exports still readable with the selected key. If historical keys differ, reconcile journals before running the restore.
+
+   ```sh
+   .venv/bin/python manage.py restore_backend \
+     --pair /recovery/pair-YYYYMMDDTHHMMSSZ.cms \
+     --journal /recovery/deletions-YYYYMMDDTHHMMSSZ.cms \
+     --certificate /secure/recovery-cert.pem \
+     --private-key /secure/recovery-key.pem
+   ```
+
+3. Check private readiness, the Wagtail roles, representative routes and private media for both brands, and that purged inquiry IDs and their jobs are absent. Inspect pending, overdue, and failed jobs before enabling delivery. Confirm a current Owner or operator approved any resumed deliveries. Record elapsed time from start to verification and record the version and files used. [PostgreSQL restore reference](https://www.postgresql.org/docs/17/app-pgrestore.html)
+
+## Roll back the backend
+
+Pin a previous artifact before applying a new release. Use additive migrations during the rollback window. Stop schedulers while switching the active release and keep using the current PostgreSQL schema and media. Restart the previous artifact and verify readiness, staff access, the previous API contract and a newly saved inquiry and its pending job. Check existing frontend deployments separately once they are staged. Roll forward after the rehearsal. For an incompatible schema, use the isolated restore process and reconcile intervening writes and deletions before promoting any recovered database.
+
+## Joint acceptance
+
+Follow [BE-12](../plans/backend/v1-development.md#12-be-12--complete-joint-staging-and-launch-acceptance) when both staging frontends and the release candidates are available. Record the independent frontend rollbacks, approved content, real integration evidence, and Owner confirmations in the backend progress log.

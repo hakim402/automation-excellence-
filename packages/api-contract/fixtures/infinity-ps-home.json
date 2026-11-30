@@ -1,0 +1,94 @@
+{
+  "name": "infinity-ps-home",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=ps&path=/ps/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "home",
+        "locale": "ps",
+        "path": "/ps/",
+        "title": "Infinity",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [
+          {
+            "locale": "prs",
+            "path": "/prs/"
+          },
+          {
+            "locale": "en",
+            "path": "/en/"
+          }
+        ],
+        "content": {
+          "hero": {
+            "heading": "Infinity",
+            "summary": "د لټون یو بېلګه‌ییز راپور.",
+            "action": {
+              "label": "Infinity",
+              "path": "/ps/contact/"
+            },
+            "media": null
+          },
+          "services": {
+            "heading": "خدمتونه وګورئ",
+            "summary": "د لټون یو بېلګه‌ییز راپور.",
+            "action": {
+              "label": "خدمتونه وګورئ",
+              "path": "/ps/services/"
+            },
+            "media": null,
+            "items": [
+              {
+                "serviceKey": "digital-marketing",
+                "title": "ډیجیټلي بازارموندنه او SEO",
+                "path": "/ps/services/digital-marketing/",
+                "summary": "د لټون یو بېلګه‌ییز راپور."
+              }
+            ]
+          },
+          "featuredWork": {
+            "heading": "د لټون یو بېلګه‌ییز راپور.",
+            "summary": "د لټون یو بېلګه‌ییز راپور.",
+            "action": null,
+            "media": null,
+            "items": [
+              {
+                "title": "د لټون یو بېلګه‌ییز راپور.",
+                "path": "/ps/work/sample-search-report/",
+                "summary": "د لټون یو بېلګه‌ییز راپور.",
+                "cover": {
+                  "kind": "image",
+                  "url": "/media/infinity-ps-case-cover/",
+                  "alt": "د لټون یو بېلګه‌ییز راپور.",
+                  "caption": "د لټون یو بېلګه‌ییز راپور.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                }
+              }
+            ]
+          },
+          "contact": {
+            "heading": "بیه وغواړئ",
+            "summary": "د لټون یو بېلګه‌ییز راپور.",
+            "action": {
+              "label": "بیه وغواړئ",
+              "path": "/ps/contact/"
+            },
+            "media": null
+          }
+        }
+      }
+    }
+  }
+}

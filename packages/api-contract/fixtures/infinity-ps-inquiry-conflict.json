@@ -1,0 +1,31 @@
+{
+  "name": "infinity-ps-inquiry-conflict",
+  "brand": "infinity",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/inquiries/",
+    "body": {
+      "locale": "ps",
+      "submissionId": "d6849dda-2b62-43fa-8c21-f5e02fdce693",
+      "name": "Sample Visitor",
+      "email": "visitor@example.test",
+      "company": null,
+      "phone": null,
+      "description": "بدل شوی متن",
+      "location": {
+        "province": null,
+        "city": "کابل"
+      },
+      "sourcePath": "/ps/services/digital-marketing/seo/",
+      "serviceKey": "digital-marketing",
+      "capabilityRef": "cap-seo"
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "code": "submission_conflict",
+      "fields": {}
+    }
+  }
+}

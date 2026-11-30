@@ -1,0 +1,10 @@
+[Unit]
+Description=Sweep inquiry retention in Automex staging
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+Persistent=true
+Unit=automex-staging-job@sweep_inquiries.service
+
+[Install]
+WantedBy=timers.target

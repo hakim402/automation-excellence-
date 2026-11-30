@@ -1,0 +1,19 @@
+{
+  "name": "invalid-preview",
+  "brand": "infinity",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/preview/",
+    "body": {
+      "locale": "ps",
+      "grant": "invalid"
+    }
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "code": "forbidden",
+      "fields": {}
+    }
+  }
+}

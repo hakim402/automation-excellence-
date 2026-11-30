@@ -1,0 +1,10 @@
+[Unit]
+Description=Export current Automex inquiry deletions
+
+[Timer]
+OnCalendar=*-*-* *:01/5:00 UTC
+Persistent=true
+Unit=automex-staging-deletions.service
+
+[Install]
+WantedBy=timers.target

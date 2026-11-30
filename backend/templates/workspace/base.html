@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Website Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'workspace/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/ribbon.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/shell.css' %}">
+    {% block styles %}{% endblock %}
+    <script defer src="{% static 'workspace/admin.js' %}"></script>
+</head>
+<body class="workspace workspace-shell" data-brand="{{ active_brand }}">
+    {% include 'workspace/icons.html' %}
+    {% block extra_sprites %}{% endblock %}
+    <div class="workspace-ribbon" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="workspace-grid">
+        <header class="workspace-bar" aria-label="Workspace controls">
+            <form class="brand-picker" method="post" action="{% url 'workspace_select_brand' %}">
+                {% csrf_token %}
+                {% if workspace_section %}<input type="hidden" name="section" value="{{ workspace_section }}">{% endif %}
+                {% if brand_options|length > 1 %}
+                    <details class="workspace-popover" data-workspace-popover name="workspace-popover">
+                        <summary class="workspace-control">
+                            {% for brand in brand_options %}{% if brand.code == workspace_brand %}
+                                {% include 'workspace/brand_label.html' with code=brand.code label=brand.name only %}
+                            {% endif %}{% endfor %}
+                            {% include 'workspace/icon.html' with icon='down' only %}
+                        </summary>
+                        <div class="workspace-popover-panel" aria-label="Brand workspaces">
+                            {% for brand in brand_options %}
+                                <button type="submit" name="brand" value="{{ brand.code }}"{% if workspace_brand == brand.code %} aria-current="true"{% endif %}>
+                                    {% include 'workspace/brand_label.html' with code=brand.code label=brand.name only %}
+                                    {% if workspace_brand == brand.code %}{% include 'workspace/icon.html' with icon='check' only %}{% endif %}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% else %}
+                    <span class="workspace-control">
+                        {% include 'workspace/brand_label.html' with code=brand_options.0.code label=brand_options.0.name only %}
+                    </span>
+                {% endif %}
+            </form>
+            <div class="workspace-account">
+                <span class="workspace-language">{% include 'workspace/icon.html' with icon='globe' only %} English</span>
+                <details class="workspace-popover" data-workspace-popover name="workspace-popover">
+                    <summary class="workspace-control account-control">
+                        <span class="workspace-visually-hidden">Account menu</span>
+                        <span class="workspace-avatar" aria-hidden="true">{% include 'workspace/avatar_initials.html' with user=request.user only %}</span>
+                        {% include 'workspace/icon.html' with icon='down' only %}
+                    </summary>
+                    <div class="workspace-popover-panel popover-end">
+                        <a href="{% url 'wagtailadmin_account' %}"{% if request.resolver_match.url_name == 'wagtailadmin_account' %} aria-current="page"{% endif %}>Account</a>
+                        <form method="post" action="{% url 'wagtailadmin_logout' %}">
+                            {% csrf_token %}<button type="submit">Sign out</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </header>
+        <aside class="workspace-sidebar">
+            <div class="workspace-sidebar-content">
+                <div class="workspace-product">
+                    <a class="wordmark" href="{% url 'workspace_home' %}"><span>{% include 'workspace/icon.html' with icon='globe' only %}</span> Website Admin</a>
+                    <button class="workspace-control workspace-nav-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="false" hidden>
+                        {% include 'workspace/icon.html' with icon='menu' only %} Menu
+                    </button>
+                </div>
+                <nav class="workspace-nav" id="workspace-navigation" aria-label="Admin">
+                    {% include 'workspace/nav_link.html' with route='workspace_home' icon='dashboard' label='Dashboard' %}
+                    {% if can_edit_content %}
+                        {% include 'workspace/nav_link.html' with route='workspace_records' argument='pages' icon='page' label='Website Pages' %}
+                        {% include 'workspace/nav_link.html' with route='workspace_records' argument='services' icon='stack' label='Services' %}
+                        {% include 'workspace/nav_link.html' with route='workspace_records' argument='demos' icon='video' label='Work Demos' %}
+                        {% include 'workspace/nav_link.html' with route='workspace_records' argument='media' icon='image' label='Media Library' %}
+                        <hr class="workspace-nav-divider">
+                        {% include 'workspace/nav_link.html' with route='workspace_records' argument='cases' icon='work' label='Case Studies' %}
+                    {% endif %}
+                    {% if can_read_inquiries %}{% include 'workspace/nav_link.html' with route='workspace_inbox' icon='mail' label='Inquiries' %}{% endif %}
+                    {% block navigation %}{% endblock %}
+                    <div class="workspace-nav-bottom">
+                        <hr class="workspace-nav-divider">
+                        {% if active_brand == 'all' %}
+                            <details class="workspace-settings">
+                                <summary>{% include 'workspace/icon.html' with icon='gear' only %} Settings {% include 'workspace/icon.html' with icon='down' only %}</summary>
+                                {% for brand in brand_options %}{% if brand.code != 'all' %}
+                                    <a href="{% url 'workspace_brand_details' brand.code %}">{{ brand.name }} settings</a>
+                                {% endif %}{% endfor %}
+                            </details>
+                        {% elif active_brand %}
+                            {% include 'workspace/nav_link.html' with route='workspace_brand_details' argument=active_brand icon='gear' label='Settings' %}
+                        {% endif %}
+                        {% if is_owner %}{% include 'workspace/nav_link.html' with route='workspace_staff_list' icon='people' label=staff_section_label %}{% endif %}
+                    </div>
+                </nav>
+            </div>
+        </aside>
+        <main id="main" tabindex="-1">
+            {% if messages %}
+                <ul class="workspace-messages" role="status">{% for message in messages %}<li data-level="{{ message.level_tag }}">{{ message }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if workspace_brand != 'all' and workspace_brand != active_brand %}
+                {% for brand in brand_options %}{% if brand.code == active_brand %}
+                    <form class="workspace-scope-notice workspace-glass" method="post" action="{% url 'workspace_select_brand' %}">
+                        {% csrf_token %}
+                        {% if workspace_section %}<input type="hidden" name="section" value="{{ workspace_section }}">{% endif %}
+                        <span>Viewing {{ brand.name }}.</span>
+                        <button class="workspace-control" type="submit" name="brand" value="{{ brand.code }}">Switch workspace to {{ brand.name }}</button>
+                    </form>
+                {% endif %}{% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

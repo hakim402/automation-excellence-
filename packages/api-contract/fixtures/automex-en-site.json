@@ -1,0 +1,39 @@
+{
+  "name": "automex-en-site",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/site/?locale=en"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "locale": "en",
+      "direction": "ltr",
+      "siteName": "Automex",
+      "publicEmail": null,
+      "publicPhone": null,
+      "logo": null,
+      "headerLinks": [
+        {
+          "label": "Explore services",
+          "path": "/en/services/"
+        },
+        {
+          "label": "Request a quote",
+          "path": "/en/contact/"
+        }
+      ],
+      "footerLinks": [
+        {
+          "label": "Automex",
+          "path": "/en/privacy/"
+        }
+      ],
+      "seoDefaults": {
+        "title": "Automex",
+        "description": null
+      }
+    }
+  }
+}

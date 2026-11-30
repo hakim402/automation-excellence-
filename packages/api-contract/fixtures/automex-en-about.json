@@ -1,0 +1,28 @@
+{
+  "name": "automex-en-about",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/about/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "about",
+        "locale": "en",
+        "path": "/en/about/",
+        "title": "Automex",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "bodyHtml": "<p>A sample search report.</p>"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "automex-en-inquiry",
+  "brand": "automex",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/inquiries/",
+    "body": {
+      "locale": "en",
+      "submissionId": "d6849dda-2b62-43fa-8c21-f5e02fdce693",
+      "name": "Sample Visitor",
+      "email": "visitor@example.test",
+      "company": null,
+      "phone": null,
+      "description": "A sample search report.",
+      "location": {
+        "countryCode": "GB"
+      },
+      "sourcePath": "/en/services/digital-marketing/seo/",
+      "serviceKey": "digital-marketing",
+      "capabilityRef": "cap-seo"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "status": "received"
+    }
+  }
+}

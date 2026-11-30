@@ -1,0 +1,49 @@
+{
+  "name": "automex-en-capability",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/services/digital-marketing/seo/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "capability",
+        "locale": "en",
+        "path": "/en/services/digital-marketing/seo/",
+        "title": "SEO",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "serviceKey": "digital-marketing",
+          "capabilityRef": "cap-seo",
+          "summary": "A sample search report.",
+          "bodyHtml": "<p>A sample search report.</p>",
+          "demos": [
+            {
+              "caption": "A sample search report.",
+              "description": null,
+              "media": [
+                {
+                  "kind": "image",
+                  "url": "/media/automex-en-seo/",
+                  "alt": "A sample search report.",
+                  "caption": "A sample search report.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

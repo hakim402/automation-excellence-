@@ -1,0 +1,20 @@
+{
+  "name": "automex-video-range",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/media/automex-en-marketing/?locale=en",
+    "headers": {
+      "Range": "bytes=0-1023"
+    }
+  },
+  "response": {
+    "status": 206,
+    "headers": {
+      "Content-Type": "video/mp4",
+      "Accept-Ranges": "bytes",
+      "Content-Range": "bytes 0-1023/4096",
+      "Content-Length": "1024"
+    }
+  }
+}

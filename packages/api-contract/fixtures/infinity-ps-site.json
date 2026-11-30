@@ -1,0 +1,39 @@
+{
+  "name": "infinity-ps-site",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/site/?locale=ps"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "locale": "ps",
+      "direction": "rtl",
+      "siteName": "Infinity",
+      "publicEmail": null,
+      "publicPhone": null,
+      "logo": null,
+      "headerLinks": [
+        {
+          "label": "خدمتونه وګورئ",
+          "path": "/ps/services/"
+        },
+        {
+          "label": "بیه وغواړئ",
+          "path": "/ps/contact/"
+        }
+      ],
+      "footerLinks": [
+        {
+          "label": "Infinity",
+          "path": "/ps/privacy/"
+        }
+      ],
+      "seoDefaults": {
+        "title": "Infinity",
+        "description": null
+      }
+    }
+  }
+}

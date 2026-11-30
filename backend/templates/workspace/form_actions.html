@@ -1,0 +1,5 @@
+<div class="workspace-form-actions">
+    <span class="pending" role="status" hidden>Saving…</span>
+    {% if return_url %}<a class="workspace-control" href="{{ return_url }}">Cancel</a>{% endif %}
+    <button type="submit" class="workspace-primary">{{ submit_label }}</button>
+</div>

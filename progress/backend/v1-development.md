@@ -1,0 +1,78 @@
+# v1 backend and admin development progress
+
+[Development plan](../../plans/backend/v1-development.md)
+
+## 2026-11-30 · BE-01 · Complete
+
+- Implemented the shared Django project, Wagtail admin, PostgreSQL settings, environment example, runtime dependency lock, health and readiness checks, and [local setup](../../backend/README.md). Installed and verified Python 3.13.18, Django 5.2.19, Wagtail 7.4.4, psycopg 3.3.9, and Gunicorn 26.2.0.
+- Connected with the project owner's `.env` credentials. PostgreSQL 17.5 on `127.0.0.1:5432` initially had no matching database. Created the named `automex_infinity_db`, confirmed it had zero tables, applied Django and Wagtail migrations, and passed `migrate --check`. `manage.py check` passed. A running loopback server returned 200 for health, PostgreSQL readiness, and the Wagtail login page.
+- Added [43 request and response fixtures and shared TypeScript types](../../packages/api-contract/README.md) for FE-01. Three fixture tests and the strict TypeScript check passed. Examples cover Automex English and Infinity Dari, Pashto, and English, including redirects, missing content, media, previews, quote preselection, and inquiry errors.
+- Production settings passed Django's deployment checks apart from the two HSTS policy warnings for subdomain coverage and preload. Those settings depend on the confirmed hostname and hosting policy. Hosted deployment and live frontend validation remain pending.
+
+## 2026-11-30 · BE-02 · Complete
+
+- Added the [brand registry and Wagtail site bootstrap](../../backend/brands/management/commands/setup_brands.py), per-brand staff roles and audit events, runtime bearer credential scoping, and [the branded admin shell](../../backend/templates/workspace/base.html). Automex allows English. Infinity allows Dari, Pashto, and English and defaults to Dari.
+- Passed five PostgreSQL integration tests for site and locale trees, credential binding, all four roles and combined assignments, the All brands workspace, forbidden direct routes, self-service account access, and Owner role changes and audit history. The three contract fixture tests also passed.
+- Applied the brand migration to `automex_infinity_db`, ran `setup_brands` twice successfully, passed `migrate --check`, and reran the HTTP health, readiness, and login smoke checks. The development database has brand trees but no Owner account provisioned by this step. Follow the [local setup](../../backend/README.md) to create the initial Owner. Live site payloads are scheduled for BE-05.
+
+## 2026-11-30 · BE-03 · Complete
+
+- Added [content and public settings models](../../backend/content/models.py), [the six catalog keys](../../backend/content/catalog.py), scoped page trees and translations, revisioned capability ordering, and the [review workflow](../../backend/content/publishing.py). Public records keep their live version during draft and review.
+- Passed all 13 tests on PostgreSQL, including publishing all six synthetic catalog entries under both brands, linking representative Infinity translations, keeping the live copy and order during review, rejecting an Editor approval, returning and restoring revisions, validating brand and locale on navigation settings, and retaining independent publication across brands and locales. Recorded actor and time in review events. A scoped Publisher can publish and unpublish within their brand.
+- Applied the content migration to the named local database. Both `migrate --check` and `makemigrations --check --dry-run` passed. Catalog records used for acceptance were synthetic and confined to the test database. Media placement, API serialization, and editorial admin screens follow in BE-04 through BE-07.
+
+## 2026-11-30 · BE-04 · Complete for local backend acceptance
+
+- Added [private media and revisioned demo placement](../../backend/content/media.py), brand-scoped uploads, image renditions, caption tracks and posters, and a [scoped delivery endpoint](../../backend/api/v1/media.py). Applied the media schema migration to `automex_infinity_db`.
+- All 16 PostgreSQL tests passed. Synthetic acceptance verified a 1280-pixel WebP rendition, an H.264 MP4 byte range and HTTP 206, blocked draft and cross-scope access, and rejected publication with missing alt text, speech captions, or client permission. Removing a live placement revoked its video, caption, and poster while a separate placement stayed available until its parent was unpublished.
+- Verified the Django-to-Nginx handoff response and added the [internal Nginx location](../../backend/deploy/nginx-private-media.conf). The hosted proxy and playback through the public sites remain pending. Fixed the test storage override and removed the synthetic files from the first test run. The passing rerun verified that the test writes landed in temporary storage.
+
+## 2026-11-30 · BE-05 · Complete
+
+- Added the live [page, site settings, and sitemap API](../../backend/api/v1/content.py) and [scoped URL aliases](../../backend/content/routes.py). Applied the alias migration to the local project database and passed `migrate --check`.
+- Passed six checks, covering the nine page variants against the contract fixture shapes, correct nullable fields and errors, sanitized HTML, Unicode Dari paths, brand and locale isolation, successive slug changes with one-hop redirects, alias reservation, reclaiming an original path, and 404 responses once its target is hidden. Fixed a draft route conflict found in the first run by enforcing alias reservations at draft creation and edit.
+- Verified that an Infinity locale’s Work route, Home feature, navigation, alternates, and sitemap follow the first and last live case study. Confirmed pending Home and settings revisions left the live API unchanged until approval. Frontend rendering remains pending.
+
+## 2026-11-30 · BE-06 · Complete for backend fixture acceptance
+
+- Added [five-minute preview grants](../../backend/content/previews.py), the Wagtail preview handoff, and the [draft preview endpoint](../../backend/api/v1/preview.py). Grants bind the staff member, scoped page and exact revisions. Draft asset URLs use the same grant context. Applied the preview migration to the local database and passed `migrate --check`.
+- Passed seven media, preview, and contract checks. The fixture client exercised grant issuance by an Editor, draft page and settings retrieval, exact revisions after a newer draft, private media, expiry, `no-store`, invalid brand and locale, a different placement, and an asset request with no grant. The public API continued to serve the original live data. Opening the handoff in the live sites remains pending.
+
+## 2026-11-30 · BE-07 · Complete for backend admin acceptance
+
+- Added [Wagtail editorial screens](../../backend/content/admin_views.py) for pages, services, translations, case studies, work demos, media, and reviewed site settings. Added Owner-only notification recipient configuration and case study publication permission. Applied both schema migrations and passed `migrate --check`.
+- Ten PostgreSQL tests passed, including adding and ordering a capability from the admin, choosing a replacement Marketing video, draft previews, Home and navigation edits, and confirmation of the affected hostname and language. The fixture client verified the public updates after approval. Direct cross-brand actions and media choices were rejected. Recipient choices were limited to active staff with inquiry access.
+- Checked empty, no-results, and failure responses through the admin routes. Checked the loading and page-restoration behavior of the static script in a DOM fixture and passed Node syntax validation. Public frontend rendering remains pending.
+
+## 2026-11-30 · BE-08 · Complete
+
+- Added [quote validation and intake](../../backend/inquiries/intake.py) and the versioned [inquiry endpoint](../../backend/api/v1/inquiries.py). The transaction saves the inquiry, receipt, and one pending notification. Applied the inquiry migration to `automex_infinity_db` and passed `migrate --check`.
+- Passed seven PostgreSQL and fixture tests. Verified Automex country and Pashto Infinity city/locale/source/capability storage, invalid location and selection, wrong credential locale, a changed retry returning 409, an exact retry after unpublication, rate limiting with `Retry-After`, and no partial records on forced job-creation failure. Four concurrent submissions returned one 201 and three 200 responses with one saved inquiry, receipt, and job.
+- The backend enforces bounded inputs and a database-backed per-brand rate limit. The frontend form, visitor-side spam controls, and localized confirmation remain pending.
+
+## 2026-11-30 · BE-09 · Complete for local backend acceptance
+
+- Added the [brand-scoped inbox](../../backend/inquiries/admin_views.py) and [inquiry workflow](../../backend/inquiries/workflow.py), including scoped assignments, status changes, notes, retry, and Owner deletion. Applied the lifecycle migration and passed `migrate --check` and `manage.py check`.
+- Nine PostgreSQL tests passed. They exercised role and assignment restrictions, actor and time, staff role revocation, scheduled retries after 5 minutes, 30 minutes, and 2 hours, terminal and no-recipient failures, independent operations alerts through a test transport, and manual requeue of the same job. Email and alert tests confirmed that visitor contact data and messages stayed out of those channels.
+- Verified that retention uses the latest closure, flags inactive open inquiries, expires retry receipts, and removes linked notes and delivery data while retaining a minimal deletion audit. The retention and delivery checks used disposable records. Hosted SMTP, operations alert destinations, and scheduling remain pending.
+
+## 2026-11-30 · BE-10 · Complete
+
+- Implemented the [scoped dashboard](../../backend/brands/dashboard.py) and [Wagtail dashboard view](../../backend/templates/workspace/home.html) using the existing admin shell. Added current and unassigned New inquiries, exact revision review counts, missing translations, live pages per locale, eight completed UTC weeks of inquiry totals, recent publishing and inquiries, and actionable items.
+- Passed 11 PostgreSQL integration and regression tests. Verified the Monday UTC cutoffs, current and prior totals, translated pages under publication rules, exact matching drill-down lists, Owner brand switching, and staff with different roles for each brand. Restricted records and aggregate counts stayed out of unauthorized Dashboard and direct drill-down responses. `manage.py check` passed. No schema changes were required.
+
+## 2026-11-30 · BE-11 · Local rehearsal passed, hosted acceptance pending
+
+- Added the [operations runbook](../../operations/RUNBOOK.md), [staging and scheduler configuration](../../backend/deploy), and commands for monitoring, encrypted PostgreSQL and media pairs, independent inquiry deletion journals, and isolated recovery.
+- Gunicorn with staging settings returned HTTP 200 for private loopback readiness backed by PostgreSQL 17.5. Six operations and inquiry workflow tests passed. They simulated readiness and public probe outages, stalled and terminal jobs, stale backups, and Owner alert delivery through a fixture transport. Both public dynamic URLs and actual contact delivery remain pending.
+- Rehearsed rollback with the locally archived BE-10 artifact against the current disposable database and checked that both accepted inquiries and both jobs survived. The previous page contract and readiness worked. The local artifact SHA-256 was `a7cd663b83a28d1115432f4797e6506a2cfe0bce49a75b8873811559dde09f75`.
+- Restored an encrypted pair with later deletions reapplied. Verified both brands’ public payloads and byte-range media, denied cross-brand media and editor access, carried the deletion record forward, and reviewed one pending notification. Recovery settings blocked job execution and retention. The final local restore and verification took 8.68 seconds. Both rehearsal databases were disposable.
+- Hosted staging still needs a target and admin hostname, a private network and proxy, off-server backup and journal mounts, and Owner and operations contact destinations. Nginx and systemd files were prepared for the Linux target. They were not loaded on the local macOS host. The deletion journal requires reconciliation of the interval after its latest export before any recovered inbox can reopen.
+- Verified settings for dummy email by default, staging SMTP opt-in with a configured relay and sender, and dummy email under recovery settings even when staging SMTP is enabled.
+
+## 2026-11-30 · BE-12 · Local fixture rehearsal passed, joint staging sign-off pending
+
+- Ran the [launch rehearsal test](../../backend/tests/test_launch_rehearsal.py) from Wagtail uploads and revision approval through Automex English and Infinity Pashto API reads. Verified the Marketing featured video, SEO image demo, and Video Marketing demo with authorized byte ranges. Unpublishing Infinity’s SEO page revoked its page and previously copied media URL while the Automex equivalents remained available.
+- Submitted the Pashto quote fixture, verified its scope, source, and selections in the inquiry, confirmed a retry returned the original result with one stored inquiry and notification job, and checked the Inbox and independent Owner alert using test transports. A Publisher without inquiry access and a credential from the other brand were denied.
+- The full backend suite passed **35 tests** on a fresh disposable PostgreSQL database. `manage.py check`, `migrate --check`, and `makemigrations --check --dry-run` passed against the local project configuration. BE-11 records the local rollback and restore rehearsal.
+- Live frontend integration, independent frontend rollbacks, and joint verification against the hosted rollback and recovery artifacts remain pending. Launch also needs Owner confirmation of the public catalog, Cybersecurity offerings, client permissions, claims and media, contact details, localized privacy wording, admin hostname, notification recipients, and operations contacts. Fixture content was confined to test data.

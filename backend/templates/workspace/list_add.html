@@ -1,0 +1,8 @@
+{% if add_actions|length == 1 %}
+    <a class="workspace-primary" href="{{ add_actions.0.1 }}">{% include 'workspace/icon.html' with icon='plus' only %} {{ add_label }}</a>
+{% elif add_actions %}
+    <details class="workspace-popover" data-workspace-popover name="workspace-popover">
+        <summary class="workspace-primary">{% include 'workspace/icon.html' with icon='plus' only %} {{ add_label }}</summary>
+        <div class="workspace-popover-panel popover-end">{% for label, url in add_actions %}<a href="{{ url }}">{{ label }}</a>{% endfor %}</div>
+    </details>
+{% endif %}

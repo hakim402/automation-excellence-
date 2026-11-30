@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | Website Admin</title>
+    <link rel="stylesheet" href="{% static 'workspace/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/ribbon.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/login.css' %}">
+</head>
+<body class="workspace login-page">
+    <div class="workspace-ribbon" aria-hidden="true"></div>
+    <p class="login-language">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18"/>
+        </svg>
+        English
+    </p>
+    <main class="login-panel" id="main">
+        <header class="login-intro">
+            <div class="login-brands">
+                <img src="{% static 'workspace/automex.webp' %}" alt="Automex" width="602" height="124">
+                <img src="{% static 'workspace/infinity.webp' %}" alt="Infinity" width="655" height="124">
+            </div>
+            <h1>Sign in</h1>
+            <p>Use your Website Admin account.</p>
+        </header>
+        {% if messages %}
+            <ul class="login-messages" role="status">
+                {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        <form method="post" action="{% url 'wagtailadmin_login' %}"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if form.non_field_errors %}
+                <div class="login-alert" id="login-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="login-field">
+                <label for="{{ form.username.id_for_label }}">Email address or username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="login-field">
+                <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            {% for field_name, field in form.extra_fields %}
+                <div class="login-field">{{ field.as_field_group }}</div>
+            {% endfor %}
+            {% if show_password_reset %}
+                <a class="login-reset" href="{% url 'wagtailadmin_password_reset' %}">Forgot password?</a>
+            {% endif %}
+            <button class="login-submit" type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

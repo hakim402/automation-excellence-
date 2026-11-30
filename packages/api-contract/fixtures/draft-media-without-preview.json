@@ -1,0 +1,15 @@
+{
+  "name": "draft-media-without-preview",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/media/infinity-ps-draft-seo/?locale=ps"
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "code": "not_found",
+      "fields": {}
+    }
+  }
+}

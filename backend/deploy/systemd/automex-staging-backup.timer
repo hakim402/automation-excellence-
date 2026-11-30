@@ -1,0 +1,10 @@
+[Unit]
+Description=Create the daily encrypted Automex staging backup pair
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+Unit=automex-staging-backup.service
+
+[Install]
+WantedBy=timers.target

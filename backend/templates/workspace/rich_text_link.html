@@ -1,0 +1,23 @@
+<dialog class="workspace-dialog" data-rich-text-link aria-labelledby="rich-text-link-title">
+    <header class="workspace-dialog-header"><h2 id="rich-text-link-title">Insert link</h2></header>
+    <form method="dialog" class="workspace-dialog-body workspace-form">
+        <div class="workspace-form-fields">
+            <div class="workspace-field">
+                <label for="rich-text-page">Page on this website</label>
+                <select id="rich-text-page" name="page">
+                    <option value="">Choose a page</option>
+                    {% for id, title, path in rich_text_links %}<option value="{{ id }}" data-path="{{ path }}">{{ title }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="workspace-field">
+                <label for="rich-text-url">Or enter a URL</label>
+                <input id="rich-text-url" name="url" type="text" inputmode="url" dir="ltr">
+                <small>Use a web address, site path, email link, or anchor.</small>
+            </div>
+        </div>
+        <div class="workspace-form-actions">
+            <button class="workspace-control" type="submit" value="cancel" formnovalidate>Cancel</button>
+            <button class="workspace-primary" type="submit" value="apply">Use link</button>
+        </div>
+    </form>
+</dialog>

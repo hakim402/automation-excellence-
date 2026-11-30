@@ -1,0 +1,45 @@
+{
+  "name": "automex-en-work",
+  "brand": "automex",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/page/?locale=en&path=/en/work/"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "kind": "page",
+      "page": {
+        "type": "work",
+        "locale": "en",
+        "path": "/en/work/",
+        "title": "A sample search report.",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [],
+        "content": {
+          "bodyHtml": "<p>A sample search report.</p>",
+          "items": [
+            {
+              "title": "A sample search report.",
+              "path": "/en/work/sample-search-report/",
+              "summary": "A sample search report.",
+              "cover": {
+                "kind": "image",
+                "url": "/media/automex-en-case-cover/",
+                "alt": "A sample search report.",
+                "caption": "A sample search report.",
+                "width": 1280,
+                "height": 720,
+                "posterUrl": null,
+                "tracks": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

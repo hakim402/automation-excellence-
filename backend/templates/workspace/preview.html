@@ -1,0 +1,18 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}Draft preview | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
+    <header class="workspace-form-header"><h1 class="workspace-page-heading">Draft preview</h1></header>
+    <section class="workspace-glass workspace-form-panel workspace-preview-panel">
+        {% if error %}<p class="workspace-form-errors" data-form-errors role="alert" tabindex="-1">{{ error }}</p>{% else %}
+            <dl class="workspace-publishing-scope">
+                <div><dt>Website</dt><dd>{% include 'workspace/brand_label.html' with code=active_brand label=preview_brand only %}</dd></div>
+                <div><dt>Content language</dt><dd>{{ preview_language }}</dd></div>
+                <div><dt>Preview origin</dt><dd><bdi>{{ preview_origin }}</bdi></dd></div>
+            </dl>
+            <p class="workspace-form-muted">This link expires in five minutes.</p>
+            <div class="workspace-form-actions"><a class="workspace-primary button" href="{{ preview_url }}" rel="noreferrer">Open preview</a></div>
+        {% endif %}
+    </section>
+{% endblock %}

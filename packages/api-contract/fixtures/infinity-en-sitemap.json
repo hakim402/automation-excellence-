@@ -1,0 +1,145 @@
+{
+  "name": "infinity-en-sitemap",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/sitemap/?locale=en"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "entries": [
+        {
+          "path": "/en/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/"
+            }
+          ]
+        },
+        {
+          "path": "/en/services/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/services/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/services/"
+            }
+          ]
+        },
+        {
+          "path": "/en/services/digital-marketing/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/services/digital-marketing/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/services/digital-marketing/"
+            }
+          ]
+        },
+        {
+          "path": "/en/services/digital-marketing/seo/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/services/digital-marketing/seo/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/services/digital-marketing/seo/"
+            }
+          ]
+        },
+        {
+          "path": "/en/services/digital-marketing/video-marketing/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/services/digital-marketing/video-marketing/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/services/digital-marketing/video-marketing/"
+            }
+          ]
+        },
+        {
+          "path": "/en/work/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/work/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/work/"
+            }
+          ]
+        },
+        {
+          "path": "/en/work/sample-search-report/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/work/sample-search-report/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/work/sample-search-report/"
+            }
+          ]
+        },
+        {
+          "path": "/en/about/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/about/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/about/"
+            }
+          ]
+        },
+        {
+          "path": "/en/contact/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/contact/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/contact/"
+            }
+          ]
+        },
+        {
+          "path": "/en/privacy/",
+          "alternates": [
+            {
+              "locale": "prs",
+              "path": "/prs/privacy/"
+            },
+            {
+              "locale": "ps",
+              "path": "/ps/privacy/"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

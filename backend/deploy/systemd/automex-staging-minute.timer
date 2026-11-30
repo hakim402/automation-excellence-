@@ -1,0 +1,9 @@
+[Unit]
+Description=Process due Automex staging inquiry deliveries
+
+[Timer]
+OnCalendar=*-*-* *:*:00 UTC
+Unit=automex-staging-job@run_inquiry_jobs.service
+
+[Install]
+WantedBy=timers.target

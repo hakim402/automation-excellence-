@@ -1,0 +1,15 @@
+{
+  "name": "invalid-locale",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/site/?locale=xx"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "code": "invalid_request",
+      "fields": {}
+    }
+  }
+}

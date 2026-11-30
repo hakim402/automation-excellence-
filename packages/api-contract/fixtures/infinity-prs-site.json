@@ -1,0 +1,39 @@
+{
+  "name": "infinity-prs-site",
+  "brand": "infinity",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/site/?locale=prs"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "locale": "prs",
+      "direction": "rtl",
+      "siteName": "Infinity",
+      "publicEmail": null,
+      "publicPhone": null,
+      "logo": null,
+      "headerLinks": [
+        {
+          "label": "دیدن خدمات",
+          "path": "/prs/services/"
+        },
+        {
+          "label": "درخواست قیمت",
+          "path": "/prs/contact/"
+        }
+      ],
+      "footerLinks": [
+        {
+          "label": "Infinity",
+          "path": "/prs/privacy/"
+        }
+      ],
+      "seoDefaults": {
+        "title": "Infinity",
+        "description": null
+      }
+    }
+  }
+}

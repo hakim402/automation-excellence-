@@ -1,0 +1,4 @@
+<header class="website-pages website-pages-header"><div><h1 class="workspace-page-heading">Settings</h1><p>Manage website settings.</p></div></header>
+<nav class="workspace-glass website-pages-tabs workspace-settings-tabs" aria-label="Settings sections">
+    {% for label, url, current in settings_tabs %}<a href="{{ url }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>

@@ -1,0 +1,202 @@
+@font-face {
+    font-family: "Space Grotesk";
+    src: url(space-grotesk.woff2) format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
+.login-page {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-block-size: 100svh;
+    padding: 4.75rem 1rem;
+    background: #edf4fa;
+    font-size: .8125rem;
+}
+
+.login-language {
+    position: absolute;
+    inset-block-start: 1.4375rem;
+    inset-inline-end: clamp(1rem, 2vw, 1.8125rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-block-size: 2.3125rem;
+    min-inline-size: 6.25rem;
+    margin: 0;
+    padding-inline: .8125rem;
+    border: 1px solid #d4e1ee;
+    border-radius: .5rem;
+    background: #ffffffb0;
+    font-size: .75rem;
+    font-weight: 650;
+}
+
+.login-language svg {
+    inline-size: .8125rem;
+    block-size: .8125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+}
+
+.login-panel {
+    inline-size: min(100%, 27.25rem);
+    padding: 1.8125rem clamp(1.25rem, 6vw, 2rem);
+    border: 1px solid white;
+    border-radius: .9375rem;
+    background: rgb(255 255 255 / 73%);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px #163a6411, inset 0 1px #ffffff85;
+}
+
+.login-intro {
+    margin-block-end: 1.3125rem;
+    text-align: center;
+}
+
+.login-brands {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9375rem;
+    margin-block-end: 1.25rem;
+    mix-blend-mode: multiply;
+}
+
+.login-brands img {
+    inline-size: min(43%, 7rem);
+    block-size: 1.5rem;
+    object-fit: contain;
+}
+
+.login-intro h1 {
+    margin: 0 0 .3125rem;
+    font: 700 2rem/1.12 "Space Grotesk", Inter, sans-serif;
+    letter-spacing: -.04375em;
+}
+
+.login-intro p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.login-panel form {
+    display: grid;
+    gap: .6875rem;
+}
+
+.login-field label {
+    display: block;
+    margin-block-end: .3125rem;
+    color: #243b58;
+    font-size: .6875rem;
+    font-weight: 650;
+}
+
+.login-field input:not([type="checkbox"]) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2.375rem;
+    padding: .5rem .625rem;
+    border-color: #9fb5cd;
+    border-radius: .5rem;
+    background: #ffffffb0;
+}
+
+.login-field input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.login-page .login-reset {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    color: #15589f;
+    font-size: .75rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.login-page .login-reset:hover,
+.login-page .login-reset:focus-visible {
+    text-decoration: underline;
+}
+
+.login-page .login-submit {
+    min-block-size: 2.3125rem;
+    margin-block-start: .375rem;
+    padding: 0 .8125rem;
+    border-radius: .5rem;
+    box-shadow: 0 5px 13px #1e5fa838;
+    font-size: .75rem;
+}
+
+.login-submit:hover {
+    background: #184e88;
+    border-color: #184e88;
+}
+
+.login-alert,
+.login-messages {
+    padding: .625rem .75rem;
+    border: 1px solid #d2dfed;
+    border-radius: .5rem;
+    background: #edf5ff;
+}
+
+.login-alert {
+    border-color: #d9a69f;
+    background: #fff3f1;
+}
+
+.login-panel .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-messages {
+    margin: 0 0 .6875rem;
+    list-style: none;
+}
+
+.login-field .errorlist {
+    margin-block-start: .375rem;
+    font-size: .75rem;
+}
+
+.login-field input[aria-invalid="true"] {
+    border-color: #a83b30;
+}
+
+@media (max-width: 33rem) {
+    .login-page {
+        padding-block-end: 2rem;
+    }
+
+    .login-field label,
+    .login-page .login-reset,
+    .login-page .login-submit {
+        font-size: .8125rem;
+    }
+
+    .login-page .login-field input:not([type="checkbox"]) {
+        min-block-size: 2.75rem;
+        font-size: 1rem;
+    }
+
+    .login-page .login-reset,
+    .login-page .login-submit {
+        min-block-size: 2.75rem;
+    }
+
+    .login-page .login-submit {
+        margin-block-start: 0;
+    }
+}

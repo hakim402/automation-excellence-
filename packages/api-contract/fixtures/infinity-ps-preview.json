@@ -1,0 +1,92 @@
+{
+  "name": "infinity-ps-preview",
+  "brand": "infinity",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/preview/",
+    "body": {
+      "locale": "ps",
+      "grant": "fixture-preview-grant"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "page": {
+        "type": "capability",
+        "locale": "ps",
+        "path": "/ps/services/digital-marketing/seo/",
+        "title": "د SEO مسوده",
+        "seo": {
+          "title": null,
+          "description": null
+        },
+        "alternates": [
+          {
+            "locale": "prs",
+            "path": "/prs/services/digital-marketing/seo/"
+          },
+          {
+            "locale": "en",
+            "path": "/en/services/digital-marketing/seo/"
+          }
+        ],
+        "content": {
+          "serviceKey": "digital-marketing",
+          "capabilityRef": "cap-seo",
+          "summary": "د لټون یو بېلګه‌ییز راپور.",
+          "bodyHtml": "<p>د لټون یو بېلګه‌ییز راپور.</p>",
+          "demos": [
+            {
+              "caption": "د لټون یو بېلګه‌ییز راپور.",
+              "description": null,
+              "media": [
+                {
+                  "kind": "image",
+                  "url": "/media/infinity-ps-draft-seo/",
+                  "alt": "د لټون یو بېلګه‌ییز راپور.",
+                  "caption": "د لټون یو بېلګه‌ییز راپور.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "site": {
+        "locale": "ps",
+        "direction": "rtl",
+        "siteName": "Infinity",
+        "publicEmail": null,
+        "publicPhone": null,
+        "logo": null,
+        "headerLinks": [
+          {
+            "label": "خدمتونه وګورئ",
+            "path": "/ps/services/"
+          },
+          {
+            "label": "بیه وغواړئ",
+            "path": "/ps/contact/"
+          }
+        ],
+        "footerLinks": [
+          {
+            "label": "Infinity",
+            "path": "/ps/privacy/"
+          }
+        ],
+        "seoDefaults": {
+          "title": "Infinity",
+          "description": null
+        }
+      }
+    }
+  }
+}

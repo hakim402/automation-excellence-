@@ -1,0 +1,19 @@
+<div class="workspace-editor-grid workspace-record-extra" id="selected-demo">
+    <section class="workspace-glass workspace-form-panel">
+        <div class="workspace-panel-heading"><h2>Selected demo</h2>
+            {% if selected_demo.asset %}<a class="workspace-control" href="{% url 'workspace_asset' selected_demo.asset.pk %}">Preview media</a>{% endif %}
+        </div>
+        <strong><bdi>{{ selected_demo.title }}</bdi></strong><small>{{ selected_demo.brand }} · {{ selected_demo.note }}</small>
+        <dl class="workspace-publishing-scope workspace-demo-summary">
+            <div><dt>Caption</dt><dd><bdi>{{ selected_demo.caption|default:'—' }}</bdi></dd></div>
+            <div><dt>Editorial placements</dt><dd><bdi>{{ selected_demo.placement }}</bdi> · {{ selected_demo.placement_label }}</dd></div>
+        </dl>
+    </section>
+    <section class="workspace-glass workspace-form-panel">
+        <h2>Publishing checks</h2>
+        <ul class="workspace-activity">
+            <li>Publication status {% include 'workspace/status.html' with status=selected_demo.status only %}{% if selected_demo.live_note %} <small>{{ selected_demo.live_note }}</small>{% endif %}</li>
+            <li><div>Publication permission<small><bdi>{{ selected_demo.approval|default:selected_demo.note }}</bdi></small></div></li>
+        </ul>
+    </section>
+</div>

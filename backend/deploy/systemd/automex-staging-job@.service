@@ -1,0 +1,13 @@
+[Unit]
+Description=Automex and Infinity staging management job (%i)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=automex-staging
+Group=automex-staging
+WorkingDirectory=/srv/automex-backend/staging/current
+EnvironmentFile=/etc/automex-backend/staging.env
+ExecStart=/srv/automex-backend/staging/current/.venv/bin/python manage.py %i
+UMask=0077
+NoNewPrivileges=true
