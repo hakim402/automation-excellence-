@@ -79,3 +79,8 @@
 
 - Updated the [FE-04.2 header](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) with a translucent blur over the Automex hero. The mobile dropdown aligns to the hamburger, highlights the current CMS link, and separates the quote action with a divider. The panel scrolls independently when its contents exceed the available height.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified [Automex Home](http://127.0.0.1:4341/en/) using the published Wagtail snapshot at 15 sizes from 320 px to 2560 px. Reviewed the 390 px dropdown capture, verified scrolling at 667 × 375 px, and checked opening, dismissal, focus return, and the quote destination. Also checked the standard headers on Automex Contact and Services and the Infinity language switcher in all three locales.
+
+## 2026-12-01 · FE-04.2 · Desktop header quote link
+
+- The [Automex Home desktop header](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) displays the quote link as white text and an arrow. The link has no background or border at rest or on hover.
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified the link appearance, 44 px target, and keyboard focus at 1024 and 1440 px. Also checked the filled mobile dropdown action at 390 and 1023 px, the standard Automex headers, and the three Infinity Home locales. [Local preview](http://127.0.0.1:4341/en/).

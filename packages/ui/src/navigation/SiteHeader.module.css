@@ -32,11 +32,11 @@
 .heroHeader .desktop a { color: #f3f6fb; }
 .heroHeader .desktop a:hover { text-decoration: underline; text-underline-offset: 5px; }
 :global([data-brand="automex"]) .heroHeader .desktopQuote {
-  border-color: #ffffff52;
+  border: 0;
   color: white;
-  background: #ffffff0d;
+  background: none;
 }
-:global([data-brand="automex"]) .heroHeader .desktopQuote:hover { background: #ffffff24; }
+.heroHeader .desktopQuote:hover { text-decoration: underline; text-underline-offset: 5px; }
 .heroHeader :is(a, button):focus-visible { outline-color: white; }
 .menuButton, .mobile { display: none; }
 @media (width < 1024px) {

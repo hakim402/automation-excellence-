@@ -144,6 +144,8 @@ Extend the hero background to both viewport edges and behind the translucent hea
 
 **Header review refinement.** Refine the Automex Home header against the hero backdrop and position the mobile navigation as a dropdown beneath the hamburger. Group the CMS links above the quote action with a visible divider when both are present. Reuse the [mobile navigation design and disclosure](../../designs/public-website/README.md#mobile-menu-and-infinity-language-switcher) and the published links required by ADM-05. Verify pointer and keyboard operation, scrolling on short screens, and the standard headers on both sites.
 
+Show the desktop Automex Home quote action as white text and an arrow over the header backdrop. Verify that it has no background or border at rest and on hover and retains the 44 px target and visible keyboard focus.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
