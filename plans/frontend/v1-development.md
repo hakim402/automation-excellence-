@@ -114,6 +114,7 @@ Keep the shared header and footer. Adapt Infinity's Dari design to Pashto and En
 **Acceptance checks**
 
 - Compare each brand's hero and header with its desktop and mobile references. Confirm its primary action opens the localized Contact page and its service cards open the intended live service pages.
+- Verify Home images render without visible captions in all four brand and locale combinations. Check image alternatives, demo labels in case study titles, and video captions.
 - Verify draft, publish, and unpublish behavior using disposable test content. The current page stays visible during review, then shows the published update without a frontend release. Featured Work appears when a case study is live in that locale and disappears after the last one is unpublished. Keep joint hosted publication verification in FE-11.
 
 **Review** [FE-04 verification and local preview links](../../progress/frontend/v1-development.md#2026-12-01--fe-04--complete-and-ready-for-review).

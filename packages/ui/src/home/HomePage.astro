@@ -41,7 +41,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
         )}
       </div>
       <div class:list={[styles.heroVisual, { [styles.imageArt]: heroMedia?.kind !== "video" }]}>
-        {heroMedia ? <MediaFigure media={heroMedia} locale={locale} priority /> : (
+        {heroMedia ? <MediaFigure media={heroMedia} locale={locale} priority hideImageCaption /> : (
           <Image src={artwork} alt="" widths={[480, 768, 1254]} sizes="(max-width: 760px) 100vw, 50vw" format="webp" loading="eager" fetchpriority="high" />
         )}
       </div>
@@ -58,7 +58,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
           </div>
           {servicesAction && <a class={styles.outline} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
-        {services.media && <div class={styles.sectionMedia}><MediaFigure media={services.media} locale={locale} /></div>}
+        {services.media && <div class={styles.sectionMedia}><MediaFigure media={services.media} locale={locale} hideImageCaption /></div>}
         {serviceCards.length > 0 && <ul class={styles.servicesGrid}>
           {serviceCards.map(item => (
             <li>
@@ -85,11 +85,11 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
           </div>
           {workAction && <a class={styles.outline} href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
-        {featuredWork.media && <div class={styles.sectionMedia}><MediaFigure media={featuredWork.media} locale={locale} /></div>}
+        {featuredWork.media && <div class={styles.sectionMedia}><MediaFigure media={featuredWork.media} locale={locale} hideImageCaption /></div>}
         <ul class={styles.workGrid}>
           {workCards.map(item => (
             <li class={styles.workCard}>
-              {item.cover && <div class={styles.cover}><MediaFigure media={item.cover} locale={locale} /></div>}
+              {item.cover && <div class={styles.cover}><MediaFigure media={item.cover} locale={locale} hideImageCaption /></div>}
               <div class={styles.workCopy}>
                 <h3><a href={item.path}>{item.title}<span class={styles.cardArrow}><NavigationIcon name="arrow" /></span></a></h3>
                 {item.summary && <p>{item.summary}</p>}
@@ -109,7 +109,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
           {contact.summary && <p>{contact.summary}</p>}
         </div>
         {contactAction && <a class={styles.primary} href={contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
-        {contact.media && <div class={styles.contactMedia}><MediaFigure media={contact.media} locale={locale} /></div>}
+        {contact.media && <div class={styles.contactMedia}><MediaFigure media={contact.media} locale={locale} hideImageCaption /></div>}
       </div>
     </section>
   )}

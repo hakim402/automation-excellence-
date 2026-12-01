@@ -7,9 +7,10 @@ interface Props {
   media: Media;
   locale: Locale;
   priority?: boolean;
+  hideImageCaption?: boolean;
 }
 
-const { media, locale, priority = false } = Astro.props;
+const { media, locale, priority = false, hideImageCaption = false } = Astro.props;
 const source = scopedMediaUrl(media.url, locale);
 const poster = scopedMediaUrl(media.posterUrl, locale);
 ---
@@ -26,6 +27,6 @@ const poster = scopedMediaUrl(media.posterUrl, locale);
         })}
       </video>
     )}
-    {media.caption && <figcaption class={styles.caption}>{media.caption}</figcaption>}
+    {media.caption && (media.kind === "video" || !hideImageCaption) && <figcaption class={styles.caption}>{media.caption}</figcaption>}
   </figure>
 )}
