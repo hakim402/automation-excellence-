@@ -7,7 +7,7 @@ Use this guide with the visual kit when designing or styling either website. Eac
 | Brand | Color and typography tokens | Font definitions |
 |---|---|---|
 | Automex | [Automex tokens](automex/styles/tokens.css) | [Space Grotesk and Inter](automex/styles/fonts.css) |
-| Infinity | [Infinity tokens](infinity/styles/tokens.css) | [Manrope and Noto Naskh Arabic](infinity/styles/fonts.css) |
+| Infinity | [Infinity tokens](infinity/styles/tokens.css) | [Space Grotesk, Inter, and Noto Naskh Arabic](infinity/styles/fonts.css) |
 
 The [shared example CSS Module](shared/styles/BrandExamples.module.css) shows headings, body text, primary buttons, text links, panels, form fields, keyboard focus, and logo sizing. Use those rules as a reference for each component's own `.module.css` file. [Astro CSS Modules](https://docs.astro.build/en/guides/imports/#css-modules)
 
@@ -31,7 +31,7 @@ The [shared example CSS Module](shared/styles/BrandExamples.module.css) shows he
 
 ## Astro setup
 
-1. Copy the selected brand's `styles/fonts.css` and `styles/tokens.css` into that app's `src/styles/`. Copy the matching WOFF2 and license files into `src/fonts/` so the relative paths in `fonts.css` resolve.
+1. Use the selected brand's `styles/fonts.css` and `styles/tokens.css` from the brand kit. Infinity imports the English fonts from Automex and defines its local-script font alongside them.
 2. Import `fonts.css`, `tokens.css`, and the app's `base.css` once in its site layout. Set `data-brand="automex"` or `data-brand="infinity"` on the `html` element so the correct tokens apply.
 3. Set `lang="en"` and `dir="ltr"` for English. For Infinity, set `lang="prs"` with `dir="rtl"` for Dari and `lang="ps"` with `dir="rtl"` for Pashto. The Infinity tokens select Noto Naskh Arabic, lighter heading weights, and more line height for both local languages.
 4. Place each component's CSS Module beside its Astro file. For example, put `ActionLink.astro` beside `ActionLink.module.css` and import the module as `styles`. Use the exported class in markup, such as `class={styles.primaryAction}`.

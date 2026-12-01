@@ -146,6 +146,17 @@ Extend the hero background to both viewport edges and behind the translucent hea
 
 Show the desktop Automex Home quote action as white text and an arrow over the header backdrop. Verify that it has no background or border at rest and on hover and retains the 44 px target and visible keyboard focus.
 
+### FE-04.3 — Adapt the Home hero and header for Infinity
+
+**Status** Complete and ready for review. **Requirements** [§1, ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Infinity Home in Dari, Pashto, and English, Infinity English typography, and the public style guide for both brands. **Depends on** FE-04.2 and the [Infinity design and artwork](../../designs/public-website/README.md#current-home-assets).
+
+Reuse the full-width Automex Home layout, translucent header, desktop quote link, and mobile dropdown. Apply Infinity's ice and blue colors and published logo and artwork. Reduce the headline and artwork scale, center mobile copy and actions, and preserve the locale switcher and natural RTL order. Use the shared English typefaces and remove eyebrows from public page designs.
+
+**Acceptance checks**
+
+- Check all three Infinity Home locales from narrow phones to ultrawide desktops. Verify orientation, font loading, heading and artwork scale, both hero actions, and the absence of eyebrows.
+- Verify keyboard access, menu and language switcher dismissal, the localized quote link, and the unchanged Automex Home layout.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

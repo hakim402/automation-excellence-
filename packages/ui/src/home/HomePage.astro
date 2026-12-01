@@ -30,7 +30,6 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
   <section class={styles.hero} aria-labelledby="home-heading">
     <div class={styles.heroInner}>
       <div class={styles.heroText}>
-        {labels.homeContext && <p class={styles.context}>{labels.homeContext}</p>}
         <h1 id="home-heading">{hero.heading || page.title}</h1>
         {hero.summary && <p class={styles.heroSummary}>{hero.summary}</p>}
         {(heroAction || servicesAction) && (

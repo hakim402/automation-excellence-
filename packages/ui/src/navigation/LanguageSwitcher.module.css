@@ -17,7 +17,7 @@
 .option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 46px; padding: 6px 11px; border-radius: 8px; color: var(--color-heading); font-weight: 650; }
 .option[aria-current="true"], a.option:hover { background: var(--color-surface); color: var(--color-action); }
 .option:focus-visible { outline-offset: -2px; }
-.switcher bdi:lang(en) { font-family: Manrope, system-ui, sans-serif; font-size: 14px; }
+.switcher bdi:lang(en) { font-family: "Inter", system-ui, sans-serif; font-size: 14px; }
 .switcher bdi:is(:lang(prs), :lang(ps)) { font-family: "Noto Naskh Arabic", Tahoma, sans-serif; font-size: 18px; }
 @media (width < 1024px) {
   .trigger { padding-inline: 9px; gap: 3px; }

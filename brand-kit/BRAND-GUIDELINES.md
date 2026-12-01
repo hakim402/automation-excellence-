@@ -11,4 +11,6 @@ Each brand's folder includes the full logo, horizontal header variants for light
 
 The [combined visual overview](BRAND-KIT.pdf) shows the two identities side by side. Infinity uses Noto Naskh Arabic for Dari and Pashto, with samples of both languages in its visual kit.
 
+Never use eyebrow labels on either public website, in any language or at any screen size. Lead with the main heading and put essential context in the heading or supporting copy.
+
 Use the [CSS Modules and design token guide](CSS-MODULES.md) for exact color roles, font setup, and shared component styles.

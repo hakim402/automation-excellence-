@@ -27,12 +27,14 @@ The loop colors were sampled in sRGB using the supplied JPEG's embedded CMYK pro
 
 | Language | Headings | Body and interface |
 |---|---|---|
-| English | Manrope 700, 44–60 px for the main headline and 32–38 px on mobile | Manrope 400 for body and 700 for actions. Start with 16–18 px body at 1.55 line height. |
+| English | Space Grotesk 700, up to 56 px for the Home headline with fluid sizing on mobile | Inter 400 for body and 600 for actions. Start with 16–18 px body at 1.55 line height. |
 | Dari and Pashto | Noto Naskh Arabic 600, 42–56 px for the main headline and 32–40 px on mobile | Noto Naskh Arabic 400 for body and 600 for actions. Start with 18–20 px body at 1.75 line height. |
 
 Use right-to-left reading order and start alignment for Dari and Pashto. Keep natural letter spacing for joined script. Give form controls extra vertical space for dots and ascenders. Check lines that combine English domains, email addresses, phone numbers, and local-script text.
 
-The `fonts/` folder includes [Manrope](fonts/manrope.woff2) for English and [Noto Naskh Arabic](fonts/noto-naskh-arabic.woff2) for Dari and Pashto, with an OFL license for each family. The visual sheet shows headings and body copy in both local languages. [Manrope source](https://github.com/google/fonts/tree/main/ofl/manrope) · [Noto Naskh Arabic source](https://notofonts.github.io/arabic/)
+Infinity shares the licensed [Space Grotesk and Inter definitions](../automex/styles/fonts.css) with Automex. The local [Noto Naskh Arabic font](fonts/noto-naskh-arabic.woff2) and [OFL license](fonts/noto-naskh-arabic-OFL.txt) cover Dari and Pashto. The visual sheet shows headings and body copy in both local languages.
+
+Start each section with its heading. Follow the [shared rule on eyebrow labels](../BRAND-GUIDELINES.md).
 
 ## Logo and website files
 

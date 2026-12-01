@@ -84,3 +84,10 @@
 
 - The [Automex Home desktop header](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) displays the quote link as white text and an arrow. The link has no background or border at rest or on hover.
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified the link appearance, 44 px target, and keyboard focus at 1024 and 1440 px. Also checked the filled mobile dropdown action at 390 and 1023 px, the standard Automex headers, and the three Infinity Home locales. [Local preview](http://127.0.0.1:4341/en/).
+
+## 2026-12-01 · FE-04.3 · Infinity Home hero and header
+
+- Adapted the shared Home layout for Infinity with an ice-blue hero, a light blurred header, a compact headline and artwork, and centered mobile copy and actions. The desktop quote link uses text and an arrow. The mobile dropdown groups navigation links above the quote action. Wagtail continues to supply the Home copy, links, logo, and artwork. See the [FE-04.3 plan](../../plans/frontend/v1-development.md#fe-043--adapt-the-home-hero-and-header-for-infinity).
+- Infinity English uses Space Grotesk and Inter from the Automex font definitions. Dari and Pashto use Noto Naskh Arabic. Removed the shared eyebrow markup and added the no-eyebrow rule to the public requirements, brand guidelines, and design guide.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium passed 15 viewport sizes from 320 px to 2560 px for each Infinity locale and Automex English using the published Wagtail snapshot. Reviewed desktop and mobile captures and verified text direction, loaded fonts, CTA destinations, the dropdown divider, keyboard navigation, and language switching. Checked that the standard header remained on the Contact routes.
+- Local previews [Dari](http://127.0.0.1:4342/prs/), [Pashto](http://127.0.0.1:4342/ps/), and [English](http://127.0.0.1:4342/en/).

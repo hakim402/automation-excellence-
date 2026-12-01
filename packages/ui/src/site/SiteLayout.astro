@@ -16,7 +16,8 @@ const labels = config.labels[locale] ?? config.labels.en;
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
 const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
-const heroHeader = config.brand === "automex" && status === 200 && page?.type === "home" && Astro.slots.has("default");
+const heroHeader = status === 200 && page?.type === "home" && Astro.slots.has("default");
+const headerLogo = heroHeader && config.brand === "automex" ? config.logo : logo;
 const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const privacyPath = `/${locale}/privacy/`;
@@ -53,7 +54,7 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={heroHeader ? config.logo : logo} links={navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: Astro.slots.has("default") }]}>
       {Astro.slots.has("default") ? <slot /> : <div class={styles.wrap}>
         <h1>{heading}</h1>

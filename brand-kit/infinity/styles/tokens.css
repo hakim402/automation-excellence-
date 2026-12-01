@@ -30,11 +30,11 @@
   --color-control-border: var(--palette-action-blue);
 
   /* English typography and header logo */
-  --font-heading: "Manrope", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, sans-serif;
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
   --font-weight-heading: 700;
   --font-weight-body: 400;
-  --font-weight-action: 700;
+  --font-weight-action: 600;
   --font-size-display: clamp(2rem, 5.5vw, 3.75rem);
   --font-size-heading: clamp(1.5rem, 3.5vw, 2.25rem);
   --font-size-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
