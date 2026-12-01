@@ -67,3 +67,15 @@ Create a conceptual search visibility review illustration for an SEO services de
 ### marketing reel poster
 
 Create a concept poster for a future digital marketing reel. Cinematic close-up of an unbranded cinema camera on a small production rig with two out-of-focus editing frames in a deep navy studio. Blue edge light, a subtle warm key, subject centered for the video player overlay. No play button, headline, title, or claim that this is an actual frame from a video.
+
+## 3. FE-MEDIA-02 — Attach covers, the SEO example, and Home artwork
+
+**Status** Complete for draft placement. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02, SVC-04, ADM-01–ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-MEDIA-01 and the Home, SEO, and case study drafts. **Verification** [Placement audit](../../progress/frontend/website-media.md#2026-12-01--fe-media-02--draft-media-placements-verified).
+
+Upload the existing [Automex](../../designs/public-website/automex/home/hero-artwork.png) and [Infinity](../../designs/public-website/infinity/home/hero-artwork.png) hero artwork to their respective Wagtail libraries. Create one Work Demo draft per image placement in each brand and language. Write captions in the page language and provide alternative text for informative images. Attach the seven covers to the case study cover slots, the SEO illustration to the SEO capability, and the hero artwork to Home. The marketing reel and its poster placement follow reel delivery.
+
+**Acceptance checks**
+
+- Each brand library contains one copy of its hero artwork. Cover and SEO references point to the correct brand library images.
+- Verify 28 case study covers, four SEO demo placements, and four Home hero placements. Each placement resolves to a Work Demo draft in the same brand and language.
+- Keep all 36 page updates and Work Demo records as drafts for review.
