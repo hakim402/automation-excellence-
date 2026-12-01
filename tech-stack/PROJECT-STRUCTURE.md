@@ -1,6 +1,6 @@
 # Project structure
 
-Keep two independently deployable Astro apps and one Django/Wagtail backend in one repository. Use npm workspaces for the frontends and their shared packages. The paths below describe the v1 layout for implementation. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/)
+Keep two independently deployable Astro apps and one Django/Wagtail backend in one repository. Use npm workspaces for the frontends and their shared packages. The frontend paths below describe the current workspace and identify planned route work. [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/)
 
 ## Repository layout
 
@@ -23,124 +23,58 @@ Keep two independently deployable Astro apps and one Django/Wagtail backend in o
 
 ## Frontend pages and routes
 
-Use this route tree inside each Astro app. Automex redirects `/` to `/en/`. Infinity redirects `/` to `/prs/` and also serves `/ps/` and `/en/`. Resolve the locale from the URL and render the matching published content. Django owns old paths for renamed pages. Astro returns a 301 for a resolved redirect, a localized 404 for missing content, or a localized 503 on an upstream timeout or outage. [Astro routing](https://docs.astro.build/en/guides/routing/) · [Astro endpoints](https://docs.astro.build/en/guides/endpoints/)
-
-Both apps use `[locale]/[...path].astro` for published content and alias resolution. Home responses render the shared Home component with each brand's styles. Other published page types use the shared shell and basic CMS content pending their dedicated templates. `media/[reference].ts` serves the public logo and Home media.
+Both apps use the following entry points. Automex redirects `/` to `/en/`. Infinity redirects `/` to `/prs/` and also serves `/ps/` and `/en/`. Django resolves published paths and aliases. Astro renders the current locale, a 301 for an alias, a localized 404 for missing content, or a localized 503 for an upstream failure.
 
 ~~~text
-src/pages/
-├── index.astro                          Redirect to the site's default language
-├── [locale]/
-│   ├── index.astro                      Home
-│   ├── services/
-│   │   ├── index.astro                  Published service directory
-│   │   └── [service]/
-│   │       ├── index.astro              Main service page and capability list
-│   │       └── [capability].astro        Capability details and work demos
-│   ├── work/
-│   │   ├── index.astro                  Approved work and case studies
-│   │   └── [slug].astro                  Case study detail
-│   ├── about.astro
-│   ├── contact/
-│   │   ├── index.astro                  Contact and Request a Quote
-│   │   └── submit.ts                    Same-domain quote form submission
-│   └── privacy.astro
-├── media/
-│   └── [...asset].ts                    Authorized delivery of published media
-├── preview.astro                        Private Wagtail draft preview
-├── sitemap.xml.ts                       Published routes for this domain
-├── robots.txt.ts                        Domain-specific crawler instructions
-├── 404.astro                            Missing page
-└── 500.astro                            Server error
+apps/<brand>/
+├── astro.config.mjs
+├── .env.example
+├── public/                         Static icons and other app assets
+└── src/
+    ├── pages/
+    │   ├── index.astro             Redirect to the default locale
+    │   ├── [locale]/[...path].astro Published content and alias resolution
+    │   └── media/[reference].ts    Same-origin delivery of approved media
+    ├── i18n/
+    │   ├── locales.ts              App configuration and allowed locales
+    │   └── messages/               Localized frontend interface text
+    └── server/api.ts               Brand-scoped client and server-only settings
 ~~~
 
-All six services, including Cybersecurity, use the `[service]/index.astro` route. For example, `/en/services/digital-marketing/` can show the featured video, while `/en/services/digital-marketing/seo/` and `/en/services/digital-marketing/video-marketing/` use the capability route for their own demos. Wagtail determines whether each page and demo is published for that brand and language.
+The localized route imports brand fonts and tokens, calls the shared route resolver, and passes the result to the shared layout. Home uses its dedicated renderer. Other published page types use the basic CMS content layout pending FE-05 and FE-06. Add renderers for service directories, services, capabilities, and case studies through the localized route so they keep the same brand, locale, and alias resolution. The [public design inventory](../designs/public-website/README.md#page-inventory) lists the visitor-facing URLs. [Frontend plan](../plans/frontend/v1-development.md)
 
-## Components owned by each frontend
-
-Each app owns the page composition, navigation rendering, quote form, and brand-specific styles. Route files load published Home section data and site navigation from the API and pass them to the components.
-
-~~~text
-src/
-├── middleware.ts                       Host and locale checks
-├── layouts/
-│   └── SiteLayout.astro                 Global styles, document lang and dir
-├── components/
-│   ├── layout/
-│   │   ├── SiteHeader.astro
-│   │   ├── SiteNavigation.astro
-│   │   ├── SiteFooter.astro
-│   │   └── PageMetadata.astro           Canonical, language alternates, page metadata
-│   ├── home/
-│   │   ├── HomeIntro.astro              Hero content and primary action
-│   │   ├── HomeServices.astro           Editable intro and live service list
-│   │   ├── HomeFeaturedWork.astro       Editable intro and live case studies
-│   │   └── HomeContact.astro            Contact call to action
-│   ├── services/
-│   │   ├── ServiceGrid.astro
-│   │   ├── ServiceOverview.astro        Service goal, featured video, capabilities
-│   │   ├── CapabilityList.astro
-│   │   └── CapabilityDetail.astro       Details, demo gallery, quote action
-│   ├── work/
-│   │   ├── CaseStudyGrid.astro
-│   │   └── CaseStudyDetail.astro
-│   └── contact/
-│       ├── QuoteForm.astro               Localized form and submission ID
-│       └── ProjectLocationField.astro   Country for Automex, province or city for Infinity
-├── i18n/
-│   ├── locales.ts                      Allowed languages and reading direction
-│   └── messages/                       en.json, plus prs.json and ps.json for Infinity
-├── server/
-│   ├── api.ts                          Brand-scoped calls to the internal Django API
-│   ├── inquiries.ts                    Quote preselection, submission and error mapping
-│   ├── media.ts                        Media forwarding and video range requests
-│   └── preview.ts                      Draft preview requests
-└── styles/
-    ├── base.css
-    ├── fonts.css
-    └── tokens.css
-~~~
-
-Infinity also has `src/components/layout/LanguageSwitcher.astro`, which links to the published translations of the current page. Each app keeps `astro.config.mjs`, `.env.example`, and its static `public/` directory at its own root. Editable work images and videos are delivered through the backend.
+Contact submission, draft previews, sitemap, robots rules, and dedicated error templates are planned in FE-07–FE-09. Keep separate endpoints where the feature needs a distinct HTTP method, response format, or access boundary.
 
 ## Shared UI and API contract
 
 ~~~text
 packages/
-├── ui/
-│   └── src/
-│       ├── navigation/
-│       │   ├── ActionLink.astro
-│       │   ├── Breadcrumbs.astro
-│       │   └── SkipLink.astro
-│       ├── cards/
-│       │   ├── ServiceCard.astro
-│       │   └── ServiceCard.module.css
-│       ├── media/
-│       │   ├── DemoVideo.astro
-│       │   ├── MediaGallery.astro
-│       │   └── MediaFigure.astro
-│       └── forms/
-│           ├── FieldError.astro
-│           └── FormStatus.astro
+├── ui/src/
+│   ├── site/
+│   │   ├── SiteLayout.astro         Document direction, metadata, header and footer
+│   │   ├── SiteLayout.module.css    Shared gutters and document styles
+│   │   ├── routing.ts              Locale, published routes, and media forwarding
+│   │   └── types.ts                App and route types
+│   ├── home/
+│   │   ├── HomePage.astro          Hero, Services, Featured Work, and quote panel
+│   │   └── HomePage.module.css     Home layout, section styles, and card patterns
+│   ├── navigation/
+│   │   ├── SiteHeader.astro
+│   │   ├── LanguageSwitcher.astro
+│   │   └── NavigationIcon.astro
+│   └── media/MediaFigure.astro     Images, video, posters, and caption tracks
 └── api-contract/
-    └── src/
-        ├── content.ts                  Page variants, media and canonical route results
-        ├── site.ts                     Public settings, locale, navigation and sitemap
-        ├── inquiries.ts                Quote selection, submission payload and confirmation
-        └── errors.ts                   API error envelope and field error codes
+    ├── fixtures/                   Examples for successful and failed requests
+    └── src/                        TypeScript contracts and server-only API client
 ~~~
 
-Shared components receive labels, links, images, and captions from the frontend that uses them. They read the active site's CSS tokens and document direction. Both apps reuse `DemoVideo.astro` for the featured marketing video and individual capability demos. Each app's server code holds its own backend credential.
-
-Use the [v1 API contract](IMPLEMENTATION-GUIDE.md#3-define-the-versioned-api-contract) for both Django responses and the shared TypeScript types. Keep representative success and failure examples in backend contract tests and check both frontends against them. Public Astro pages consume live results. The private preview route consumes a separate draft response with caching disabled.
+Keep shared markup and styles in `packages/ui`. Pass copy, links, and approved media into components from published API results or locale messages. Use the same component across both apps when the layout and interaction match, with brand tokens for visual differences. [Home design patterns](../designs/public-website/README.md#reuse-the-home-design-patterns) · [v1 API contract](../packages/api-contract/FRONTEND-INTEGRATION.md)
 
 ## CSS Modules
 
-- Put the stylesheet next to the component. For example, pair `ServiceCard.astro` with `ServiceCard.module.css`. Import the module in the component and use its exported class map. [Astro CSS Modules](https://docs.astro.build/en/guides/imports/#css-modules)
-- Name classes for their role, such as `summary`, `featuredVideo`, and `quoteAction`. Keep selectors shallow and place responsive rules beside the component styles they affect.
-- Start with the [brand kit CSS Modules and design token guide](../brand-kit/CSS-MODULES.md). Load the matching brand's `fonts.css`, `tokens.css`, and the app's `base.css` from the site layout. Store bundled webfonts and their licenses in the app's `src/fonts/`. Keep document defaults such as body typography in `base.css`.
-- Use logical properties such as `padding-inline`, `margin-block`, and `text-align: start`. Set the document's `lang` and `dir` in the layout. Check focus order, alignment, and mixed-direction contact details in Infinity's Dari and Pashto pages.
+- Put each component’s `.module.css` beside its Astro file. Name classes by their role, keep selectors shallow, and place responsive rules with the relevant styles.
+- Import approved fonts and tokens from the [brand kit](../brand-kit/CSS-MODULES.md). The shared layout defines document defaults and sets `lang`, `dir`, and `data-brand`.
+- Use logical properties such as `padding-inline`, `margin-block`, and `text-align: start`. Check focus order, alignment, and mixed-direction contact details in Infinity's Dari and Pashto pages.
 
 ## Shared backend and Wagtail admin
 

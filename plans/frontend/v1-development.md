@@ -1,12 +1,14 @@
 # v1 frontend development plan
 
-**Status** FE-01, FE-03, and FE-04 complete for both public sites. FE-04 is ready for review. The remaining FE-02 design references are in progress.
+**Status** FE-01, FE-03, and FE-04 complete for both public sites. The running Home pages are the design reference for new frontend work. FE-05 is the next implementation step. The remaining FE-02 references are in progress.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
 **Inputs** [v1 requirements](../../requirements/WEBSITE-REQUIREMENTS.md) · [Agent guide](../../AGENTS.md) · [Project structure](../../tech-stack/PROJECT-STRUCTURE.md) · [Frontend API integration guide](../../packages/api-contract/FRONTEND-INTEGRATION.md) · [Public design inventory](../../designs/public-website/README.md) · [Brand styling and CSS Modules](../../brand-kit/CSS-MODULES.md) · [Backend v1 plan](../backend/v1-development.md)
 
 Start FE-01 and design preparation alongside BE-01. Use the shared API fixtures to develop public UI while endpoints are being built. Complete integration checks against the shared backend in staging. As development starts, record the date, step ID, status, checks, and unresolved work in `progress/frontend/v1-development.md` using the [frontend progress format](../../progress/frontend/README.md). Update each step's status after its acceptance checks.
+
+For new public UI, use the [Home design patterns](../../designs/public-website/README.md#reuse-the-home-design-patterns) and [shared component conventions](../../brand-kit/CSS-MODULES.md#reuse-shared-components). Reuse the standard layout, then add the renderer for the relevant API page type. Keep the applicable desktop, mobile, and locale review states in FE-02.
 
 ## 1. FE-01 — Set up the two frontend apps
 
@@ -117,7 +119,7 @@ Add locale routing and a shared foundation that can render a published page titl
 
 **Status** Reverted after Owner review. Keep the previous footer structure. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home footer designs](../../designs/public-website/README.md#quote-section-and-footer) and the brand kits.
 
-Group the brand identity, published navigation, and contact details in separate columns on desktop and a compact stack on mobile. Keep Privacy and copyright together below the main content. Use the brand palette, localized group headings, and logical spacing. Omit unpublished or empty content.
+The reviewed redesign grouped identity, navigation, and contact in separate columns. The restored footer groups contact with the brand identity, places the published navigation beside it on desktop, and keeps Privacy and copyright in the lower row. Use that structure for future page designs.
 
 **Acceptance checks**
 
@@ -219,11 +221,21 @@ Replace the title dot with a cyan dash and fit the published quote heading on on
 
 - Verify the heading in all three Infinity locales at widths down to 320 px, and check the quote button's hover, keyboard focus, and Contact destination. Confirm the Automex quote section still renders after the shared dash styling change.
 
+### FE-04.7 — Document the Home design patterns and frontend handoff
+
+**Status** Complete. **Scope** Documentation for both brands and all supported locales. **Requirements** [SVC-01, ADM-04–ADM-05, and v1 acceptance](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-01.4 and the FE-03 and FE-04 review work.
+
+Record which Home patterns to reuse, how the same Astro components and styles serve both brands, and how to review future pages against published content. Reconcile the route and component map with the actual workspace. Verify the running previews and record outstanding design and implementation work.
+
+**Acceptance checks**
+
+- Confirm all four preview URLs render the Home sections with the expected text direction. Check links in the changed guides and distinguish existing components and reviewed Home states from planned interior templates.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
-**Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
+**Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, the FE-04.7 Home patterns, service and capability references from FE-02, and BE-04–BE-05.
 
-Build a directory and reusable main-service route for Website & Web Services, Software Development, Mobile App Development, AI & Automation, Digital Marketing & SEO, and Cybersecurity. Build nested capability pages with short parent-page summaries, full detail copy, approved image and video galleries, and quote actions. Use the same video component for featured service videos and capability demos. Serve media through each site's same-domain route with posters, captions, and video seeking.
+Build a directory and reusable main-service template for Website & Web Services, Software Development, Mobile App Development, AI & Automation, Digital Marketing & SEO, and Cybersecurity. Extend the existing localized route to render the `services`, `service`, and `capability` variants. Reuse the Home section headings, link and card styles, and media renderer where they fit. Show capability summaries on each parent page, then full details, approved media, and a quote action on the capability page. Serve media through each site's same-domain route with posters, captions, and video seeking.
 
 **Acceptance checks**
 
@@ -235,7 +247,7 @@ Build a directory and reusable main-service route for Website & Web Services, So
 
 **Status** Planned. **Requirements** §1, ADM-03–ADM-05, INQ-04. **Depends on** FE-03, relevant FE-02 references, and BE-05.
 
-Build the Work directory and case study detail template, About page, Contact page content, and Privacy page. Show approved project outcomes, images, and related services on case studies. Render each brand's approved contact information and localized privacy text. Keep the Work directory, navigation entry, and Home feature conditional on live case studies in the current locale.
+Build the Work directory and case study detail template, About page, Contact page content, and Privacy page. Reuse the Home Featured Work cards for summaries and the shared shell and quote action where applicable. Show approved project outcomes, images, and related services on case studies. Render each brand's approved contact information and localized privacy text. Keep the Work directory, navigation entry, and Home feature conditional on live case studies in the current locale.
 
 **Acceptance checks**
 

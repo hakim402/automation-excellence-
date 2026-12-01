@@ -27,17 +27,23 @@ The [shared example CSS Module](shared/styles/BrandExamples.module.css) shows he
 - **Automex.** Use navy for headings, navigation, and larger color areas. Give red to the primary quote action and small emphasis. Use white or mist for longer text and service content.
 - **Infinity.** Use deep blue for headings and navigation, and action blue for interactive elements. Use loop blue and cyan in diagrams and small accents. Use ink text when labeling a cyan surface.
 - **Shared components.** Use role variables such as `var(--color-action)` in component styles. Keep the literal palette values in `tokens.css`. Use `--color-border` for decorative dividers and `--color-control-border` when users need to see a field boundary.
-- **Logos on dark surfaces.** Use each brand's `logo-on-dark.webp`, which supplies a white backing. On light surfaces, use `logo-header.webp`. Keep the artwork upright in both reading directions.
+- **Home header logos.** Automex renders the bundled horizontal mark in white over its navy hero. Infinity uses its full-color logo over the light header. Elsewhere use the approved logo for the surface and keep the artwork upright in both reading directions.
 
 Use a brand-color text change on hover for navigation and other standalone text links. Mark the current header route with that color and `aria-current="page"`. Keep visible keyboard focus and the resting underline on links embedded in an article.
 
 ## Astro setup
 
 1. Use the selected brand's `styles/fonts.css` and `styles/tokens.css` from the brand kit. Infinity imports the English fonts from Automex and defines its local-script font alongside them.
-2. Import `fonts.css`, `tokens.css`, and the app's `base.css` once in its site layout. Set `data-brand="automex"` or `data-brand="infinity"` on the `html` element so the correct tokens apply.
+2. Import the brand fonts and tokens in each app's localized route. The shared layout sets `data-brand="automex"` or `data-brand="infinity"` on `html` and supplies the document defaults.
 3. Set `lang="en"` and `dir="ltr"` for English. For Infinity, set `lang="prs"` with `dir="rtl"` for Dari and `lang="ps"` with `dir="rtl"` for Pashto. The Infinity tokens select Noto Naskh Arabic, lighter heading weights, and more line height for both local languages.
 4. Place each component's CSS Module beside its Astro file. For example, put `ActionLink.astro` beside `ActionLink.module.css` and import the module as `styles`. Use the exported class in markup, such as `class={styles.primaryAction}`.
-5. Keep `base.css` for document defaults such as body typography and background. Keep component padding, borders, and responsive rules in the component's module. Use logical properties such as `padding-inline`, `margin-block`, and `text-align: start`.
+5. Keep document defaults in [SiteLayout.module.css](../packages/ui/src/site/SiteLayout.module.css). Keep component padding, borders, and responsive rules in the corresponding module. Use logical properties such as `padding-inline`, `margin-block`, and `text-align: start`.
+
+## Reuse shared components
+
+- Start with [SiteLayout](../packages/ui/src/site/SiteLayout.astro) for the page shell, shared header and footer, and document direction. Use [HomePage](../packages/ui/src/home/HomePage.astro) and [its CSS Module](../packages/ui/src/home/HomePage.module.css) as the working references for heading rows, service and work cards, and the quote panel.
+- When a Home pattern is reused on another page, extract the shared markup and styles in `packages/ui`. Keep one component for both brands when the behavior is the same. Give callers typed inputs for copy, links, media, and any genuine layout variant.
+- Reuse [MediaFigure](../packages/ui/src/media/MediaFigure.astro) for published images and video and [NavigationIcon](../packages/ui/src/navigation/NavigationIcon.astro) for existing directional icons. Keep API calls and locale resolution at the route boundary. Readable names, brand tokens, and a small set of explicit variants keep shared styles easy to change.
 
 ## Review before handing off a design
 

@@ -45,4 +45,6 @@ The `fonts/` folder contains [Space Grotesk](fonts/space-grotesk.woff2) and [Int
 
 Start at 120 px of visible width for the stacked logo and approximately 144 px for the horizontal header logo. Keep at least one quarter of the A symbol's height in clear space around larger placements. Preserve the artwork proportions and color. Check readability at the final mobile header size.
 
+The [Home header treatment](../../designs/public-website/README.md#reuse-the-home-design-patterns) uses the horizontal logo in white over the navy hero.
+
 The supplied `automex.png` was the source for these exports.

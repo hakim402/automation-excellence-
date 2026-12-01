@@ -165,3 +165,9 @@
 
 - Restored the footer markup, styles, and localized labels from before `e01a4c7` in response to Owner review. The [footer plan](../../plans/frontend/v1-development.md#fe-032--refine-the-shared-public-footer) records the reversal.
 - Verified the implementation files match the prior revision. Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed the original footer structure on Automex English and all three Infinity locales at 390 and 1440 px using the published Wagtail snapshot.
+
+## 2026-12-01 · FE-04.7 · Home patterns and frontend handoff
+
+- Documented the [Home design patterns](../../designs/public-website/README.md#reuse-the-home-design-patterns) and [shared component conventions](../../brand-kit/CSS-MODULES.md#reuse-shared-components) for both brands. The current page design uses the restored footer structure. Updated the project map to show existing Astro entry points and shared components and linked the active plan and progress logs from their indexes.
+- Checked the changed Markdown links and headings and ran `git diff --check`. Against the user's running previews, HTTP checks verified Home, Services, expected LTR or RTL direction, and four same-origin published images per locale. The [FE-04.7 plan](../../plans/frontend/v1-development.md#fe-047--document-the-home-design-patterns-and-frontend-handoff) records the handoff. No frontend processes or local environment files were changed.
+- Review [Automex](http://127.0.0.1:4341/en/) and Infinity [Dari](http://127.0.0.1:4342/prs/), [Pashto](http://127.0.0.1:4342/ps/), and [English](http://127.0.0.1:4342/en/). FE-02 still tracks the missing design references. FE-05 is the next implementation step and covers the Services directory, service pages, and capability media.

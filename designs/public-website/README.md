@@ -9,7 +9,27 @@ Use this guide to plan, create, and save public website mockups for both brands.
 | **Automex** · `automex.tech` | Use the angular artwork, bold type, and generous spacing from the current Home hero. Use navy `#0B2545` for strong surfaces and red `#C9341A` for the primary quote action. Use Space Grotesk for headings and Inter for body and controls. [Automex brand kit](../../brand-kit/automex/BRAND-GUIDELINES.md) | English, left to right. Write for international clients. |
 | **Infinity** · `infinity-solutions.pro` | Use the light, open composition and glass-loop artwork from the current Home hero. Use deep blue `#243672` for headings, action blue `#1E5FA8` for buttons and links, and cyan `#3FBAEB` for accents. Use Noto Naskh Arabic for Dari and Pashto, and Space Grotesk and Inter for English. [Infinity brand kit](../../brand-kit/infinity/BRAND-GUIDELINES.md) | Design in Dari first. Review Pashto right-to-left and English left-to-right where navigation, text wrapping, media, or forms can change. Write for clients in Afghanistan. |
 
-Open the latest Home mockup for the relevant brand before designing its next screen. Carry its header, typography, spacing, and primary action through to other pages. Start sections with their headings and omit eyebrow labels in every brand and locale. Use the supplied logo variant for the background and keep the logo artwork upright in RTL. Use the [CSS Modules and design token guide](../../brand-kit/CSS-MODULES.md) for color roles, type, and component styling.
+Use the running Home page as the reference for the implemented UI. The PNGs below document the original composition, artwork, and companion states. Use the [CSS Modules and design token guide](../../brand-kit/CSS-MODULES.md) for color roles, type, and component styling.
+
+## Reuse the Home design patterns
+
+Review the baseline in [Automex English](http://127.0.0.1:4341/en/) and Infinity [Dari](http://127.0.0.1:4342/prs/), [Pashto](http://127.0.0.1:4342/ps/), and [English](http://127.0.0.1:4342/en/). Use the [frontend setup guide](../../apps/README.md) when the previews are stopped.
+
+| Pattern | Apply it to new pages |
+|---|---|
+| **Header and navigation** | Reuse the standard site header for interior pages. On Home, the translucent header sits over the hero, with a white Automex logo or the full-color Infinity logo. Keep the mobile dropdown, visible keyboard focus, and the language switcher's published alternatives. Mark the current route with brand-colored text and `aria-current="page"`. |
+| **Page and section headings** | Start with a clear heading and use a short summary where it helps the reader. Omit eyebrows. Use the Home section heading pattern with a short red dash for Automex or cyan dash for Infinity. Match the Home type scale and keep content aligned to the shared gutters. |
+| **Cards and links** | Reuse the Services and Featured Work card patterns for service, capability, or case study summaries where the content fits. Use borderless cards and icon or arrow treatments, a soft shadow, Automex's white surface, and Infinity's ice-blue-to-white gradient. Use text and an arrow for directory links. Standalone links change to the brand color on hover. Keep clear focus indicators and retain underlines on links embedded in body copy. |
+| **Actions and media** | Use a filled brand action for the primary task and reuse the Home quote panel when the page leads to Contact. Keep images and video in the shared media renderer. Use published covers and alternatives, preserve demo labels, and show video captions and tracks when available. Follow the Home convention of hiding image captions on Home. |
+| **Footer** | Keep the existing layout with the brand identity and contact details together, published navigation beside them on desktop, and a lower copyright and Privacy row. On smaller screens the top area stacks in reading order. |
+
+Follow the [shared component conventions](../../brand-kit/CSS-MODULES.md#reuse-shared-components). Start with the existing layout and the closest Home pattern. Share a component and its CSS when a pattern gains a second use. Pass localized copy, links, and approved media into it from the existing API contract. Brand differences belong in tokens or narrowly scoped styles. Use the Home layout as a reference for hierarchy and spacing when an interior page requires its own content arrangement.
+
+The shared container caps content at 76 rem and uses fluid side gutters. The Home Services grid uses one column below 600 px, two from 600 px, and three from 1024 px. Home hero copy and artwork stack below 768 px, with centered copy and a single action row that accommodates wrapping labels. Navigation switches to the mobile menu below 1024 px. Use these as reference points and test the content around each transition. Check at least 320, 390, 768, 1024, and 1440 px, plus a wide desktop when the page spans the screen. Verify keyboard access, visible focus, 44 px navigation targets, long copy and mixed direction text, and RTL order for both Dari and Pashto.
+
+Design each new page against its applicable content and states. Record a completed desktop and mobile reference in the inventory when it exists. The remaining interior page designs and specialized states are tracked in [FE-02](../../plans/frontend/v1-development.md#2-fe-02--prepare-the-public-design-references).
+
+Start the next design review with the Services directory, a service with featured media, a service without featured media, and their capability layouts. Use the running Home pages to review Featured Work and the Pashto and English Home hero and Services layouts while their standalone mockups are pending.
 
 ## Page inventory
 
@@ -63,7 +83,7 @@ If a requested feature needs a new public page, add a row to **Page inventory** 
 
 ### Services section
 
-The Home Services section shows the six service categories and a link to the full directory. Use three columns on desktop and a single stack on mobile. Each card links to its localized service page. On Infinity’s Dari layout, the grid starts at the right and the link arrows point left.
+The Home Services section shows published service categories and a link to the full directory. Each card links to its localized service page. On Infinity’s Dari and Pashto layouts, the grid starts at the right and the link arrows point left.
 
 | Brand | Desktop | Mobile |
 |---|---|---|
