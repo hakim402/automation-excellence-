@@ -91,3 +91,8 @@
 - Infinity English uses Space Grotesk and Inter from the Automex font definitions. Dari and Pashto use Noto Naskh Arabic. Removed the shared eyebrow markup and added the no-eyebrow rule to the public requirements, brand guidelines, and design guide.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium passed 15 viewport sizes from 320 px to 2560 px for each Infinity locale and Automex English using the published Wagtail snapshot. Reviewed desktop and mobile captures and verified text direction, loaded fonts, CTA destinations, the dropdown divider, keyboard navigation, and language switching. Checked that the standard header remained on the Contact routes.
 - Local previews [Dari](http://127.0.0.1:4342/prs/), [Pashto](http://127.0.0.1:4342/ps/), and [English](http://127.0.0.1:4342/en/).
+
+## 2026-12-01 · FE-04.3 · Infinity hero scale review
+
+- Increased Infinity Home's headline and artwork sizing as recorded in the [FE-04.3 plan](../../plans/frontend/v1-development.md#fe-043--adapt-the-home-hero-and-header-for-infinity). Compared with the previous build at 390 and 1440 px, the headline increased by about 4–7% and the artwork by about 5–6%.
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium compared eight viewport sizes from 320 px to 2560 px across all three Infinity locales and Automex, using the published Wagtail snapshot. Confirmed loaded artwork, no horizontal overflow, the mobile action row, and matching Automex layout measurements. Reviewed mobile and desktop captures.

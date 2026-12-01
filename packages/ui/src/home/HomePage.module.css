@@ -27,14 +27,14 @@
 .hero h1 {
   max-inline-size: 19ch;
   color: var(--color-heading);
-  font-size: clamp(2rem, 1.35rem + 2.35vw, 3.5rem);
+  font-size: clamp(2.1rem, 1.4rem + 2.5vw, 3.75rem);
   letter-spacing: -.045em;
   line-height: 1.08;
   text-wrap: balance;
 }
 .hero h1:dir(rtl) {
   max-inline-size: 34rem;
-  font-size: clamp(2.2rem, 1.45rem + 2.35vw, 3.5rem);
+  font-size: clamp(2.3rem, 1.5rem + 2.5vw, 3.75rem);
   line-height: 1.25;
   letter-spacing: normal;
 }
@@ -67,7 +67,7 @@
 :is(.secondary, .outline):hover { color: var(--color-on-brand); background: var(--color-brand); }
 .heroVisual {
   min-inline-size: 0;
-  inline-size: min(100%, clamp(18rem, 62svh, 32rem));
+  inline-size: min(100%, clamp(19rem, 65svh, 34rem));
   justify-self: center;
   color: var(--color-text-muted);
 }
@@ -199,10 +199,11 @@
   .hero h1, :global([data-brand="automex"]) .hero h1 {
     max-inline-size: 20ch;
     margin-inline: auto;
-    font-size: clamp(1.9rem, 1.1rem + 4.6vw, 2.7rem);
+    font-size: clamp(2rem, 1.15rem + 4.8vw, 2.85rem);
     line-height: 1.12;
   }
-  .hero h1:dir(rtl) { max-inline-size: 30rem; font-size: clamp(2rem, 1.35rem + 3vw, 2.65rem); line-height: 1.28; }
+  :global([data-brand="automex"]) .hero h1 { font-size: clamp(1.9rem, 1.1rem + 4.6vw, 2.7rem); }
+  .hero h1:dir(rtl) { max-inline-size: 30rem; font-size: clamp(2.1rem, 1.4rem + 3.15vw, 2.8rem); line-height: 1.28; }
   .heroText .heroSummary {
     max-inline-size: 38ch;
     margin-inline: auto;
@@ -223,8 +224,8 @@
     font-size: clamp(.8125rem, 3.5vw, .875rem);
   }
   .heroActions a:dir(rtl) { font-size: clamp(1rem, 4vw, 1.125rem); }
-  .heroVisual, :global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(13rem, 42svh, 27rem)); }
-  :global([data-brand="infinity"]) .heroVisual { max-inline-size: min(25rem, 75vw); }
+  .heroVisual { inline-size: min(100%, 79vw, clamp(13.5rem, 44svh, 26rem)); }
+  :global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(13rem, 42svh, 27rem)); }
   .headingRow { align-items: start; flex-direction: column; margin-block-end: 22px; }
   .contact { grid-template-columns: minmax(0, 1fr); min-block-size: auto; border-radius: 17px; }
   .contact::after { inset-inline-end: -55%; opacity: .6; }

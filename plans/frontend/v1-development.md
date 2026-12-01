@@ -157,6 +157,8 @@ Reuse the full-width Automex Home layout, translucent header, desktop quote link
 - Check all three Infinity Home locales from narrow phones to ultrawide desktops. Verify orientation, font loading, heading and artwork scale, both hero actions, and the absence of eyebrows.
 - Verify keyboard access, menu and language switcher dismissal, the localized quote link, and the unchanged Automex Home layout.
 
+**Scale review refinement.** Increase the Infinity Home headline and artwork slightly at mobile and desktop widths. Compare against the previous build and check the three locales, the mobile action row, and the Automex layout.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
