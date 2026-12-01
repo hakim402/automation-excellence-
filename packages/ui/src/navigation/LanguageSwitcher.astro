@@ -8,9 +8,10 @@ interface Props {
   locale: Locale;
   alternates: Alternate[];
   labels: InterfaceMessages;
+  minimal?: boolean;
 }
 
-const { locale, alternates, labels } = Astro.props;
+const { locale, alternates, labels, minimal } = Astro.props;
 const choices = [
   { code: "prs", name: "دری", direction: "rtl" },
   { code: "ps", name: "پښتو", direction: "rtl" },
@@ -20,7 +21,7 @@ const current = choices.find(({ code }) => code === locale)!;
 const paths = new Map(alternates.map(({ locale, path }) => [locale, path]));
 ---
 <div class={styles.switcher}>
-  <button type="button" class={styles.trigger} data-site-disclosure aria-expanded="false" aria-controls="site-language-panel" aria-label={`${labels.changeLanguage} · ${current.name}`}>
+  <button type="button" class:list={[styles.trigger, { [styles.minimal]: minimal }]} data-site-disclosure aria-expanded="false" aria-controls="site-language-panel" aria-label={`${labels.changeLanguage} · ${current.name}`}>
     <span class={styles.globe}><NavigationIcon name="globe" /></span>
     <bdi lang={current.code} dir={current.direction}>{current.name}</bdi>
     <NavigationIcon name="down" />

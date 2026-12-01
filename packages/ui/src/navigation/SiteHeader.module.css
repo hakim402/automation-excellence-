@@ -34,6 +34,8 @@
   background: var(--header-glass);
   backdrop-filter: blur(20px);
 }
+:global([data-brand="infinity"]) .heroHeader { border-block-end: 0; }
+:global([data-brand="infinity"]) .heroHeader .logo img { mix-blend-mode: multiply; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.4vw, 18px); inline-size: var(--site-container); min-block-size: var(--site-header-height); margin-inline: auto; }
 .logo { display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; inline-size: min(100%, 162px); }
 :global([data-brand="infinity"]) .logo { inline-size: min(100%, 181px); }

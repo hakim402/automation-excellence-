@@ -5,6 +5,8 @@
   background: var(--color-canvas); color: var(--color-action); cursor: pointer; font-weight: 650;
 }
 .trigger[aria-expanded="true"] { border-color: var(--color-focus); background: var(--color-surface); }
+.minimal, .minimal[aria-expanded="true"] { border: 0; background: none; }
+.minimal:is(:hover, [aria-expanded="true"]) bdi { text-decoration: underline; text-underline-offset: 4px; }
 .globe { display: inline-flex; }
 .panel {
   position: absolute; z-index: 3; inset-inline-end: 0; inset-block-start: calc(100% + 10px);

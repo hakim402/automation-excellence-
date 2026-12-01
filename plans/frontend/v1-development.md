@@ -159,6 +159,8 @@ Reuse the full-width Automex Home layout, translucent header, desktop quote link
 
 **Scale review refinement.** Increase the Infinity Home headline and artwork slightly at mobile and desktop widths. Compare against the previous build and check the three locales, the mobile action row, and the Automex layout.
 
+**Header review refinement.** Remove the Infinity Home header's bottom rule, blend the logo's white backing into the light header, and use a text-and-icon language trigger with no fill or border. Verify the result in all three locales, including keyboard access to the language options.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

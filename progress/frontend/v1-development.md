@@ -96,3 +96,8 @@
 
 - Increased Infinity Home's headline and artwork sizing as recorded in the [FE-04.3 plan](../../plans/frontend/v1-development.md#fe-043--adapt-the-home-hero-and-header-for-infinity). Compared with the previous build at 390 and 1440 px, the headline increased by about 4–7% and the artwork by about 5–6%.
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium compared eight viewport sizes from 320 px to 2560 px across all three Infinity locales and Automex, using the published Wagtail snapshot. Confirmed loaded artwork, no horizontal overflow, the mobile action row, and matching Automex layout measurements. Reviewed mobile and desktop captures.
+
+## 2026-12-01 · FE-04.3 · Infinity header cleanup
+
+- Removed the lower rule on Infinity Home and blended the existing logo image's light backing into the blurred header. The language switcher trigger uses text and icons with a transparent surface while retaining its focus outline and language options. See the [FE-04.3 plan](../../plans/frontend/v1-development.md#fe-043--adapt-the-home-hero-and-header-for-infinity).
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified five viewport sizes from 320 to 1440 px across all three Infinity locales and Automex using the published Wagtail snapshot. Checked the logo blending in captures at 390 and 1440 px, the trigger at rest, on hover, and while expanded, and keyboard focus and dismissal. Checked the standard Contact headers.
