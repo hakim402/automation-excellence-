@@ -85,13 +85,17 @@ def service_card(page):
     return {"serviceKey": page.service_key, "title": page.title, "path": canonical_path(page), "summary": page.summary}
 
 
-def capability_card(page):
+def service_capability(scope, page):
+    slots, _ = page_media(page)
+    gallery_media = first_media(slots, "demos")
     return {
         "capabilityRef": page.capability_ref,
         "title": page.title,
         "path": canonical_path(page),
         "summary": page.summary,
-        "hasDemo": bool(page_media(page)[0].get("demos")),
+        "hasDemo": gallery_media is not None,
+        "bodyHtml": scope.html(page.body),
+        "previewMedia": first_media(slots, "servicePreview") or gallery_media or first_media(slots, "hero"),
     }
 
 
@@ -134,13 +138,16 @@ def page_content(scope, page, slots):
     if page.kind == PageKind.SERVICES:
         payload["items"] = [service_card(item) for item in ordered_services(page, scope.pages)]
     elif page.kind == PageKind.SERVICE:
+        featured_video = first_media(slots, "featuredVideo")
         payload.update(
-            serviceKey=page.service_key, goal=page.goal, featuredVideo=first_media(slots, "featuredVideo"),
-            capabilities=[capability_card(item) for item in ordered_capabilities(page, scope.pages)],
+            serviceKey=page.service_key, goal=page.goal, featuredVideo=featured_video,
+            heroMedia=first_media(slots, "hero") or featured_video,
+            capabilities=[service_capability(scope, item) for item in ordered_capabilities(page, scope.pages)],
         )
     elif page.kind == PageKind.CAPABILITY:
         payload.update(serviceKey=page.service_key, capabilityRef=page.capability_ref,
-                       summary=page.summary, demos=slots.get("demos", []))
+                       summary=page.summary, demos=slots.get("demos", []),
+                       heroMedia=first_media(slots, "hero") or first_media(slots, "demos"))
     elif page.kind == PageKind.WORK:
         payload["items"] = [work_card(item) for item in scope.pages if item.kind == PageKind.CASE_STUDY]
     elif page.kind == PageKind.CASE_STUDY:

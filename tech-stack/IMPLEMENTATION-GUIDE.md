@@ -12,8 +12,8 @@
 | Content | Proposed use |
 |---|---|
 | Home page | Use predefined Hero, Services, Featured Work, and Contact sections. Editors manage localized headings, copy, calls to action, and approved media. The frontends own section layout. Resolve service and case study entries from live records and hide Featured Work when the locale has no live case studies. |
-| Service page | Store the main goal, introduction, service key, and featured video placement. Keep capability ordering in the reviewed service revision and resolve the ordered references to live child pages. |
-| Capability page | Store the short summary shown on the parent page, a longer description for the detail page, ordered work demos, and the quote action. |
+| Service page | Store the main goal, introduction, service key, and optional image or video hero. An existing featured video supplies the hero when available. Keep capability ordering in the reviewed service revision and resolve the ordered references to live child pages. |
+| Capability page | Store the summary, description, optional hero media, a media placement for the parent service, ordered work demos, and the quote action. The parent service uses the live capability copy and one approved media asset. |
 | Work demo | Use a record scoped to a brand and language with its own publication status. Store a caption, approved media, and supporting text. Reuse it in multiple placements for that brand and language when approved. |
 | Case study | Store approved project information and related services under Work. Keep the Work directory and its navigation entry public only for brand and language pairs with at least one live case study. Apply the same media delivery rules to its work examples. |
 | Public site settings | Store the display name, public email and phone, and approved logo per brand. Store ordered header and footer links and fallback SEO title and description per locale. Link navigation to page identities and resolve their live localized paths. Keep notification recipients in private brand settings. |
@@ -45,8 +45,8 @@ A page response includes `type`, `locale`, `path`, `title`, `seo`, `alternates`,
 |---|---|
 | `home` | `hero`, `services`, `featuredWork`, `contact`. A section has `heading`, `summary`, nullable `action` (`label` and `path`), and nullable `media`. `services` and `featuredWork` also have live `items` using the card formats below. |
 | `services` | `bodyHtml`, `items`. A service card has `serviceKey`, `title`, `path`, and `summary`. |
-| `service` | `serviceKey`, `goal`, `bodyHtml`, nullable `featuredVideo`, and `capabilities`. Each capability card has `capabilityRef`, `title`, `path`, `summary`, and `hasDemo`. |
-| `capability` | `serviceKey`, `capabilityRef`, `summary`, `bodyHtml`, and `demos`. Each demo has `caption`, nullable `description`, and ordered `media`. |
+| `service` | `serviceKey`, `goal`, `bodyHtml`, nullable `heroMedia`, nullable `featuredVideo`, and `capabilities`. Each capability has `capabilityRef`, `title`, `path`, `summary`, `hasDemo`, `bodyHtml`, and nullable `previewMedia`. |
+| `capability` | `serviceKey`, `capabilityRef`, `summary`, `bodyHtml`, nullable `heroMedia`, and `demos`. Each demo has `caption`, nullable `description`, and ordered `media`. |
 | `work` | `bodyHtml`, `items`. A case study card has `title`, `path`, `summary`, and nullable `cover`. |
 | `caseStudy` | `summary`, `bodyHtml`, `relatedServices` using service cards, and `media`. |
 | `about`, `contact`, `privacy` | `bodyHtml`. The contact form and localized form labels live in Astro. |

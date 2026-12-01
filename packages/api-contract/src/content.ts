@@ -48,6 +48,8 @@ export interface CapabilityCard {
   path: Path;
   summary: string;
   hasDemo: boolean;
+  bodyHtml: string;
+  previewMedia: Media | null;
 }
 
 export interface CaseStudyCard {
@@ -77,6 +79,7 @@ interface PageContent {
     goal: string;
     bodyHtml: string;
     featuredVideo: Media | null;
+    heroMedia: Media | null;
     capabilities: CapabilityCard[];
   };
   capability: {
@@ -85,6 +88,7 @@ interface PageContent {
     summary: string;
     bodyHtml: string;
     demos: { caption: string; description: string | null; media: Media[] }[];
+    heroMedia: Media | null;
   };
   work: { bodyHtml: string; items: CaseStudyCard[] };
   caseStudy: { summary: string; bodyHtml: string; relatedServices: ServiceCard[]; media: Media[] };

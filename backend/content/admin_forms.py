@@ -10,7 +10,17 @@ from .models import HOME_SECTIONS, PARENT_KIND, BrandSettings, ContentPage, Demo
 from .pages import ordered_capabilities, ordered_services
 
 SECTIONS = {"hero": "Hero", "services": "Services", "featuredWork": "Featured work", "contact": "Contact"}
-SLOTS = {**SECTIONS, "featuredVideo": "Featured video", "demos": "Work demos", "cover": "Cover image", "media": "Case study media"}
+SLOTS = {
+    **SECTIONS, "featuredVideo": "Featured video", "servicePreview": "Media on the parent service",
+    "demos": "Work demos", "cover": "Cover image", "media": "Case study media",
+}
+PLACEMENT_HELP = {
+    (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
+    (PageKind.SERVICE, "featuredVideo"): "Existing featured video for this service. It supplies the hero when no separate hero media is available.",
+    (PageKind.CAPABILITY, "hero"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset.",
+    (PageKind.CAPABILITY, "servicePreview"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset or the capability hero.",
+    (PageKind.CAPABILITY, "demos"): "Choose the examples to show in the gallery on the capability detail page.",
+}
 PAGE_EDITOR_HEADINGS = {PageKind.SERVICE: "Service overview", PageKind.CAPABILITY: "Capability details", PageKind.CASE_STUDY: "Case study details"}
 
 
@@ -227,13 +237,16 @@ class PageEditorForm(EditorialForm):
         if draft.kind == PageKind.SERVICE:
             self.simple("goal", forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2})))
         if draft.kind != PageKind.HOME:
-            body = {PageKind.CASE_STUDY: "Project story", PageKind.CAPABILITY: "Detail page description",
+            body = {PageKind.CASE_STUDY: "Project story", PageKind.CAPABILITY: "Capability description",
                     PageKind.SERVICE: "Overview"}.get(draft.kind, "Page content")
             model_field = ContentPage._meta.get_field("body")
             widget = WorkspaceDraftail(features=model_field.features, attrs={
                 "lang": draft.locale_code, "data-copy-direction": "ltr" if draft.locale_code == "en" else "rtl",
             })
-            self.simple("body", model_field.formfield(label=body, widget=widget, form_class=WorkspaceBodyField))
+            options = {}
+            if draft.kind == PageKind.CAPABILITY:
+                options["help_text"] = "Appears on the parent service and the capability detail page."
+            self.simple("body", model_field.formfield(label=body, widget=widget, form_class=WorkspaceBodyField, **options))
         overview = [self[name] for name in self.simple_fields]
         self.simple("seo_title", forms.CharField(required=False, max_length=255, label="SEO title"))
         self.simple("search_description", forms.CharField(required=False, label="Meta description", widget=forms.Textarea(attrs={"rows": 2})))
@@ -279,7 +292,7 @@ class PageEditorForm(EditorialForm):
             self.groups.append(("Service order" if services else "Capability order", []))
 
         self.slot_keys = []
-        slots = sorted(MEDIA_SLOTS.get(draft.kind, set()))
+        slots = MEDIA_SLOTS.get(draft.kind, ())
         choices = Demo.objects.filter(branch__brand_id=draft.brand_id, branch__page__locale_id=draft.locale_id).order_by("title")
         first_media = {}
         if slots:
@@ -293,15 +306,16 @@ class PageEditorForm(EditorialForm):
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
             initial = draft.media_slots.get(slot, [])
             widget = DemoChoiceSelect if multiple else MediaChoiceSelect
-            field = self.field(f"media_{slot}", field_type(queryset=choices, required=False, label=SLOTS[slot],
+            label = "Hero media" if slot == "hero" and draft.kind != PageKind.HOME else SLOTS[slot]
+            field = self.field(f"media_{slot}", field_type(queryset=choices, required=False, label=label,
+                               help_text=PLACEMENT_HELP.get((draft.kind, slot), ""),
                                widget=widget(attrs={"data-picker": "Work demos"}, previews=previews)),
                                initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
             else:
-                section_title = "Work demos" if slot == "demos" else SLOTS[slot]
                 group_index = next((index for index, group in enumerate(self.groups) if group[0] == "Capability order"), len(self.groups))
-                self.groups.insert(group_index, (section_title, [field]))
+                self.groups.insert(group_index, (label, [field]))
             self.slot_keys.append(slot)
         self.home_sections = [(SECTIONS[key], fields) for key, fields in home_fields.items()]
         if draft.kind == PageKind.CAPABILITY:

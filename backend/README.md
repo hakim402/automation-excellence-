@@ -69,6 +69,12 @@ Use the [frontend API integration guide](../packages/api-contract/FRONTEND-INTEG
 
 The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`. Call it from the frontend server using the matching bearer token. A newly bootstrapped local database has site and locale trees. Published page routes become available after editorial publication. Tests load representative records into their disposable database.
 
+### Edit service and capability media
+
+1. Create an example in **Work Demos** for the page's brand and language. Add the image or video first in the example and supply alt text, a poster, or caption tracks as applicable. Submit and publish the example.
+2. Open the service or capability editor and select it under **Hero media**. On a capability, **Media on the parent service** picks a separate asset for the capability section, and **Work demos** controls the detail gallery. The capability description is shared by its section and detail page.
+3. Save the page draft and publish the reviewed revision. An empty hero uses the published featured video on a service or the first published gallery asset on a capability. An empty parent-service placement uses the first gallery asset or the capability hero. The existing featured video and gallery data stay available in the API.
+
 The Wagtail preview action issues a five-minute link for the matching frontend. Set `FRONTEND_AUTOMEX_PREVIEW_ORIGIN` and `FRONTEND_INFINITY_PREVIEW_ORIGIN` to the frontend origins for that environment. Local defaults are `http://127.0.0.1:4321` and `http://127.0.0.1:4322`, respectively. Staging requires explicit HTTPS origins for preview, and production defaults to the public brand origins. Its preview route exchanges the grant through `POST /api/v1/preview/` and holds it server-side for draft requests using `X-Preview-Grant`. Do not log the handoff query string. The fixture client exercises this contract locally while frontend integration is pending.
 
 Quote submissions go to `POST /api/v1/inquiries/` with the same server-side bearer credential. Preserve the submission ID when retrying the same details. Django validates the brand and locale, checks the current source and selection, and stores the inquiry and one pending notification together. The frontend is responsible for its same-origin submission and visitor-facing validation and confirmation.

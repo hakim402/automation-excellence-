@@ -56,7 +56,17 @@
                 }
               ]
             }
-          ]
+          ],
+          "heroMedia": {
+            "kind": "image",
+            "url": "/media/infinity-ps-draft-seo/",
+            "alt": "د لټون یو بېلګه‌ییز راپور.",
+            "caption": "د لټون یو بېلګه‌ییز راپور.",
+            "width": 1280,
+            "height": 720,
+            "posterUrl": null,
+            "tracks": []
+          }
         }
       },
       "site": {

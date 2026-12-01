@@ -34,6 +34,10 @@ For the current login, see the [sign-in implementation](../../backend/templates/
 - [Add user](references/20-add-user.png) shows the shared staff dialog.
 - [Brand selector](references/21-brand-selector.png) shows All brands, Automex, and Infinity.
 
+## Service and capability media placements
+
+The redesign uses the existing Service Editor, Capability Editor, and demo picker panels. The Service Editor adds **Hero media** above **Featured video**. The Capability Editor adds **Hero media** and **Media on the parent service** before **Work demos**. Each new single-media picker uses the example's first image or video. The panel help explains when the existing featured video or gallery supplies fallback media. The quote and publish controls keep their current positions.
+
 ## Design references
 
 Use the main screens and companion states above as the interface references. The [website requirements](../../requirements/WEBSITE-REQUIREMENTS.md), [Automex brand kit](../../brand-kit/automex/BRAND-GUIDELINES.md), and [Infinity brand kit](../../brand-kit/infinity/BRAND-GUIDELINES.md) define the product scope and visual identity.

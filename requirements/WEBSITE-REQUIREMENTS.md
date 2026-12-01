@@ -14,9 +14,9 @@ Pages and forms shall be usable on mobile and desktop and support keyboard navig
 
 **SVC-01.** The Services directory shall link to one main page for each of the six service categories published for the current brand. A service page shall explain the main goal of the service, the problems it addresses, and what clients can request. Its content, capability list, featured media, and publication status shall be editable in the admin.
 
-**SVC-02.** Each main service page shall list its published capabilities. Each capability entry shall have a title, a short description, and a link to a separate detail page. A detail page shall explain the capability and show its approved work demos as photos, screenshots, videos, or a combination. A capability may have multiple examples, each with a caption or short explanation of what the visitor is seeing.
+**SVC-02.** On Automex English and Infinity Dari, Pashto, and English, each main service page shall show its published capabilities in editorial order after the service overview. Each capability section shall include the published title, summary, full description, optional approved image or video, and a link to the dedicated capability page. The dedicated page shall support a full-width image or video and all approved demo groups, with captions and descriptions.
 
-**SVC-03.** A service page shall support a featured video that visitors can play on the main page. Digital Marketing & SEO shall include this section when its featured video is approved and published. The Video Marketing detail page shall also support its own demo video. Editors may use the same video in both places or choose a different video for each.
+**SVC-03.** Each service page shall support a full-width hero with an approved image or playable video. An existing approved featured video can supply the hero when no dedicated media is available. When neither is available, the frontend shall render a branded fallback hero. Video Marketing shall support its own hero and demo videos. Editors may use the same approved video in multiple placements or choose different media for each.
 
 **SVC-04.** A capability entry with published demo media shall offer a link to view the work on its detail page. A published capability with no approved demo shall still explain the offering and let visitors send an inquiry. Its demo section shall stay hidden until approved media is available. The service and capability pages shall both offer a quote or consultation action that carries the current selection into the form.
 
@@ -38,7 +38,7 @@ Pages and forms shall be usable on mobile and desktop and support keyboard navig
 
 ## 4. Shared admin and inquiry requirements
 
-**ADM-01.** Staff shall be able to create, edit, preview, reorder, publish, and unpublish service content, capabilities, and related demos from one admin panel. Staff shall be able to edit a capability summary on the main service page and its longer description on the detail page, and choose which media appears in each placement.
+**ADM-01.** Staff shall be able to create, edit, preview, reorder, publish, and unpublish service content, capabilities, and related demos from one admin panel. Staff shall be able to edit a capability summary and description and choose the service hero, capability hero, capability media shown on the parent service, and the dedicated capability gallery. Media selections shall follow the existing brand, locale, and publication workflow.
 
 **ADM-02.** Publication shall be controlled by brand and language. A capability or demo shall appear publicly only while it and its parent content are published for the current brand and language. Unpublished content shall stay out of listings and direct public links. The owner can manage both brands. Other staff shall access only the content and inquiries allowed by their assigned brands and duties.
 

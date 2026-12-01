@@ -93,6 +93,85 @@ class PrivateMediaTests(TestCase):
         page.refresh_from_db()
         return page_media(page)[0][slot][0]["media"][0]
 
+    def test_service_redesign_media_through_workspace_and_public_api(self):
+        image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}], caption="Image example")
+        video_demo = self.demo([
+            {"assetId": self.video.pk, "posterId": self.image.pk},
+            {"assetId": self.image.pk, "alt": "Supporting report"},
+        ], caption="Video example")
+        for demo in (image_demo, video_demo):
+            publish(demo, self.owner)
+        legacy = self.place(self.marketing, "featuredVideo", [video_demo])
+        gallery = self.place(self.seo, "demos", [image_demo])
+
+        service_path = "/ps/services/digital-marketing/"
+        capability_path = f"{service_path}seo/"
+
+        def content(path):
+            response = self.client.get("/api/v1/page/", {"locale": "ps", "path": path},
+                                       HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}")
+            self.assertEqual(response.status_code, 200)
+            return response.json()["page"]["content"]
+
+        self.assertEqual(content(service_path)["heroMedia"], legacy)
+        self.assertEqual(content(capability_path)["heroMedia"], gallery)
+        self.assertEqual(content(service_path)["capabilities"][0]["previewMedia"], gallery)
+        self.assertIsNone(content(service_path)["capabilities"][1]["previewMedia"])
+
+        self.client.force_login(self.owner)
+        editor = reverse("workspace_editor", args=["page", self.marketing.pk])
+        self.assertContains(self.client.get(editor), "Hero media")
+        self.assertEqual(self.client.post(editor, {
+            "revision": self.marketing.latest_revision_id, "title": self.marketing.title,
+            "slug": self.marketing.slug, "media_hero": image_demo.pk, "media_featuredVideo": video_demo.pk,
+            f"position_{self.seo.pk}": 1, f"position_{self.video_page.pk}": 2,
+        }).status_code, 302)
+        self.assertEqual(content(service_path)["heroMedia"], legacy)
+        publish(self.marketing, self.owner)
+        service = content(service_path)
+        self.assertEqual(service["heroMedia"]["kind"], "image")
+        self.assertEqual(service["featuredVideo"], legacy)
+
+        editor = reverse("workspace_editor", args=["page", self.seo.pk])
+        self.assertContains(self.client.get(editor), "Media on the parent service")
+        self.assertEqual(self.client.post(editor, {
+            "revision": self.seo.latest_revision_id, "title": self.seo.title, "slug": self.seo.slug,
+            "media_hero": video_demo.pk, "media_servicePreview": video_demo.pk, "media_demos": [image_demo.pk],
+        }).status_code, 302)
+        save_draft(self.seo, self.owner, {"body": '<p onclick="bad()">Published section</p><script>bad()</script>'})
+        self.assertEqual(content(service_path)["capabilities"][0]["bodyHtml"], "")
+        self.assertEqual(content(capability_path)["heroMedia"], gallery)
+        publish(self.seo, self.owner)
+
+        section = content(service_path)["capabilities"][0]
+        detail = content(capability_path)
+        self.assertEqual(section["bodyHtml"], "<p>Published section</p>")
+        self.assertEqual(section["bodyHtml"], detail["bodyHtml"])
+        self.assertTrue(section["hasDemo"])
+        hero = detail["heroMedia"]
+        inline = section["previewMedia"]
+        self.assertEqual((hero["kind"], inline["kind"]), ("video", "video"))
+        self.assertNotEqual(hero["url"], inline["url"])
+        self.assertEqual(detail["demos"][0]["media"], [gallery])
+        self.seo.refresh_from_db()
+        slots, _ = page_media(self.seo)
+        self.assertEqual(len(slots["hero"][0]["media"]), 1)
+        self.assertEqual(len(slots["servicePreview"][0]["media"]), 1)
+        self.assertEqual(self.get_asset(inline["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
+        self.assertEqual(self.get_asset(inline["posterUrl"]).status_code, 200)
+        self.assertEqual(self.get_asset(inline["url"], locale="prs").status_code, 404)
+        self.assertEqual(self.get_asset(inline["url"], locale="en", brand="automex").status_code, 404)
+
+        save_draft(self.seo, self.owner, {"media_slots": {"hero": [video_demo.pk], "demos": [image_demo.pk]}})
+        self.assertEqual(self.get_asset(inline["url"]).status_code, 200)
+        publish(self.seo, self.owner)
+        self.assertEqual(self.get_asset(inline["url"]).status_code, 404)
+        self.assertEqual(self.get_asset(hero["url"]).status_code, 200)
+        self.assertEqual(content(service_path)["capabilities"][0]["previewMedia"], gallery)
+        unpublish(self.seo, self.owner)
+        self.assertEqual([item["title"] for item in content(service_path)["capabilities"]], ["Video Marketing"])
+        self.assertEqual(self.get_asset(hero["url"]).status_code, 404)
+
     def test_rendition_range_and_independent_placement_revocation(self):
         seo_demo = self.demo([{"assetId": self.image.pk, "alt": "Synthetic search report chart"}])
         video_demo = self.demo([{

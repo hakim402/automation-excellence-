@@ -16,10 +16,10 @@ from .models import BrandSettings, Demo, MediaAsset, PageKind
 from .pages import live_pages
 
 MEDIA_SLOTS = {
-    PageKind.HOME: {"hero", "services", "featuredWork", "contact"},
-    PageKind.SERVICE: {"featuredVideo"},
-    PageKind.CAPABILITY: {"demos"},
-    PageKind.CASE_STUDY: {"cover", "media"},
+    PageKind.HOME: ("hero", "services", "featuredWork", "contact"),
+    PageKind.SERVICE: ("hero", "featuredVideo"),
+    PageKind.CAPABILITY: ("hero", "servicePreview", "demos"),
+    PageKind.CASE_STUDY: ("cover", "media"),
 }
 GALLERY_SLOTS = {"demos", "media"}
 SAMPLE_LABELS = {"en": "Demo", "prs": "نمونه", "ps": "بېلګه"}
@@ -152,7 +152,7 @@ def validate_demo_media(demo, *, publishing):
 
 def validate_placements(page, *, publishing):
     slots = page.media_slots
-    if not isinstance(slots, dict) or set(slots) - MEDIA_SLOTS.get(page.kind, set()):
+    if not isinstance(slots, dict) or set(slots).difference(MEDIA_SLOTS.get(page.kind, ())):
         raise ValidationError("Choose supported placements for this page type.")
     for slot, demo_ids in slots.items():
         limit = 16 if slot in GALLERY_SLOTS else 1
@@ -244,10 +244,13 @@ def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
                 caption = f"{demo.caption} ({label})" if demo.caption else label
             else:
                 caption = demo.caption
+            selected_items = demo.media_items
+            if page.kind in (PageKind.SERVICE, PageKind.CAPABILITY) and slot in ("hero", "servicePreview"):
+                selected_items = selected_items[:1]
             items = [
                 media_item(f"p{page.pk}", page.locale_code, f"{namespace}:{slot}:{demo.pk}:{index}" if namespace
                            else f"{slot}:{demo.pk}:{index}", item, assets, delivery, caption)
-                for index, item in enumerate(demo.media_items)
+                for index, item in enumerate(selected_items)
                 if slot not in {"featuredVideo", "cover"} or assets[item["assetId"]].kind
                 == (MediaAsset.Kind.VIDEO if slot == "featuredVideo" else MediaAsset.Kind.IMAGE)
             ]

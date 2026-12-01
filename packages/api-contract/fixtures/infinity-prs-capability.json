@@ -50,7 +50,17 @@
                 }
               ]
             }
-          ]
+          ],
+          "heroMedia": {
+            "kind": "image",
+            "url": "/media/infinity-prs-seo/",
+            "alt": "نمونهٔ گزارش جستجو.",
+            "caption": "نمونهٔ گزارش جستجو.",
+            "width": 1280,
+            "height": 720,
+            "posterUrl": null,
+            "tracks": []
+          }
         }
       }
     }

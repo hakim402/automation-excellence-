@@ -33,7 +33,8 @@
           "capabilityRef": "cap-video-marketing",
           "summary": "A sample search report.",
           "bodyHtml": "<p>A sample search report.</p>",
-          "demos": []
+          "demos": [],
+          "heroMedia": null
         }
       }
     }

@@ -45,16 +45,60 @@
               "title": "SEO",
               "path": "/en/services/digital-marketing/seo/",
               "summary": "A sample search report.",
-              "hasDemo": true
+              "hasDemo": true,
+              "bodyHtml": "<p>A sample search report.</p>",
+              "previewMedia": {
+                "kind": "image",
+                "url": "/media/automex-en-seo/",
+                "alt": "A sample search report.",
+                "caption": "A sample search report.",
+                "width": 1280,
+                "height": 720,
+                "posterUrl": null,
+                "tracks": []
+              }
             },
             {
               "capabilityRef": "cap-video-marketing",
               "title": "Video Marketing",
               "path": "/en/services/digital-marketing/video-marketing/",
               "summary": "A sample search report.",
-              "hasDemo": true
+              "hasDemo": true,
+              "bodyHtml": "<p>A sample search report.</p>",
+              "previewMedia": {
+                "kind": "video",
+                "url": "/media/automex-en-video-demo/",
+                "alt": null,
+                "caption": "Video Marketing",
+                "width": 1280,
+                "height": 720,
+                "posterUrl": "/media/automex-en-video-demo-poster/",
+                "tracks": [
+                  {
+                    "url": "/media/automex-en-video-demo-captions/",
+                    "locale": "en",
+                    "label": "en"
+                  }
+                ]
+              }
             }
-          ]
+          ],
+          "heroMedia": {
+            "kind": "video",
+            "url": "/media/automex-en-marketing/",
+            "alt": null,
+            "caption": "Video Marketing",
+            "width": 1280,
+            "height": 720,
+            "posterUrl": "/media/automex-en-marketing-poster/",
+            "tracks": [
+              {
+                "url": "/media/automex-en-marketing-captions/",
+                "locale": "en",
+                "label": "en"
+              }
+            ]
+          }
         }
       }
     }

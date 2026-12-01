@@ -262,6 +262,12 @@ Render the service goal, sanitized rich text, approved featured video, and order
 
 **Acceptance checks** Follow directory, capability, demo, and Contact links in the running locales. Verify videos and images through the existing same-origin media route. Check mobile and desktop layout, keyboard use, translated links, and RTL order. If published content lacks an example, use a fixture to exercise the matching frontend state and record the live gap.
 
+### FE-05.3 — Redesign service and capability pages
+
+**Status** Planned after the Owner deploys [BE-05.1](../backend/v1-development.md#be-051--prepare-content-and-media-for-the-service-redesign). Cover both brands and all their locales under [SVC-02 and SVC-03](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). Use Home as the design reference for the full-width video, image, and branded fallback heroes. Follow the service overview with full capability sections in editorial order, using responsive split or stacked layouts according to the content. Each section links to a capability page with its own full-width hero and approved gallery. Reuse the media renderer, quote selections, and existing navigation.
+
+**Acceptance checks** Review media and fallback heroes, long content, responsive sections, gallery and video playback, RTL, and keyboard use in the four running previews.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

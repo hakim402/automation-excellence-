@@ -41,7 +41,17 @@
                 }
               ]
             }
-          ]
+          ],
+          "heroMedia": {
+            "kind": "image",
+            "url": "/media/automex-en-seo/",
+            "alt": "A sample search report.",
+            "caption": "A sample search report.",
+            "width": 1280,
+            "height": 720,
+            "posterUrl": null,
+            "tracks": []
+          }
         }
       }
     }

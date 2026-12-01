@@ -47,7 +47,23 @@
                 }
               ]
             }
-          ]
+          ],
+          "heroMedia": {
+            "kind": "video",
+            "url": "/media/automex-en-video-demo/",
+            "alt": null,
+            "caption": "Video Marketing",
+            "width": 1280,
+            "height": 720,
+            "posterUrl": "/media/automex-en-video-demo-poster/",
+            "tracks": [
+              {
+                "url": "/media/automex-en-video-demo-captions/",
+                "locale": "en",
+                "label": "en"
+              }
+            ]
+          }
         }
       }
     }

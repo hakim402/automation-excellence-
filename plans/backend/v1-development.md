@@ -78,6 +78,14 @@ Compute navigation and alternates from the same live page set as route resolutio
 - Publish successive slug changes and verify old paths resolve in one hop. Unpublish a parent and verify its old and current routes and dependent content are unavailable. Confirm same-path records in the other brand or locale remain available.
 - Publish the first case study and unpublish the last one in an Infinity locale. Check the Work route, Home feature, navigation, alternates, and sitemap changes for that locale. Verify revised Home and settings payloads appear once published.
 
+### BE-05.1 — Prepare content and media for the service redesign
+
+**Status** Implemented and locally verified for Owner deployment. See the [verification record](../../progress/backend/v1-development.md#2026-12-01--be-051--service-redesign-backend-ready-for-deployment). Covers Automex English and Infinity Dari, Pashto, and English under [SVC-02, SVC-03, and ADM-01](../../requirements/WEBSITE-REQUIREMENTS.md). Reuses the [service and capability editors and demo picker](../../designs/admin-dashboard/README.md#service-and-capability-media-placements), versioned JSON media placements, and BE-04 delivery checks. The backend release precedes the [frontend redesign](../frontend/v1-development.md#fe-053--redesign-service-and-capability-pages).
+
+Add optional service and capability hero placements and a separate capability placement for the parent service. Expose additive hero media, sanitized capability details, and a single approved preview asset per capability while preserving the existing featured video and gallery fields. Existing featured videos and gallery content supply fallback media. Preserve publication and preview permissions and keep the layout in the frontend.
+
+**Acceptance checks** Save and publish the new placements from the workspace editor. Verify draft isolation, first-asset selection, fallback, legacy responses, same-brand and same-locale delivery, and revocation. Run the backend suite and verify both current Astro apps still build and pass checks against the shared contract.
+
 ## 6. BE-06 — Issue scoped draft previews
 
 **Status** Complete for backend fixture acceptance. **Requirements** ADM-01–ADM-02, ADM-08, API-01. **Depends on** BE-02, BE-04, and BE-05.

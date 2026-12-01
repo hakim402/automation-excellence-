@@ -147,7 +147,10 @@ def demo_rows(records, codes, status, media_kind, search):
             continue
         content = placements.get(demo.pk, [])
         page, slot = content[0] if content else ("—", "")
-        slot_text = {"featuredVideo": "Featured video", "demos": "Capability gallery", "cover": "Cover image", "media": "Gallery"}.get(slot, slot.title() if slot else "—")
+        slot_text = {
+            "featuredVideo": "Featured video", "servicePreview": "Media on the parent service",
+            "demos": "Capability gallery", "cover": "Cover image", "media": "Gallery",
+        }.get(slot, slot.title() if slot else "—")
         label = ", ".join(dict.fromkeys(asset.get_kind_display() for asset in linked_assets)) or "—"
         cells = [{"text": val} for val in (label, LANGUAGES[demo.locale_code], page, slot_text)] + [{"status": state, "note": live_note(demo, state)}]
         row = table_row(demo, "demo", cells, dict(demo.Origin.choices)[editorial_value(demo, "origin")])

@@ -114,3 +114,9 @@
 
 - The private development configuration required `verify-full` against loopback PostgreSQL, which does not offer TLS. Removed that one override so the local connection uses the default `prefer` mode. The private file remains Git-ignored and owner-readable only. Documented the local configuration in the [backend setup guide](../../backend/README.md#local-setup).
 - `manage.py migrate --check` found no pending migrations and `manage.py check` passed. The development server started on port 8000. PostgreSQL readiness and the Wagtail sign-in page both returned HTTP 200.
+
+## 2026-12-01 · BE-05.1 · Service redesign backend ready for deployment
+
+- Added optional image or video heroes to the service and capability editors and a separate capability placement for media on the parent service. Capability sections receive the sanitized description and one approved media asset in the existing editorial order. The detail page keeps the full demo gallery. Legacy featured videos and gallery media supply fallback values through the additive [API contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#page-envelope-and-content-variants).
+- Verified with `manage.py check`, `manage.py makemigrations --check --dry-run`, and all 51 backend tests on disposable PostgreSQL 14. The new workspace-to-API test covered saving and publishing the new selections, draft and locale isolation, sanitized content, fallback media, byte ranges, and independent revocation. Both Astro apps passed `npm run build` and `npm run check` on Node 24. Checked fixture JSON and changed documentation links.
+- The [backend plan](../../plans/backend/v1-development.md#be-051--prepare-content-and-media-for-the-service-redesign) is ready for Owner deployment. The placements use the existing revisioned JSON field, so this change adds no migration. The public UI handoff remains scheduled under [FE-05.3](../../plans/frontend/v1-development.md#fe-053--redesign-service-and-capability-pages).

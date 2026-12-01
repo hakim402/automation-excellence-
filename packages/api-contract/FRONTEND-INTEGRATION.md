@@ -80,8 +80,8 @@ All page variants include `type`, `locale`, `path`, `title`, `seo`, `alternates`
 |---|---|---|
 | `home` | `/{locale}/` | `hero`, `services`, `featuredWork`, `contact`. Each has `heading`, `summary`, `action: Link \| null`, and `media: Media \| null`. `services.items` holds service cards, and `featuredWork.items` holds case study cards. Hide Featured Work when its list is empty. [Example](fixtures/automex-en-home.json) |
 | `services` | `/{locale}/services/` | `bodyHtml` and ordered `items: ServiceCard[]`. The Home service list follows this directory order. [Example](fixtures/automex-en-services.json) |
-| `service` | `/{locale}/services/{slug}/` | `serviceKey`, `goal`, `bodyHtml`, nullable `featuredVideo`, and ordered `capabilities: CapabilityCard[]`. Offer a quote CTA. Link to each capability and use `hasDemo` to decide whether it gets a work link. [Example](fixtures/automex-en-service.json) |
-| `capability` | `/{locale}/services/{serviceSlug}/{capabilitySlug}/` | `serviceKey`, `capabilityRef`, `summary`, `bodyHtml`, and `demos`. Each demo has `caption`, nullable `description`, and ordered `media: Media[]`. Hide the gallery if empty and retain the quote CTA. [Pashto example](fixtures/infinity-ps-capability.json) |
+| `service` | `/{locale}/services/{slug}/` | `serviceKey`, `goal`, `bodyHtml`, nullable `heroMedia`, nullable `featuredVideo`, and ordered `capabilities: CapabilityCard[]`. Offer a quote CTA. Link to each capability and use `hasDemo` to decide whether it gets a gallery link. [Example](fixtures/automex-en-service.json) |
+| `capability` | `/{locale}/services/{serviceSlug}/{capabilitySlug}/` | `serviceKey`, `capabilityRef`, `summary`, `bodyHtml`, nullable `heroMedia`, and `demos`. Each demo has `caption`, nullable `description`, and ordered `media: Media[]`. Hide the gallery if empty and retain the quote CTA. [Pashto example](fixtures/infinity-ps-capability.json) |
 | `work` | `/{locale}/work/` | `bodyHtml` and `items: CaseStudyCard[]`. This route, references to it in navigation, and the Home Featured Work items follow the live case studies in the current locale. [Example](fixtures/automex-en-work.json) |
 | `caseStudy` | `/{locale}/work/{slug}/` | `summary`, `bodyHtml`, `relatedServices: ServiceCard[]`, and `media: Media[]`. Keep demo labels present in the returned title or media caption. [Example](fixtures/automex-en-caseStudy.json) |
 | `about` | `/{locale}/about/` | `bodyHtml`. [Example](fixtures/automex-en-about.json) |
@@ -92,12 +92,14 @@ All page variants include `type`, `locale`, `path`, `title`, `seo`, `alternates`
 |---|---|
 | `Link` | `label`, `path` |
 | `ServiceCard` | `serviceKey`, `title`, `path`, `summary` |
-| `CapabilityCard` | `capabilityRef`, `title`, `path`, `summary`, `hasDemo` |
+| `CapabilityCard` | `capabilityRef`, `title`, `path`, `summary`, `hasDemo`, sanitized `bodyHtml`, nullable `previewMedia` |
 | `CaseStudyCard` | `title`, `path`, `summary`, `cover: Media \| null` |
 
 Render only backend-sanitized `bodyHtml` as HTML. Render headings, labels, summaries, descriptions, and captions as escaped text. Published data is scoped to the bearer brand and current locale, and depends on the live state of required ancestors. A draft can coexist with a previously published revision. [Serializers and HTML sanitization](../../backend/api/v1/content.py) · [Page types](src/content.ts)
 
 Service keys are stable data keys. Service URLs and capability URLs come from published paths. Use the opaque `capabilityRef` from the API for preselection.
+
+The service hero uses the first image or video in the selected hero example, then the existing featured video. A capability follows the same hero rule and falls back to its first approved gallery asset. Its parent section uses the first asset in the dedicated parent-service placement, then its first gallery asset, then its dedicated hero asset. Each value is `null` when no approved media is available. Render a branded fallback for a service hero with no media and omit inline media when absent. Capability sections embed the live child revision's sanitized `bodyHtml`, even in a service draft preview. Each capability keeps its full gallery on its detail endpoint. Existing consumers can continue reading `featuredVideo`, `hasDemo`, and `demos`.
 
 The shared Astro detail template links each capability title to its published path. A capability with `hasDemo: true` also gets a work link to `#work-examples` on that path. The destination renders that section only when its current response contains demo media. Service and capability quote links carry the [preselection query](#preselect-a-service-or-capability) to Contact.
 
