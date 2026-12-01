@@ -4,7 +4,8 @@ import type { Site } from "@automation-excellence/api-contract/site";
 export interface InterfaceMessages {
   skip: string;
   navigation: string;
-  footerLinks: string;
+  footerNavigation: string;
+  footerContact: string;
   openMenu: string;
   closeMenu: string;
   languages: string;

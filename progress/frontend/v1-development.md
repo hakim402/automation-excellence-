@@ -143,3 +143,9 @@
 
 - Applied the [FE-03.1 link styling](../../plans/frontend/v1-development.md#3-fe-03--build-the-shared-layout-and-locale-routing) to both sites. Replaced hover underlines on standalone links with brand text colors. The desktop and mobile header mark the current route through text color and `aria-current`, using a lighter red on Automex's dark Home header. Updated the CSS Modules guide.
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified Home, Services, and Contact at 320, 390, 1023, 1024, and 1440 px in all four brand and locale combinations using the published Wagtail snapshot. Verified the current route, hover-only color changes, absence of navigation dots, Home and footer link states, language picker, and keyboard focus.
+
+## 2026-12-01 · FE-03.2 · Responsive footer review
+
+- Refined the [shared footer](../../plans/frontend/v1-development.md#fe-032--refine-the-shared-public-footer) into brand, navigation, and contact groups, with a separate copyright and Privacy row. Navigation and contact headings are localized. The displayed links and contact details use the published settings.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight widths from 320 to 2560 px for Automex and all three Infinity locales. Checked published links, Privacy on the interior route, contact URLs, keyboard order, loaded logos, and RTL alignment. Disposable local fixtures passed with empty optional groups and long email and navigation labels. Reviewed Automex and Dari mobile and desktop captures.
+- Local previews [Automex](http://127.0.0.1:4341/en/#site-footer), [Infinity Dari](http://127.0.0.1:4342/prs/#site-footer), [Infinity Pashto](http://127.0.0.1:4342/ps/#site-footer), and [Infinity English](http://127.0.0.1:4342/en/#site-footer).

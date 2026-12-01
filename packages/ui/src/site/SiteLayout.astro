@@ -63,19 +63,25 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
         {status !== 200 && <a class={styles.returnHome} href={`/${locale}/`}>{labels.home}</a>}
       </div>}
     </main>
-    <footer class={styles.footer}>
+    <footer id="site-footer" class={styles.footer}>
       <div class:list={[styles.wrap, styles.footerMain]}>
         <div>
           <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}><img src={logo} alt={siteName} /></a>
           <p class={styles.footerSummary}>{labels.footerSummary}</p>
-          {(site?.publicEmail || phone) && <address class={styles.contacts}>
+        </div>
+        {footerNav.length > 0 && <nav aria-labelledby="footer-navigation">
+          <h2 id="footer-navigation" class={styles.footerHeading}>{labels.footerNavigation}</h2>
+          <ul class={styles.footerLinks} role="list">
+            {footerNav.map(link => <li><a href={link.path} aria-current={link.path === page?.path ? "page" : undefined}>{link.label}</a></li>)}
+          </ul>
+        </nav>}
+        {(site?.publicEmail || phone) && <div>
+          <h2 class={styles.footerHeading}>{labels.footerContact}</h2>
+          <address class={styles.contacts}>
             {site?.publicEmail && <a href={`mailto:${site.publicEmail}`}><bdi dir="ltr">{site.publicEmail}</bdi></a>}
             {phone && (phoneLink ? <a href={phoneLink}><bdi dir="ltr">{phone}</bdi></a> : <bdi dir="ltr">{phone}</bdi>)}
-          </address>}
-        </div>
-        {footerNav.length > 0 && <nav class={styles.footerLinks} aria-label={labels.footerLinks}>
-          {footerNav.map(link => <a href={link.path} aria-current={link.path === page?.path ? "page" : undefined}>{link.label}</a>)}
-        </nav>}
+          </address>
+        </div>}
       </div>
       <div class:list={[styles.wrap, styles.footerEnd]}>
         <small><bdi>© {new Date().getFullYear()} {siteName}</bdi></small>

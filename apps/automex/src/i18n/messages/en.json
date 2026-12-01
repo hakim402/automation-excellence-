@@ -1,7 +1,8 @@
 {
   "skip": "Skip to content",
   "navigation": "Main navigation",
-  "footerLinks": "Footer navigation",
+  "footerNavigation": "Explore",
+  "footerContact": "Contact",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
   "languages": "Languages",

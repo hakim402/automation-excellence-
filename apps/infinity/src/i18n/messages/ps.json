@@ -1,7 +1,8 @@
 {
   "skip": "اصلي منځپانګې ته لاړ شئ",
   "navigation": "اصلي غورنۍ",
-  "footerLinks": "د پاڼې د پای لینکونه",
+  "footerNavigation": "د وېب‌پاڼې لینکونه",
+  "footerContact": "د اړیکې لارې",
   "openMenu": "غورنۍ پرانیستل",
   "closeMenu": "غورنۍ بندول",
   "languages": "ژبې",

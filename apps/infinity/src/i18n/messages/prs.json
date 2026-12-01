@@ -1,7 +1,8 @@
 {
   "skip": "رفتن به محتوای اصلی",
   "navigation": "فهرست اصلی",
-  "footerLinks": "پیوندهای پایین صفحه",
+  "footerNavigation": "پیوندهای سایت",
+  "footerContact": "راه‌های تماس",
   "openMenu": "باز کردن فهرست",
   "closeMenu": "بستن فهرست",
   "languages": "زبان‌ها",

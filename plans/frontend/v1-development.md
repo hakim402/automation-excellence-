@@ -105,6 +105,16 @@ Add locale routing and a shared foundation that can render a published page titl
 
 **FE-03.1 — Public link styling.** Replace hover-only link underlines with brand-color text on both sites. Mark the current route in desktop and mobile header navigation with brand-colored text and retain `aria-current`. Use a lighter Automex red on the dark Home header and retain visible keyboard focus. Verify Home, interior routes, and the three Infinity locales.
 
+### FE-03.2 — Refine the shared public footer
+
+**Status** Complete and ready for review. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home footer designs](../../designs/public-website/README.md#quote-section-and-footer) and the brand kits.
+
+Group the brand identity, published navigation, and contact details in separate columns on desktop and a compact stack on mobile. Keep Privacy and copyright together below the main content. Use the brand palette, localized group headings, and logical spacing. Omit unpublished or empty content.
+
+**Acceptance checks**
+
+- Verify mobile, tablet, and desktop layouts, including right-to-left order, keyboard focus, long contact strings, the published destinations, and the layout with optional groups absent.
+
 ## 4. FE-04 — Build both Home pages
 
 **Status** Complete and ready for review. **Requirements** §1, ADM-02–ADM-05, SVC-01, API-01. **Scope** Automex English and Infinity Dari, Pashto, and English. **Depends on** FE-03, the [Home mockups and brand artwork](../../designs/public-website/README.md#current-home-assets), and BE-05.
