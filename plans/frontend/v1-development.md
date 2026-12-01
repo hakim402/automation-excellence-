@@ -98,6 +98,17 @@ Keep the current logo and header controls. Open the mobile navigation below the 
 
 **Review files** [Mobile menu and language switcher mockups](../../designs/public-website/README.md#mobile-menu-and-infinity-language-switcher). Infinity's standalone Pashto and English Home hero and Services references and the other public page designs remain open under FE-02.
 
+### FE-02.4 — Design the Services directory
+
+**Status** Ready for design review. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [SVC-01 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home design patterns](../../designs/public-website/README.md#reuse-the-home-design-patterns), the existing published Services intro and Home service cards, and FE-04.4.
+
+Design the directory using the standard header and footer, a compact page introduction, the shared Home cards in published order, and a localized quote action. Use the existing brand assets and colors. Save the desktop and mobile references in each brand's Services folder. Review the [Services directory mockups](../../designs/public-website/README.md#services-directory-mockups) before implementing the directory in FE-05.
+
+**Acceptance checks**
+
+- Verify the published intro, card copy, order, service links, and Contact destination for all four brand and language combinations.
+- Review desktop and mobile PNGs for both brands and each Infinity language. Check RTL direction, keyboard focus in the design prototype, and grid changes at the Home breakpoints.
+
 ## 3. FE-03 — Build the shared layout and locale routing
 
 **Status** Complete and ready for implementation review. The Owner approved the FE-02.3 navigation designs. **Requirements** §1, ADM-05, API-01, API-02. **Depends on** FE-01, the [approved Home navigation and footer references](../../designs/public-website/README.md#current-home-assets), and BE-05 for content and locale resolution.
@@ -233,7 +244,7 @@ Record which Home patterns to reuse, how the same Astro components and styles se
 
 ## 5. FE-05 — Build Services, capability pages, and media
 
-**Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, the FE-04.7 Home patterns, service and capability references from FE-02, and BE-04–BE-05.
+**Status** Planned. Services directory design is ready for review under FE-02.4. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, the FE-04.7 Home patterns, service and capability references from FE-02, and BE-04–BE-05.
 
 Build a directory and reusable main-service template for Website & Web Services, Software Development, Mobile App Development, AI & Automation, Digital Marketing & SEO, and Cybersecurity. Extend the existing localized route to render the `services`, `service`, and `capability` variants. Reuse the Home section headings, link and card styles, and media renderer where they fit. Show capability summaries on each parent page, then full details, approved media, and a quote action on the capability page. Serve media through each site's same-domain route with posters, captions, and video seeking.
 

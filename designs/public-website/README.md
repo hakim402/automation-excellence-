@@ -29,7 +29,7 @@ The shared container caps content at 76 rem and uses fluid side gutters. The Hom
 
 Design each new page against its applicable content and states. Record a completed desktop and mobile reference in the inventory when it exists. The remaining interior page designs and specialized states are tracked in [FE-02](../../plans/frontend/v1-development.md#2-fe-02--prepare-the-public-design-references).
 
-Start the next design review with the Services directory, a service with featured media, a service without featured media, and their capability layouts. Use the running Home pages to review Featured Work and the Pashto and English Home hero and Services layouts while their standalone mockups are pending.
+Review the [Services directory mockups](#services-directory-mockups) first. The service with featured media, the service without featured media, and the capability layouts follow. Use the running Home pages to review Featured Work and the Pashto and English Home hero and Services layouts while their standalone mockups are pending.
 
 ## Page inventory
 
@@ -61,6 +61,17 @@ Reuse the service-page layout for all six categories. Use Digital Marketing to e
 Cybersecurity capability drafts include penetration testing, vulnerability assessment, security audits, compliance readiness, security monitoring, and incident response. Confirm the brand's offering before turning any draft into a specific page for design. Other capability pages follow the same workflow below.
 
 Mobile menu, Infinity language switcher, quote validation, submission confirmation, video playback, and unavailable media are companion states. Save a requested state with its parent page. The Home references include the expanded mobile navigation and Infinity's expanded language control, with published alternatives and the current language indicated.
+
+## Services directory mockups
+
+The directory uses the published Services introduction, Home service cards in published order, the standard site header and footer, and the localized quote panel. The cards use the shared one-, two-, and three-column layout. The full-page PNGs show the mobile and desktop review states.
+
+| Brand and language | Desktop at 1440 px | Mobile at 390 px |
+|---|---|---|
+| Automex · English | [Desktop](automex/services/01-services-directory.png) | [Mobile](automex/services/01-services-directory-mobile.png) |
+| Infinity · Dari | [Desktop](infinity/services/01-services-directory.png) | [Mobile](infinity/services/01-services-directory-mobile.png) |
+| Infinity · Pashto | [Desktop](infinity/services/01-services-directory-ps.png) | [Mobile](infinity/services/01-services-directory-mobile-ps.png) |
+| Infinity · English | [Desktop](infinity/services/01-services-directory-en.png) | [Mobile](infinity/services/01-services-directory-mobile-en.png) |
 
 ## How to save mockups
 
