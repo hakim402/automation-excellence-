@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** FE-01 complete for both public sites and ready for review.
+**Status** FE-01 complete for both public sites. FE-02 is in progress.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -61,6 +61,19 @@ Show the six service categories with a short summary and a direct link for each.
 **Acceptance check** Save and open one 1440 px desktop PNG and one 390 px mobile PNG for each brand using the Home naming convention. Check the six categories, readable text, contrast, touch target sizes, wrapping, and clipping. Check that Infinity starts on the right and that its arrows point in the RTL reading direction. Link the exports in the public design inventory.
 
 **Review files** [Automex and Infinity Services mockups](../../designs/public-website/README.md#services-section) · [Verification record](../../progress/frontend/v1-development.md#2026-11-30--fe-021--complete)
+
+### FE-02.2 — Design the Home quote section and shared footer
+
+**Status** Complete and ready for design review. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [§1, ADM-04, ADM-05, INQ-01](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home design inventory](../../designs/public-website/README.md#current-home-assets), [brand kits](../../brand-kit/BRAND-GUIDELINES.md), and [locale route map](../../tech-stack/PROJECT-STRUCTURE.md#frontend-pages-and-routes).
+
+Continue from the existing Home hero and Services sections. Design a Home quote action leading to the localized Contact page and a footer that can serve as the common layout reference. Use each brand's approved logo and fonts and proposed navigation labels for review. Include Privacy and leave space for CMS navigation to vary by publication. Keep the quote form with the separate Contact page design. Review the Home closing sections before moving on to other public page references.
+
+**Acceptance checks**
+
+- Export a 1440 px desktop and 390 px mobile PNG for each section in all four brand and locale combinations. Link every review image from the design inventory.
+- Verify wrapping, contrast, keyboard order, touch targets, localized link destinations, and arrow direction. Verify Dari and Pashto in RTL and Infinity English in LTR. Open the exports to check the final composition and logos.
+
+**Review files** [Home quote and footer mockups](../../designs/public-website/README.md#quote-section-and-footer). Mobile menu and language-switcher states, Infinity Pashto and English hero and Services variants, and the remaining page references are still open in FE-02.
 
 ## 3. FE-03 — Build the shared layout and locale routing
 

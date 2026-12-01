@@ -69,4 +69,15 @@ The Home Services section shows the six service categories and a link to the ful
 | Automex | [Services section](automex/home/02-services-section.png) | [Services section](automex/home/02-services-section-mobile.png) |
 | Infinity · Dari | [Services section](infinity/home/02-services-section.png) | [Services section](infinity/home/02-services-section-mobile.png) |
 
+### Quote section and footer
+
+The Home quote section sends visitors to the Contact page in their current language. The shared footer examples show the home logo link, Services, About, Contact, and Privacy. Use the published navigation links for the active brand and language when implementing the footer. The mockup copy and link set are for design review.
+
+| Brand and language | Quote desktop | Quote mobile | Footer desktop | Footer mobile |
+|---|---|---|---|---|
+| Automex · English | [Quote](automex/home/03-quote-section.png) | [Quote](automex/home/03-quote-section-mobile.png) | [Footer](automex/home/04-footer.png) | [Footer](automex/home/04-footer-mobile.png) |
+| Infinity · Dari | [Quote](infinity/home/03-quote-section.png) | [Quote](infinity/home/03-quote-section-mobile.png) | [Footer](infinity/home/04-footer.png) | [Footer](infinity/home/04-footer-mobile.png) |
+| Infinity · Pashto | [Quote](infinity/home/03-quote-section-ps.png) | [Quote](infinity/home/03-quote-section-mobile-ps.png) | [Footer](infinity/home/04-footer-ps.png) | [Footer](infinity/home/04-footer-mobile-ps.png) |
+| Infinity · English | [Quote](infinity/home/03-quote-section-en.png) | [Quote](infinity/home/03-quote-section-mobile-en.png) | [Footer](infinity/home/04-footer-en.png) | [Footer](infinity/home/04-footer-mobile-en.png) |
+
 Continue with another section or page when requested. Link its review images here or in its inventory entry.
