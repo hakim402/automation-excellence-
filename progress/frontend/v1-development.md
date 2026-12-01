@@ -21,6 +21,12 @@
 - Started the built servers locally with separate fixture credentials. Both roots returned 200 with their default language and direction. Checked the HTML and client output for the test credentials and upstream origin. The SSR pages emitted no browser script or direct API request.
 - The public API path on `api.automex.tech` returned 404. From the authorized VPS account, the shared frontend client used the certificate-verified private listener and the matching server credentials. Site settings and Home both returned 200 for Automex English and Infinity Dari, Pashto, and English. Verified live API reads on the VPS and browser-facing output with local fixtures. Frontend deployment and public staging acceptance remain pending review.
 
+## 2026-12-01 · FE-01.3 · Local frontends verified with the private staging API
+
+- Direct SSH socket forwarding could not open the VPS socket. A local Git-ignored helper relayed connections through the existing Automex SSH login and verified the private HTTPS certificate. The two Astro processes received separate brand credentials at runtime. The existing development servers on 4321 and 4322 were preserved.
+- Added the optional [server-side request timeout](../../apps/README.md#public-frontend-setup). A disposable loopback server confirmed that the 5-second default still rejects a slower response while the explicit override allows it. Both workspace checks and builds passed on Node 24.
+- With a 25-second test timeout, local Automex returned HTTP 200 in English on port 4341. Local Infinity returned HTTP 200 with the expected language and direction for Dari, Pashto and English on port 4342. These requests used the published staging Home content. No frontend was deployed to the VPS.
+
 ## 2026-12-01 · FE-02.2 · Complete and ready for design review
 
 - Added 16 [Home quote and footer mockups](../../designs/public-website/README.md#quote-section-and-footer). They use the supplied logos and fonts, and each quote button points to the localized Contact page. The footer shows proposed navigation for layout review.

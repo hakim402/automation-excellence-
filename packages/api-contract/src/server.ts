@@ -6,6 +6,7 @@ interface BackendConfig {
   origin?: string;
   token?: string;
   socketPath?: string;
+  timeoutMs?: number;
 }
 
 interface MediaRequest {
@@ -24,7 +25,7 @@ export class BackendApiError extends Error {
   }
 }
 
-export function createBackendClient({ origin, token, socketPath }: BackendConfig) {
+export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_000 }: BackendConfig) {
   const base = URL.parse(origin ?? "");
   const loopback = base && ["127.0.0.1", "localhost", "[::1]"].includes(base.hostname);
   const secureTransport = base?.protocol === "https:" || (base?.protocol === "http:" && loopback);
@@ -45,7 +46,7 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
         headers,
         cache: "no-store",
         redirect: "error",
-        signal: media?.signal ?? AbortSignal.timeout(5_000),
+        signal: media?.signal ?? AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok && !(media && response.status === 416)) {
         await response.body?.cancel();
@@ -82,7 +83,7 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
       const url = new URL(`/api/v1/media/${encodeURIComponent(reference)}/`, base);
       url.searchParams.set("locale", locale);
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5_000);
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
         return await request(url, { method, range, signal: controller.signal });
       } finally {

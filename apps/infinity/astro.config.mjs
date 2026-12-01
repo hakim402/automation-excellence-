@@ -11,6 +11,7 @@ export default defineConfig({
       BACKEND_API_ORIGIN: envField.string({ context: "server", access: "secret", optional: true }),
       BACKEND_API_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
       BACKEND_API_SOCKET: envField.string({ context: "server", access: "secret", optional: true }),
+      BACKEND_API_TIMEOUT_MS: envField.number({ context: "server", access: "secret", optional: true, int: true, min: 1, max: 60_000 }),
     },
   },
 });

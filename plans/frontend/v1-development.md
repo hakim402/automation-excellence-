@@ -41,6 +41,10 @@ Initialize the Node 24 npm workspace, Astro server builds, TypeScript checks, sh
 - Install from the workspace lockfile, type-check both apps, and build and start both standalone apps independently. Confirm the browser-facing page and client output omit backend credentials and the API origin.
 - Compare representative content and inquiry fixtures with shared types. Read site settings and Home for Automex English and all three Infinity locales through the published-content API. Record any missing published content or environment limitation.
 
+### FE-01.3 — Verify local frontends against the private staging API
+
+**Status** Complete. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-01.2 and the private listener under BE-11. Use a local Unix socket relay over the existing SSH account and verify the VPS certificate. Allow the local Astro servers to configure a longer request timeout for the relay. Check the existing timeout default, the two independent token scopes, and published Home rendering on both loopback servers.
+
 ## 2. FE-02 — Prepare the public design references
 
 **Status** In progress. **Requirements** §1, SVC-01–SVC-04, ADM-04–ADM-05, INQ-01–INQ-03. **Depends on** The public design inventory and both brand kits.
