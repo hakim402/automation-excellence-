@@ -1,0 +1,69 @@
+# Website media for editorial review
+
+## 1. FE-MEDIA-01 — Prepare and upload the images
+
+**Status** Complete for image preparation and Wagtail upload. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Public page inventory](../../designs/public-website/README.md), [media delivery contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [frontend v1 plan](v1-development.md), [verification record](../../progress/frontend/website-media.md).
+
+Prepare seven case study covers, one SEO illustration, and one poster for the future marketing reel. Save the source images under `assets/website-media/`. Use the same text-free images across languages. Upload each image to both brand libraries and title it with the subject, placement, asset type, and brand. The case study and SEO images are illustrations. The marketing poster is a concept image for editorial review until the reel is available.
+
+| Source file under `assets/website-media/` | Subject for the illustration |
+|---|---|
+| `case-studies/car-flow/car-flow-cover.webp` | Dealership vehicles with restrained stock and sales motifs |
+| `case-studies/jahez-warehouse-system/jahez-warehouse-system-cover.webp` | Carton receiving station with stock-tracking motifs |
+| `case-studies/bazar-tejarat-rezayi/bazar-tejarat-rezayi-cover.webp` | An Afghan multi-vendor marketplace with varied goods and storefront motifs |
+| `case-studies/jahez-shipping/jahez-shipping-cover.webp` | Shared-container shipping with route and status motifs |
+| `case-studies/jahez-trade-co/jahez-trade-co-cover.webp` | Product sourcing and supplier coordination with product samples |
+| `case-studies/intellicart/intellicart-cover.webp` | A demonstration marketplace with shopper and seller views |
+| `case-studies/job-prep/job-prep-cover.webp` | Mock interview preparation with a microphone and feedback motifs |
+| `services/digital-marketing/seo-work-example.webp` | A conceptual search visibility review with generic page and search elements |
+| `services/digital-marketing/marketing-reel-poster.webp` | A marketing production scene with a camera, editing display, and campaign frames |
+
+**Acceptance checks**
+
+- Open every saved WebP and check its subject, legibility at card size, crop, and absence of client logos, readable mock data, and performance claims.
+- Verify exactly one searchable upload per asset in each Wagtail brand library. Use image titles that identify the asset as an illustration or poster.
+- Keep uploads available for editorial review. Page placements and publication follow approval. Frontend work starts after the website content and media are ready.
+
+Search either brand library for `Case Study Cover Illustration` to find the seven covers. For the SEO image, search `SEO Work Example Illustration`. For the video still, search `Marketing Reel Concept Poster`. Each asset title ends with its brand name.
+
+## 2. ImageGen prompts
+
+The built-in ImageGen tool produced every image. Each subject prompt below used the same composition and visual constraints.
+
+Use case: stylized-concept. A text-free editorial website image for Automex and Infinity, composed for a wide 16:9 card with the important elements in the middle 75% so it also crops well. Refined physical materials and high-end editorial lighting, navy and clear blues with warm neutral accents, distinct silhouette at thumbnail size. Original conceptual imagery. No legible text, no numbers, no branding, no logos, no watermarks, no reproduced client interface, and no indication of measured results.
+
+### car flow cover
+
+Create a dealership software case study cover. In a bright modern dealership with pale concrete and cool glass, a graphite compact SUV is in front of a softer second vehicle. Integrate a few understated floating inventory tiles, a vehicle silhouette, and sequential stock indicators. Car is the clear hero. No license plates, car badges or recognizable model details.
+
+### jahez warehouse system cover
+
+Create a warehouse receiving software case study cover. Eye-level at a modern goods-in desk, three brown cartons in different sizes, handheld barcode scanner, inventory shelf rows and subtle graphic stock marks. The foreground is a high quality product photograph with a faint blue data motif integrated behind the boxes. No people necessary, no readable label, no real barcodes.
+
+### bazar tejarat rezayi cover
+
+Create a case study cover for an Afghan multi-vendor marketplace. A refined editorial set displays a rolled textile with subtle Afghan-inspired geometric weaving, a ceramic bowl and modern boxed retail goods alongside layered storefront tiles with image-only product thumbnails. Bright warm daylight and subtle cobalt framing. Emphasize a varied marketplace rather than a single brand, and avoid cultural caricature.
+
+### jahez shipping cover
+
+Create a shipping software case study cover with a high oblique editorial view of a modern cargo terminal. A small group of slate and blue shipping containers forms a strong composition and a softly illuminated dotted route links abstract status markers between two points. Blue coastal light, one warm rust container, restrained overlay, no flags or readable container markings.
+
+### jahez trade co cover
+
+Create a product sourcing case study cover. A warm daylight top-down sourcing desk with neatly arranged material swatches, a small sample carton, a neutral product sample and three abstract decision cards showing check symbols. Subtle blue notebook and charcoal worktop accents. A distinct product procurement scene with tactile objects, no documents with writing.
+
+### intellicart cover
+
+Create a demonstration e-commerce project cover. Two balanced freestanding frosted-glass screens in a clean navy-to-cobalt studio, one uses image-only storefront product tiles, the other simple seller card shapes and a few parcels. A small realistic package and mint shopper accent give scale. Keep all interface details stylized and text-free, with no actual screenshots.
+
+### job prep cover
+
+Create a mock interview application demo cover. An editorial work desk in a dark-blue ambient studio with a compact unbranded microphone, open laptop with a faint abstract video call avatar and softly lit feedback shapes, no real person or transcript. Realistic materials, bright soft light from the left, uncluttered, microphone clearly visible.
+
+### seo work example
+
+Create a conceptual search visibility review illustration for an SEO services demo. A clean light studio with stacked browser frames, a magnifying glass, image-only preview boxes and a small set of solid audit check marks. Show reviewing page structure and search presence. Avoid graphs implying gains, ranking positions, search engine logos, screenshots, and any real or fabricated metrics.
+
+### marketing reel poster
+
+Create a concept poster for a future digital marketing reel. Cinematic close-up of an unbranded cinema camera on a small production rig with two out-of-focus editing frames in a deep navy studio. Blue edge light, a subtle warm key, subject centered for the video player overlay. No play button, headline, title, or claim that this is an actual frame from a video.
