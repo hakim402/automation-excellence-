@@ -149,3 +149,8 @@
 - Refined the [shared footer](../../plans/frontend/v1-development.md#fe-032--refine-the-shared-public-footer) into brand, navigation, and contact groups, with a separate copyright and Privacy row. Navigation and contact headings are localized. The displayed links and contact details use the published settings.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight widths from 320 to 2560 px for Automex and all three Infinity locales. Checked published links, Privacy on the interior route, contact URLs, keyboard order, loaded logos, and RTL alignment. Disposable local fixtures passed with empty optional groups and long email and navigation labels. Reviewed Automex and Dari mobile and desktop captures.
 - Local previews [Automex](http://127.0.0.1:4341/en/#site-footer), [Infinity Dari](http://127.0.0.1:4342/prs/#site-footer), [Infinity Pashto](http://127.0.0.1:4342/ps/#site-footer), and [Infinity English](http://127.0.0.1:4342/en/#site-footer).
+
+## 2026-12-01 · FE-03.2 · Previous footer restored
+
+- Restored the footer markup, styles, and localized labels from before `e01a4c7` in response to Owner review. The [footer plan](../../plans/frontend/v1-development.md#fe-032--refine-the-shared-public-footer) records the reversal.
+- Verified the implementation files match the prior revision. Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed the original footer structure on Automex English and all three Infinity locales at 390 and 1440 px using the published Wagtail snapshot.

@@ -107,7 +107,7 @@ Add locale routing and a shared foundation that can render a published page titl
 
 ### FE-03.2 — Refine the shared public footer
 
-**Status** Complete and ready for review. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home footer designs](../../designs/public-website/README.md#quote-section-and-footer) and the brand kits.
+**Status** Reverted after Owner review. Keep the previous footer structure. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home footer designs](../../designs/public-website/README.md#quote-section-and-footer) and the brand kits.
 
 Group the brand identity, published navigation, and contact details in separate columns on desktop and a compact stack on mobile. Keep Privacy and copyright together below the main content. Use the brand palette, localized group headings, and logical spacing. Omit unpublished or empty content.
 
