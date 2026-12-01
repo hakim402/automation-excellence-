@@ -27,7 +27,9 @@ export interface SiteConfig {
   logo: string;
 }
 
+export type QuoteContent = Extract<Page, { type: "home" }>["content"]["contact"];
+
 export type ContentRoute = {
   locale: Locale;
   site?: Site;
-} & ({ status: 200; page: Page } | { status: 404 | 503; page?: never });
+} & ({ status: 200; page: Page; directoryQuote?: QuoteContent } | { status: 404 | 503; page?: never; directoryQuote?: never });

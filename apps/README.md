@@ -11,6 +11,7 @@ Automex and Infinity are independently deployable Astro server apps with separat
 
 - Localized server-side routing, shared navigation and footer, and a language switcher that uses published translations of the current Infinity page.
 - CMS-driven Home pages with Hero, Services, Featured Work, and a Contact call to action. The Hero falls back to brand artwork, and Featured Work appears when Wagtail has published case studies for that locale.
+- CMS-driven Services directories with the published introduction and service order, the shared Home cards, and the published Home Contact panel for the current locale. Service links open the existing content pages.
 - Same-origin `/media/[reference]` delivery for approved placements. The frontend fetches site settings and page data server-side and renders published changes on subsequent requests.
 
 Use the frontend plan for the scope of interior pages, inquiry forms, previews, and release acceptance. [Frontend plan](../plans/frontend/v1-development.md) · [Verification history](../progress/frontend/v1-development.md)

@@ -1,6 +1,6 @@
 .home { overflow-wrap: anywhere; }
-.home h1, .home h2, .home h3, .home p { margin: 0; }
-.home h1, .home h2, .home h3 {
+.hero h1, .hero p, .headingRow h2, .headingRow p, .workCopy h3, .workCopy p { margin: 0; }
+.hero h1, .headingRow h2, .workCopy h3 {
   color: var(--color-heading);
   font-family: var(--font-heading);
   font-weight: var(--font-weight-heading);
@@ -45,25 +45,7 @@
 }
 .heroText .heroSummary:dir(rtl) { max-inline-size: 28rem; }
 .heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-block-start: clamp(20px, 3svh, 32px); }
-.primary, .secondary, .outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-block-size: 46px;
-  max-inline-size: 100%;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font-weight: var(--font-weight-action);
-  font-size: 14px;
-  line-height: var(--line-height-control);
-}
-:is(.primary, .secondary, .outline):dir(rtl) { font-size: 18px; }
-.heroActions a { min-block-size: 46px; }
-.primary { background: var(--color-action); color: var(--color-on-action); }
-.primary:hover { background: var(--color-action-hover); }
-.secondary, .outline { border-color: var(--color-control-border); background: var(--color-canvas); color: var(--color-link); }
+.secondary, .outline { --action-border: var(--color-control-border); background: var(--color-canvas); color: var(--color-link); }
 :is(.secondary, .outline):hover { color: var(--color-on-brand); background: var(--color-brand); }
 .heroVisual {
   min-inline-size: 0;
@@ -107,49 +89,19 @@
 .work { background: var(--color-surface); }
 :global([data-brand="automex"]) .work { background: var(--color-canvas); }
 .headingRow { display: flex; align-items: end; justify-content: space-between; gap: 14px 24px; margin-block-end: clamp(18px, 2vw, 26px); }
-.headingRow h2, .contact h2 { font-size: clamp(1.7rem, 1.25rem + 1.65vw, 2.75rem); line-height: 1.14; letter-spacing: -.045em; }
-.headingRow h2:dir(rtl), .contact h2:dir(rtl) { letter-spacing: normal; line-height: 1.35; }
+.headingRow h2 { font-size: clamp(1.7rem, 1.25rem + 1.65vw, 2.75rem); line-height: 1.14; letter-spacing: -.045em; }
+.headingRow h2:dir(rtl) { letter-spacing: normal; line-height: 1.35; }
 .headingRow h2::before { content: ""; display: block; inline-size: 26px; block-size: 2px; margin-block-end: 13px; background: var(--color-accent); }
-.headingRow p, .contact p { max-inline-size: 62ch; margin-block-start: 10px; color: var(--color-text-muted); }
+.headingRow p { max-inline-size: 62ch; margin-block-start: 10px; color: var(--color-text-muted); }
 .headingRow > a { flex-shrink: 0; }
 .sectionMedia { max-inline-size: 760px; margin-block-end: 20px; color: var(--color-text-muted); }
-.sectionMedia :is(img, video), .contactMedia :is(img, video) { border-radius: 12px; }
-.servicesGrid, .workGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.servicesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sectionMedia :is(img, video) { border-radius: 12px; }
+.workGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .workGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .workCard { min-inline-size: 0; }
-.serviceCard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr;
-  align-items: start;
-  gap: 0 12px;
-  block-size: 100%;
-  padding: clamp(14px, 1.65vw, 22px);
-}
-.serviceCard, .workCard {
-  border-radius: 16px;
-  background: var(--color-canvas);
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-brand) 8%, transparent);
-}
-:global([data-brand="infinity"]) :is(.serviceCard, .workCard) {
-  background: linear-gradient(145deg, var(--color-surface), #fcfeff 82%);
-}
-.home h3 { font-size: clamp(1.125rem, .96rem + .55vw, 1.425rem); line-height: 1.25; letter-spacing: -.025em; }
-.home h3:dir(rtl) { line-height: 1.42; letter-spacing: normal; }
-.serviceCard h3 { grid-area: 2 / 1 / 3 / -1; margin-block-start: 14px; }
-.serviceCard p, .workCopy p { margin-block-start: 7px; color: var(--color-text-muted); font-size: max(15px, .9em); }
-.serviceCard p { grid-area: 3 / 1 / 4 / -1; }
-.badge, .cardArrow { display: grid; place-items: center; flex: none; }
-.badge { grid-area: 1 / 1; inline-size: 44px; block-size: 44px; border-radius: 10px; background: var(--color-surface); }
-.pictogram { display: block; inline-size: 28px; block-size: 28px; background-image: url("./services-automex.webp"); background-size: 600% 100%; }
-:global([data-brand="infinity"]) .pictogram { background-image: url("./services-infinity.webp"); }
-.pictogram[data-service="software"] { background-position-x: 20%; }
-.pictogram[data-service="mobile"] { background-position-x: 40%; }
-.pictogram[data-service="ai-automation"] { background-position-x: 60%; }
-.pictogram[data-service="digital-marketing"] { background-position-x: 80%; }
-.pictogram[data-service="cybersecurity"] { background-position-x: 100%; }
-.cardArrow { grid-area: 1 / 3; inline-size: 34px; block-size: 34px; border-radius: 8px; }
+.workCopy h3 { font-size: clamp(1.125rem, .96rem + .55vw, 1.425rem); line-height: 1.25; letter-spacing: -.025em; }
+.workCopy h3:dir(rtl) { line-height: 1.42; letter-spacing: normal; }
+.workCopy p { margin-block-start: 7px; color: var(--color-text-muted); font-size: max(15px, .9em); }
 :is(.services, .work) .headingRow > a {
   padding-inline: 0;
   border: 0;
@@ -159,61 +111,12 @@
 :is(.services, .work) .headingRow > a:hover {
   color: var(--color-action);
 }
-.serviceCard:is(:hover, :focus-visible), .workCard:is(:hover, :focus-within) {
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-brand) 14%, transparent);
-}
-.cardArrow {
-  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-canvas));
-  color: var(--color-action);
-}
-.serviceCard:is(:hover, :focus-visible) .cardArrow,
-.workCopy a:is(:hover, :focus-visible) .cardArrow {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-.serviceCard:hover h3, .workCopy a:hover { color: var(--color-action); }
+.workCopy a:hover { color: var(--color-action); }
 .cover { padding: clamp(10px, 1.2vw, 16px) clamp(10px, 1.2vw, 16px) 0; color: var(--color-text-muted); }
 .cover img { aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
 .workCopy { padding: 14px clamp(14px, 1.7vw, 22px) 20px; }
 .workCopy a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 44px; }
-.closing { padding-block: 18px clamp(32px, 4vw, 56px); background: var(--color-canvas); }
-:global([data-brand="automex"]) .closing { background: var(--color-surface); }
-.contact {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24px;
-  padding: clamp(20px, 4vw, 54px);
-  border: 1px solid var(--color-border);
-  border-radius: 22px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 96% 55%, #d6edf9, transparent 58%), var(--color-surface);
-}
-.contact:dir(rtl) { background: radial-gradient(ellipse at 4% 55%, #d6edf9, transparent 58%), var(--color-surface); }
-.contact::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset-block-start: 14%; inset-inline-end: -18%; inline-size: clamp(300px, 50vw, 700px); block-size: 105%;
-  border: 1px solid #357abf35; border-radius: 50%; transform: rotate(-24deg);
-  box-shadow: 0 0 0 15px #fff6, 0 0 0 16px #357abf21, 0 0 0 32px #fff5, 0 0 0 33px #357abf15;
-}
-.contact:dir(rtl)::after { transform: rotate(24deg); }
-.contact .primary { justify-self: start; }
-.contact h2 { max-inline-size: 24ch; }
-.contact h2::before { content: ""; display: block; inline-size: 26px; block-size: 2px; margin-block-end: 12px; border-radius: 2px; background: var(--color-accent); }
-:global([data-brand="infinity"]) .contact h2 { max-inline-size: none; text-wrap: balance; }
-:global([data-brand="automex"]) .contact { background: linear-gradient(114deg, #0b192b 67%, #172f4b); border-color: #263b52; }
-:global([data-brand="automex"]) .contact::after { inset-block-start: -50%; inset-inline-end: -22%; block-size: 200%; border-color: #58709055; border-inline-start-color: #bd503c99; border-radius: 0; transform: skewX(-26deg); box-shadow: none; }
-:global([data-brand="automex"]) .contact h2 { color: white; }
-:global([data-brand="automex"]) .contact p { color: #cbd8e8; }
-:global([data-brand="automex"]) .contact a:focus-visible { outline-color: white; }
-.contactMedia { grid-column: 1 / -1; max-inline-size: 680px; }
-:global([data-brand="automex"]) .contactMedia { color: #cbd8e8; }
 
-@media (width < 1024px) {
-  .servicesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (width < 768px) {
   .hero, .hero:dir(rtl) { --hero-glow-position: 50% 74%; }
   .heroInner { grid-template-columns: minmax(0, 1fr); align-content: center; gap: clamp(14px, 4vw, 28px); }
@@ -249,20 +152,7 @@
   .heroVisual { inline-size: min(100%, 79vw, clamp(13.5rem, 44svh, 26rem)); }
   :global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(13rem, 42svh, 27rem)); }
   .headingRow { align-items: start; flex-direction: column; margin-block-end: 22px; }
-  .contact { grid-template-columns: minmax(0, 1fr); min-block-size: auto; border-radius: 17px; }
-  .contact::after { inset-inline-end: -55%; opacity: .6; }
-  :global([data-brand="infinity"]) .contact { container-type: inline-size; }
-  :global([data-brand="infinity"]) .contact h2 { font-size: clamp(1.125rem, 8cqi, 2rem); }
-  :global([data-brand="infinity"]) .contact::after { content: none; }
-  :global([data-brand="automex"]) .contact::after { inset-inline-end: -55%; }
 }
 @media (width < 600px) {
-  .servicesGrid, .workGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .serviceCard { grid-template-rows: auto auto; min-block-size: 0; padding: 14px 15px; }
-  .serviceCard h3 { grid-area: 1 / 2; align-self: center; margin: 0; font-size: 19px; }
-  .serviceCard h3:dir(rtl) { font-size: 20px; }
-  .serviceCard p { grid-row: 2; }
-  .badge { inline-size: 40px; block-size: 40px; }
-  .pictogram { inline-size: 24px; block-size: 24px; }
-  .cardArrow { inline-size: 28px; block-size: 28px; align-self: center; }
+  .workGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }

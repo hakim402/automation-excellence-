@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** FE-01, FE-03, and FE-04 complete for both public sites. The running Home pages are the design reference for new frontend work. FE-05 is the next implementation step. The remaining FE-02 references are in progress.
+**Status** FE-01, FE-03, FE-04, and the FE-05.1 Services directory are complete for both public sites. The running Home pages are the design reference for new frontend work. Service detail, capabilities, and their media checks remain under FE-05. The remaining FE-02 references are in progress.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -100,7 +100,7 @@ Keep the current logo and header controls. Open the mobile navigation below the 
 
 ### FE-02.4 — Design the Services directory
 
-**Status** Ready for design review. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [SVC-01 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home design patterns](../../designs/public-website/README.md#reuse-the-home-design-patterns), the existing published Services intro and Home service cards, and FE-04.4.
+**Status** Approved on 2026-12-01. **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [SVC-01 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home design patterns](../../designs/public-website/README.md#reuse-the-home-design-patterns), the existing published Services intro and Home service cards, and FE-04.4.
 
 Design the directory using the standard header and footer, a compact page introduction, the shared Home cards in published order, and a localized quote action. Use the existing brand assets and colors. Save the desktop and mobile references in each brand's Services folder. Review the [Services directory mockups](../../designs/public-website/README.md#services-directory-mockups) before implementing the directory in FE-05.
 
@@ -244,11 +244,17 @@ Record which Home patterns to reuse, how the same Astro components and styles se
 
 ## 5. FE-05 — Build Services, capability pages, and media
 
-**Status** Planned. Services directory design is ready for review under FE-02.4. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, the FE-04.7 Home patterns, service and capability references from FE-02, and BE-04–BE-05.
+**Status** In progress. **Requirements** SVC-01–SVC-04, ADM-01–ADM-04, API-01. **Depends on** FE-03, the FE-04.7 Home patterns, service and capability references from FE-02, and BE-04–BE-05.
 
 Build a directory and reusable main-service template for Website & Web Services, Software Development, Mobile App Development, AI & Automation, Digital Marketing & SEO, and Cybersecurity. Extend the existing localized route to render the `services`, `service`, and `capability` variants. Reuse the Home section headings, link and card styles, and media renderer where they fit. Show capability summaries on each parent page, then full details, approved media, and a quote action on the capability page. Serve media through each site's same-domain route with posters, captions, and video seeking.
 
-**Acceptance checks**
+### FE-05.1 — Implement the Services directory
+
+**Status** Complete and ready for Owner review. See the [verification record](../../progress/frontend/v1-development.md#2026-12-01--fe-051--implemented-the-services-directory). The [approved directory](../../designs/public-website/README.md#services-directory-mockups) covers Automex English and Infinity Dari, Pashto, and English using [SVC-01 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md) and the [published content API](../../packages/api-contract/FRONTEND-INTEGRATION.md). Render the directory title, intro, and ordered service list from the Services page. Reuse the Home grid and use the same-locale published Home Contact section for the shared quote panel. Keep the directory usable if that optional section cannot be loaded. Preserve the existing service and capability page routes for their later template work.
+
+**Acceptance checks** Verify published copy, service order and links, and the quote destination in all four previews. Check keyboard navigation, responsive grid columns, and RTL direction. Verify the Home cards and quote panel after extraction and run both frontend builds and checks.
+
+### Remaining FE-05 acceptance checks
 
 - With staging content for all six categories, every live directory entry opens a service page with its goal, capabilities in published order, and a quote action. An unpublished capability and its direct URL disappear only in the affected brand and locale.
 - Play the featured video on Digital Marketing & SEO, open the SEO work link to view its approved examples, and play the demo on Video Marketing. Verify alt text, captions, and mobile playback, including seeking. After unpublishing a placement, confirm its direct asset link stops serving.

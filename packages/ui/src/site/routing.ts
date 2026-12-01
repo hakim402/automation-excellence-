@@ -27,6 +27,19 @@ function requestedPath(raw: string, locale: Locale) {
   }
 }
 
+async function getDirectoryQuote(backend: ReturnType<GetBackend>, locale: Locale) {
+  const homePath = `/${locale}/` as const;
+  try {
+    const result = await backend.getPage(locale, homePath);
+    if (result?.kind === "page" && result.page?.type === "home" &&
+        result.page.locale === locale && result.page.path === homePath) {
+      return result.page.content.contact;
+    }
+  } catch (error) {
+    if (!(error instanceof BackendApiError)) throw error;
+  }
+}
+
 export async function resolveRoute(config: SiteConfig, localeParam: string | undefined, url: URL, getBackend: GetBackend): Promise<ContentRoute | Response> {
   if (!supportedLocale(config, localeParam)) return { status: 404, locale: config.defaultLocale };
   const locale = localeParam;
@@ -49,7 +62,9 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
       return new Response(null, { status: 301, headers: { Location: target.pathname + url.search, "Cache-Control": "no-store" } });
     }
     if (site && result?.kind === "page" && result.page?.locale === locale && scopedPath(result.page.path, locale)) {
-      return { status: 200, locale, site, page: result.page };
+      const { page } = result;
+      const directoryQuote = page.type === "services" ? await getDirectoryQuote(backend, locale) : undefined;
+      return { status: 200, locale, site, page, directoryQuote };
     }
     return { status: 503, locale };
   } catch (error) {

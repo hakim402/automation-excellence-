@@ -1,0 +1,28 @@
+---
+import type { Page } from "@automation-excellence/api-contract/content";
+import QuotePanel from "../contact/QuotePanel.astro";
+import { scopedPath } from "../site/routing";
+import type { QuoteContent } from "../site/types";
+import ServiceGrid from "./ServiceGrid.astro";
+import styles from "./ServicesDirectory.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "services" }>;
+  quote?: QuoteContent;
+  quoteHeading: string;
+}
+
+const { page, quote, quoteHeading } = Astro.props;
+const { locale, title, content } = page;
+const items = content.items.filter(item => scopedPath(item.path, locale));
+---
+<section class={styles.directory} aria-labelledby="directory-heading">
+  <div class={styles.wrap}>
+    <div class={styles.heading}>
+      <h1 id="directory-heading">{title}</h1>
+      {content.bodyHtml && <div class={styles.intro} set:html={content.bodyHtml} />}
+    </div>
+    <ServiceGrid items={items} headingLevel={2} />
+  </div>
+</section>
+{quote && <QuotePanel contact={quote} locale={locale} headingFallback={quoteHeading} directory />}

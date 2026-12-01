@@ -1,0 +1,29 @@
+.surface {
+  border-radius: 16px;
+  background: var(--color-canvas);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-brand) 8%, transparent);
+}
+:global([data-brand="infinity"]) .surface {
+  background: linear-gradient(145deg, var(--color-surface), #fcfeff 82%);
+}
+.surface:is(:hover, :focus-within) {
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-brand) 14%, transparent);
+}
+.cardArrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-canvas));
+  color: var(--color-action);
+}
+.link:is(:hover, :focus-visible) .cardArrow {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+@media (width < 600px) {
+  .cardArrow { inline-size: 28px; block-size: 28px; align-self: center; }
+}

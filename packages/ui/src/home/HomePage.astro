@@ -2,8 +2,12 @@
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { Link, Page } from "@automation-excellence/api-contract/content";
+import cardStyles from "../cards/Card.module.css";
+import actionStyles from "../contact/Action.module.css";
+import QuotePanel from "../contact/QuotePanel.astro";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
+import ServiceGrid from "../services/ServiceGrid.astro";
 import { scopedMediaUrl, scopedPath } from "../site/routing";
 import type { InterfaceMessages } from "../site/types";
 import styles from "./HomePage.module.css";
@@ -21,7 +25,6 @@ const validAction = (link: Link | null) => link?.label && scopedPath(link.path, 
 const heroAction = validAction(hero.action);
 const servicesAction = validAction(services.action);
 const workAction = validAction(featuredWork.action);
-const contactAction = validAction(contact.action);
 const heroMedia = hero.media && scopedMediaUrl(hero.media.url, locale) ? hero.media : null;
 const serviceCards = services.items.filter(item => scopedPath(item.path, locale));
 const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale));
@@ -34,8 +37,8 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
         {hero.summary && <p class={styles.heroSummary}>{hero.summary}</p>}
         {(heroAction || servicesAction) && (
           <div class={styles.heroActions}>
-            {heroAction && <a class={styles.primary} href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
-            {servicesAction && servicesAction.path !== heroAction?.path && <a class={styles.secondary} href={servicesAction.path}>{servicesAction.label}</a>}
+            {heroAction && <a class:list={[actionStyles.base, actionStyles.primary, styles.primary]} href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
+            {servicesAction && servicesAction.path !== heroAction?.path && <a class:list={[actionStyles.base, styles.secondary]} href={servicesAction.path}>{servicesAction.label}</a>}
           </div>
         )}
       </div>
@@ -55,21 +58,10 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
             <h2 id="home-services">{services.heading || labels.homeServices}</h2>
             {services.summary && <p>{services.summary}</p>}
           </div>
-          {servicesAction && <a class={styles.outline} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
+          {servicesAction && <a class:list={[actionStyles.base, styles.outline]} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
         {services.media && <div class={styles.sectionMedia}><MediaFigure media={services.media} locale={locale} hideImageCaption /></div>}
-        {serviceCards.length > 0 && <ul class={styles.servicesGrid}>
-          {serviceCards.map(item => (
-            <li>
-              <a class={styles.serviceCard} href={item.path}>
-                <span class={styles.badge} aria-hidden="true"><span class={styles.pictogram} data-service={item.serviceKey}></span></span>
-                <h3>{item.title}</h3>
-                {item.summary && <p>{item.summary}</p>}
-                <span class={styles.cardArrow}><NavigationIcon name="arrow" /></span>
-              </a>
-            </li>
-          ))}
-        </ul>}
+        <ServiceGrid items={serviceCards} headingLevel={3} />
       </div>
     </section>
   )}
@@ -82,15 +74,15 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
             <h2 id="home-work">{featuredWork.heading || labels.homeWork}</h2>
             {featuredWork.summary && <p>{featuredWork.summary}</p>}
           </div>
-          {workAction && <a class={styles.outline} href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
+          {workAction && <a class:list={[actionStyles.base, styles.outline]} href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
         {featuredWork.media && <div class={styles.sectionMedia}><MediaFigure media={featuredWork.media} locale={locale} hideImageCaption /></div>}
         <ul class={styles.workGrid}>
           {workCards.map(item => (
-            <li class={styles.workCard}>
+            <li class:list={[styles.workCard, cardStyles.surface]}>
               {item.cover && <div class={styles.cover}><MediaFigure media={item.cover} locale={locale} hideImageCaption /></div>}
               <div class={styles.workCopy}>
-                <h3><a href={item.path}>{item.title}<span class={styles.cardArrow}><NavigationIcon name="arrow" /></span></a></h3>
+                <h3><a class={cardStyles.link} href={item.path}>{item.title}<span class={cardStyles.cardArrow}><NavigationIcon name="arrow" /></span></a></h3>
                 {item.summary && <p>{item.summary}</p>}
               </div>
             </li>
@@ -100,16 +92,5 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
     </section>
   )}
 
-  {(contact.heading || contact.summary || contactAction || contact.media) && (
-    <section class={styles.closing} aria-labelledby="home-contact">
-      <div class:list={[styles.wrap, styles.contact]}>
-        <div>
-          <h2 id="home-contact">{contact.heading || labels.homeContact}</h2>
-          {contact.summary && <p>{contact.summary}</p>}
-        </div>
-        {contactAction && <a class={styles.primary} href={contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
-        {contact.media && <div class={styles.contactMedia}><MediaFigure media={contact.media} locale={locale} hideImageCaption /></div>}
-      </div>
-    </section>
-  )}
+  <QuotePanel contact={contact} locale={locale} headingFallback={labels.homeContact} />
 </div>

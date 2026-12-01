@@ -1,0 +1,17 @@
+.base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 46px;
+  max-inline-size: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--action-border, transparent);
+  border-radius: 9px;
+  font-weight: var(--font-weight-action);
+  font-size: 14px;
+  line-height: var(--line-height-control);
+}
+.base:dir(rtl) { font-size: 18px; }
+.primary { background: var(--color-action); color: var(--color-on-action); }
+.primary:hover { background: var(--color-action-hover); }

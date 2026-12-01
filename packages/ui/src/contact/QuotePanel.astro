@@ -1,0 +1,33 @@
+---
+import type { Locale } from "@automation-excellence/api-contract/content";
+import MediaFigure from "../media/MediaFigure.astro";
+import NavigationIcon from "../navigation/NavigationIcon.astro";
+import { scopedPath } from "../site/routing";
+import type { QuoteContent } from "../site/types";
+import actionStyles from "./Action.module.css";
+import styles from "./QuotePanel.module.css";
+
+interface Props {
+  contact: QuoteContent;
+  locale: Locale;
+  headingFallback: string;
+  directory?: boolean;
+}
+
+const { contact, locale, headingFallback, directory } = Astro.props;
+const { heading, summary, action, media } = contact;
+const contactAction = action?.label && scopedPath(action.path, locale) ? action : undefined;
+const headingId = directory ? "directory-contact" : "home-contact";
+---
+{(heading || summary || contactAction || media) && (
+  <section class:list={[styles.closing, { [styles.directory]: directory }]} aria-labelledby={headingId}>
+    <div class:list={[styles.wrap, styles.contact]}>
+      <div>
+        <h2 id={headingId}>{heading || headingFallback}</h2>
+        {summary && <p>{summary}</p>}
+      </div>
+      {contactAction && <a class:list={[styles.action, actionStyles.base, actionStyles.primary]} href={contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
+      {media && <div class={styles.contactMedia}><MediaFigure media={media} locale={locale} hideImageCaption /></div>}
+    </div>
+  </section>
+)}

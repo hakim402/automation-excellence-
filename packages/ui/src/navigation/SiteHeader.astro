@@ -15,9 +15,10 @@ interface Props {
   quote?: Link;
   alternates: Alternate[];
   heroHeader?: boolean;
+  minimalLanguageSwitcher?: boolean;
 }
 
-const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader } = Astro.props;
+const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, minimalLanguageSwitcher = heroHeader } = Astro.props;
 const canOpenMenu = links.length > 0 || quote !== undefined;
 ---
 <header class:list={[styles.header, { [styles.heroHeader]: heroHeader }]} data-site-header>
@@ -31,7 +32,7 @@ const canOpenMenu = links.length > 0 || quote !== undefined;
       </nav>
     )}
     <div class={styles.actions}>
-      {alternates.length > 0 && <LanguageSwitcher locale={locale} alternates={alternates} labels={labels} minimal={heroHeader} />}
+      {alternates.length > 0 && <LanguageSwitcher locale={locale} alternates={alternates} labels={labels} minimal={minimalLanguageSwitcher} />}
       {quote && <a class:list={[styles.quote, styles.desktopQuote]} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
       {canOpenMenu && <button type="button" class={styles.menuButton} data-site-disclosure data-open-label={labels.openMenu} data-close-label={labels.closeMenu} aria-expanded="false" aria-controls="site-mobile-panel" aria-label={labels.openMenu}><NavigationIcon name="menu" /></button>}
     </div>
