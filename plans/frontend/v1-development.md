@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** FE-01 and FE-03 complete for both public sites. The remaining FE-02 design references are in progress.
+**Status** FE-01, FE-03, and FE-04 complete for both public sites. FE-04 is ready for review. The remaining FE-02 design references are in progress.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -105,14 +105,18 @@ Add locale routing and a shared foundation that can render a published page titl
 
 ## 4. FE-04 — Build both Home pages
 
-**Status** Planned. **Requirements** §1, ADM-04–ADM-05, API-01. **Depends on** FE-03, Home references from FE-02, and BE-05.
+**Status** Complete and ready for review. **Requirements** §1, ADM-02–ADM-05, SVC-01, API-01. **Scope** Automex English and Infinity Dari, Pashto, and English. **Depends on** FE-03, the [Home mockups and brand artwork](../../designs/public-website/README.md#current-home-assets), and BE-05.
 
 Build the Hero, Services, Featured Work, and Contact sections with the supplied hero artwork and brand styling. Render published copy, actions, and approved media. Populate Services and Featured Work from live records in the active locale.
+
+Keep the shared header and footer. Adapt Infinity's Dari design to Pashto and English using their own direction and fonts. Use the supplied hero artwork when no hero media is published. Reuse the Home card layout for Featured Work, which appears only when its published list contains a case study. Use same-origin media for the published placements. Verify against published Wagtail data and use a local copy of its public API responses for review when the private API is reachable only from the VPS. Leave hosted content and services in place during verification.
 
 **Acceptance checks**
 
 - Compare each brand's hero and header with its desktop and mobile references. Confirm its primary action opens the localized Contact page and its service cards open the intended live service pages.
-- In staging, revise Home content in Wagtail. The current page stays visible during review, then shows the published update without a frontend release. Featured Work appears when a case study is live in that locale and disappears after the last one is unpublished.
+- Verify draft, publish, and unpublish behavior using disposable test content. The current page stays visible during review, then shows the published update without a frontend release. Featured Work appears when a case study is live in that locale and disappears after the last one is unpublished. Keep joint hosted publication verification in FE-11.
+
+**Review** [FE-04 verification and local preview links](../../progress/frontend/v1-development.md#2026-12-01--fe-04--complete-and-ready-for-review).
 
 ## 5. FE-05 — Build Services, capability pages, and media
 

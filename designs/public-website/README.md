@@ -70,6 +70,8 @@ The Home Services section shows the six service categories and a link to the ful
 | Automex | [Services section](automex/home/02-services-section.png) | [Services section](automex/home/02-services-section-mobile.png) |
 | Infinity · Dari | [Services section](infinity/home/02-services-section.png) | [Services section](infinity/home/02-services-section-mobile.png) |
 
+Featured Work reuses the Home section heading, action, and card styles. It appears between Services and the quote section when the active brand and locale has published case studies. Cards use the published cover, title, and summary. Infinity's Pashto and English Home layouts adapt the same section references using the locale's reading direction and typography.
+
 ### Quote section and footer
 
 The Home quote section sends visitors to the Contact page in their current language. The shared footer examples show the home logo link, Services, About, Contact, and Privacy. Use the published navigation links for the active brand and language when implementing the footer. The mockup copy and link set are for design review.

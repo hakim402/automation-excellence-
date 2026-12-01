@@ -1,0 +1,4 @@
+.figure { margin: 0; min-inline-size: 0; }
+.figure img, .figure video { display: block; inline-size: 100%; block-size: auto; }
+.figure video { aspect-ratio: 16 / 9; background: #09182b; }
+.caption { margin-block-start: 6px; color: inherit; font-size: .82em; line-height: 1.4; overflow-wrap: anywhere; }

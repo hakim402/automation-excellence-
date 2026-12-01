@@ -8,7 +8,8 @@
 .skip { position: absolute; z-index: 5; inset-block-start: 8px; inset-inline-start: 18px; padding: 8px 14px; border-radius: 8px; color: var(--color-on-brand); background: var(--color-brand); }
 .skip:not(:focus) { inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .content { flex: 1; padding-block: clamp(40px, 7vw, 96px); background: var(--color-surface); }
-.content h1 { margin: 0; overflow-wrap: anywhere; color: var(--color-heading); font: var(--font-weight-heading) var(--font-size-display)/var(--line-height-heading) var(--font-heading); }
+.customContent { padding-block: 0; background: var(--color-canvas); }
+.content > .wrap > h1 { margin: 0; overflow-wrap: anywhere; color: var(--color-heading); font: var(--font-weight-heading) var(--font-size-display)/var(--line-height-heading) var(--font-heading); }
 .summary, .body { max-inline-size: 62ch; margin-block: 14px 0; overflow-wrap: anywhere; }
 .body a, .returnHome { color: var(--color-link); text-decoration: underline; }
 .returnHome { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 12px; }

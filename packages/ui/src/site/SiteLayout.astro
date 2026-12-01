@@ -1,7 +1,7 @@
 ---
 import type { Link } from "@automation-excellence/api-contract/content";
 import SiteHeader from "../navigation/SiteHeader.astro";
-import { scopedPath, supportedLocale } from "./routing";
+import { scopedMediaUrl, scopedPath, supportedLocale } from "./routing";
 import type { ContentRoute, SiteConfig } from "./types";
 import styles from "./SiteLayout.module.css";
 
@@ -15,8 +15,7 @@ const { locale, status, site, page } = route;
 const labels = config.labels[locale] ?? config.labels.en;
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
-const logoPath = site?.logo?.url;
-const logo = logoPath && /^\/media\/[A-Za-z0-9_.-]+\/$/.test(logoPath) ? `${logoPath}?locale=${locale}` : config.logo;
+const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
 const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const privacyPath = `/${locale}/privacy/`;
@@ -54,13 +53,13 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
     <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={logo} links={navigation} quote={quote} alternates={alternates} />
-    <main id="main-content" tabindex="-1" class={styles.content}>
-      <div class={styles.wrap}>
+    <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: Astro.slots.has("default") }]}>
+      {Astro.slots.has("default") ? <slot /> : <div class={styles.wrap}>
         <h1>{heading}</h1>
         {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}
         {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
         {status !== 200 && <a class={styles.returnHome} href={`/${locale}/`}>{labels.home}</a>}
-      </div>
+      </div>}
     </main>
     <footer class={styles.footer}>
       <div class:list={[styles.wrap, styles.footerMain]}>

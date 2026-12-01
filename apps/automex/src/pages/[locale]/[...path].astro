@@ -1,8 +1,10 @@
 ---
+import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
 import { resolveRoute } from "@automation-excellence/ui/site-routing";
 import "../../../../../brand-kit/automex/styles/fonts.css";
 import "../../../../../brand-kit/automex/styles/tokens.css";
+import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
 import { siteConfig } from "../../i18n/locales";
 import { getBackend } from "../../server/api";
 
@@ -11,4 +13,8 @@ if (route instanceof Response) return route;
 Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
-<SiteLayout config={siteConfig} route={route} />
+{route.page?.type === "home" ? (
+  <SiteLayout config={siteConfig} route={route}>
+    <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
+  </SiteLayout>
+) : <SiteLayout config={siteConfig} route={route} />}

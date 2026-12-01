@@ -25,7 +25,7 @@ Keep two independently deployable Astro apps and one Django/Wagtail backend in o
 
 Use this route tree inside each Astro app. Automex redirects `/` to `/en/`. Infinity redirects `/` to `/prs/` and also serves `/ps/` and `/en/`. Resolve the locale from the URL and render the matching published content. Django owns old paths for renamed pages. Astro returns a 301 for a resolved redirect, a localized 404 for missing content, or a localized 503 on an upstream timeout or outage. [Astro routing](https://docs.astro.build/en/guides/routing/) · [Astro endpoints](https://docs.astro.build/en/guides/endpoints/)
 
-FE-03 uses `[locale]/[...path].astro` for published content and alias resolution. It renders the shared shell and basic CMS content while the later page templates are developed. `media/[reference].ts` delivers authorized published images for the layout logo.
+Both apps use `[locale]/[...path].astro` for published content and alias resolution. Home responses render the shared Home component with each brand's styles. Other published page types use the shared shell and basic CMS content pending their dedicated templates. `media/[reference].ts` serves the public logo and Home media.
 
 ~~~text
 src/pages/

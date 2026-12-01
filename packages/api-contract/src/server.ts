@@ -1,4 +1,4 @@
-import { Agent, fetch, type RequestInit } from "undici";
+import { Agent, fetch } from "undici";
 import type { Locale, PageResult, Path } from "./content";
 import type { Site } from "./site";
 
@@ -6,6 +6,12 @@ interface BackendConfig {
   origin?: string;
   token?: string;
   socketPath?: string;
+}
+
+interface MediaRequest {
+  method: "GET" | "HEAD";
+  range?: string;
+  signal: AbortSignal;
 }
 
 export class BackendApiError extends Error {
@@ -28,17 +34,20 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
 
   const dispatcher = socketPath ? new Agent({ connect: { socketPath } }) : undefined;
 
-  async function request(url: URL, accept: string, method: RequestInit["method"] = "GET") {
+  async function request(url: URL, media?: MediaRequest) {
     try {
+      const headers: Record<string, string> = { Accept: media ? "*/*" : "application/json", Authorization: `Bearer ${token}` };
+      if (media) headers["Accept-Encoding"] = "identity";
+      if (media?.range) headers.Range = media.range;
       const response = await fetch(url, {
-        method,
+        method: media?.method ?? "GET",
         dispatcher,
-        headers: { Accept: accept, Authorization: `Bearer ${token}` },
+        headers,
         cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(5_000),
+        signal: media?.signal ?? AbortSignal.timeout(5_000),
       });
-      if (!response.ok) {
+      if (!response.ok && !(media && response.status === 416)) {
         await response.body?.cancel();
         throw new BackendApiError(response.status);
       }
@@ -50,7 +59,7 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
   }
 
   async function getJson<T>(url: URL): Promise<T> {
-    const response = await request(url, "application/json");
+    const response = await request(url);
     try {
       return await response.json() as T;
     } catch {
@@ -69,10 +78,16 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
       url.search = new URLSearchParams({ locale, path }).toString();
       return getJson<PageResult>(url);
     },
-    getImage(locale: Locale, reference: string, method: "GET" | "HEAD") {
+    async getMedia(locale: Locale, reference: string, method: "GET" | "HEAD", range?: string) {
       const url = new URL(`/api/v1/media/${encodeURIComponent(reference)}/`, base);
       url.searchParams.set("locale", locale);
-      return request(url, "image/*", method);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5_000);
+      try {
+        return await request(url, { method, range, signal: controller.signal });
+      } finally {
+        clearTimeout(timeout);
+      }
     },
   };
 }

@@ -5,7 +5,8 @@ import type { ContentRoute, SiteConfig } from "./types";
 type GetBackend = () => ReturnType<typeof createBackendClient>;
 const publicPath = /^\/(?:[\p{L}\p{N}_-]+\/)+$/u;
 const mediaReference = /^[A-Za-z0-9_.-]{1,100}$/;
-const imageTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+const mediaTypes = new Set(["image/png", "image/jpeg", "image/webp", "video/mp4", "text/vtt"]);
+const deliveryHeaders = ["Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"];
 
 export function supportedLocale(config: SiteConfig, locale: string | undefined): locale is Locale {
   return locale !== undefined && Object.hasOwn(config.labels, locale);
@@ -57,22 +58,36 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
   }
 }
 
-export async function serveImage(config: SiteConfig, url: URL, reference: string | undefined, method: "GET" | "HEAD", getBackend: GetBackend) {
-  const locale = url.searchParams.get("locale") ?? undefined;
+export function scopedMediaUrl(path: string | null | undefined, locale: Locale) {
+  const reference = path?.match(/^\/media\/([A-Za-z0-9_.-]{1,100})\/$/)?.[1];
+  return reference && reference !== "." && reference !== ".." ? `${path}?locale=${locale}` : undefined;
+}
+
+export async function serveMedia(config: SiteConfig, request: Request, reference: string | undefined, method: "GET" | "HEAD", getBackend: GetBackend) {
+  const locale = new URL(request.url).searchParams.get("locale") ?? undefined;
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   if (!supportedLocale(config, locale) || !reference || !mediaReference.test(reference) || reference === "." || reference === "..") {
     return new Response(null, { status: 404, headers });
   }
 
   try {
-    const upstream = await getBackend().getImage(locale, reference, method);
-    const type = upstream.headers.get("Content-Type") ?? "";
-    if (!imageTypes.has(type)) {
+    const upstream = await getBackend().getMedia(locale, reference, method, request.headers.get("Range") ?? undefined);
+    const type = upstream.headers.get("Content-Type")?.split(";", 1)[0] ?? "";
+    if (upstream.status === 416) {
+      await upstream.body?.cancel();
+      const contentRange = upstream.headers.get("Content-Range");
+      if (contentRange) headers.set("Content-Range", contentRange);
+      return new Response(null, { status: 416, headers });
+    }
+    if (!mediaTypes.has(type)) {
       await upstream.body?.cancel();
       return new Response(null, { status: 404, headers });
     }
-    headers.set("Content-Type", type);
-    return new Response(method === "GET" ? upstream.body : null, { status: 200, headers });
+    for (const name of deliveryHeaders) {
+      const value = upstream.headers.get(name);
+      if (value && (name !== "Content-Length" || !upstream.headers.has("Content-Encoding"))) headers.set(name, value);
+    }
+    return new Response(method === "GET" ? upstream.body : null, { status: upstream.status, headers });
   } catch (error) {
     if (!(error instanceof BackendApiError)) throw error;
     return new Response(null, { status: error.status === 404 ? 404 : 503, headers });

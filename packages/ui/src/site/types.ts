@@ -11,6 +11,10 @@ export interface InterfaceMessages {
   changeLanguage: string;
   quote: string;
   home: string;
+  homeContext: string;
+  homeServices: string;
+  homeWork: string;
+  homeContact: string;
   notFound: string;
   unavailable: string;
   footerSummary: string;
