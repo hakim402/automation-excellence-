@@ -106,3 +106,9 @@
 
 - Removed the Home header's outer border and tapered the Automex backdrop into the hero. See the [FE-04.2 plan](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header).
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed zero border widths on all four edges of the [Automex Home](http://127.0.0.1:4341/en/) header and hero at five sizes from 320 to 1440 px. Reviewed the transition at 390 and 1440 px and verified both mobile menus and all three Infinity locales.
+
+## 2026-12-01 · FE-04.4 · Automex Home services design
+
+- Refined the [Automex Home services section](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section) with borderless white cards, soft navy shadows, mist icon tiles, and red action arrows. The service directory action is a text-and-arrow link. The CMS still supplies the six service cards and their destinations.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified nine Automex viewport widths from 320 to 2560 px and checked the three Infinity locales at 390 and 1440 px using the published Wagtail snapshot. Reviewed Automex mobile and desktop captures, verified hover and keyboard focus, and opened all six service pages and the directory link by keyboard at mobile and desktop widths.
+- [Local Automex services preview](http://127.0.0.1:4341/en/#home-services).

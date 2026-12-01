@@ -163,6 +163,16 @@ Reuse the full-width Automex Home layout, translucent header, desktop quote link
 
 **Header review refinement.** Remove the Infinity Home header's bottom rule, blend the logo's white backing into the light header, and use a text-and-icon language trigger with no fill or border. Verify the result in all three locales, including keyboard access to the language options.
 
+### FE-04.4 — Refine the Automex Home services section
+
+**Status** Complete and ready for review. **Requirements** [SVC-01, ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Automex English Home. **Depends on** the [Home Services reference](../../designs/public-website/README.md#services-section), the [Automex brand kit](../../brand-kit/automex/BRAND-GUIDELINES.md), and FE-04.
+
+Use the Automex navy, red, and mist palette to refine the spacing and surfaces of the service cards. Remove borders from the cards, icon tiles, and card arrows. Use a text-and-arrow link for the directory. Keep the published service content and destinations in the responsive grid.
+
+**Acceptance checks**
+
+- Verify the borderless controls, responsive grid, and all seven published destinations by keyboard at mobile and desktop widths. Check the Infinity Home services styles for regressions.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
