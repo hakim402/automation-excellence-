@@ -122,3 +122,9 @@
 
 - Restored the original ice-blue-to-white gradient on Infinity's Home service cards. Removed the service-title underline on hover and keyboard focus for both brands. See the [FE-04.4 plan](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section).
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified the Infinity gradient, both brands' title and arrow styles, and visible keyboard focus at 390, 768, and 1440 px across all four brand and locale combinations. Opened all seven published destinations per locale by keyboard at mobile and desktop widths.
+
+## 2026-12-01 · FE-04.5 · Automex Featured Work cards
+
+- Matched the [Automex Featured Work cards](../../plans/frontend/v1-development.md#fe-045--refine-the-automex-home-featured-work-cards) to Services with borderless surfaces, soft navy shadows, and red arrow feedback. The section action is a text-and-arrow link. Published covers, demo titles, summaries, and destinations persist.
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight Automex widths from 320 to 2560 px and all three Infinity locales at mobile and desktop widths using the published Wagtail snapshot. Verified image loading, card layout and hover, visible keyboard focus, and the two case studies and directory destinations at 390 and 1440 px. Reviewed mobile and desktop captures.
+- [Local Automex Featured Work preview](http://127.0.0.1:4341/en/#home-work).

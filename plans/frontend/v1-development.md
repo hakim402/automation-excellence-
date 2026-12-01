@@ -177,6 +177,16 @@ Use the Automex navy, red, and mist palette to refine the spacing and surfaces o
 
 **Card review refinement.** Keep Infinity's original blue-to-white card background. Remove the title underline on service card hover and keyboard focus for both brands. Retain the arrow and shadow feedback and visible focus outline.
 
+### FE-04.5 — Refine the Automex Home Featured Work cards
+
+**Status** Complete and ready for review. **Requirements** [ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Automex English Home. **Depends on** FE-04.4, the [Featured Work design direction](../../designs/public-website/README.md#services-section), and the [Automex brand kit](../../brand-kit/automex/BRAND-GUIDELINES.md).
+
+Carry the Services card surfaces and interaction styling into Featured Work. Remove the card and arrow borders and use the same text-and-arrow treatment for the section link. Use the shared soft shadows and brand-color arrow feedback. Preserve published covers, copy, and case study destinations.
+
+**Acceptance checks**
+
+- Verify card and arrow borders, hover, keyboard focus, published links, and the mobile stack. Confirm that Infinity retains its Featured Work appearance.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
