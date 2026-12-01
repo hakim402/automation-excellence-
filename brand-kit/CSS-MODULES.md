@@ -29,6 +29,8 @@ The [shared example CSS Module](shared/styles/BrandExamples.module.css) shows he
 - **Shared components.** Use role variables such as `var(--color-action)` in component styles. Keep the literal palette values in `tokens.css`. Use `--color-border` for decorative dividers and `--color-control-border` when users need to see a field boundary.
 - **Logos on dark surfaces.** Use each brand's `logo-on-dark.webp`, which supplies a white backing. On light surfaces, use `logo-header.webp`. Keep the artwork upright in both reading directions.
 
+Use a brand-color text change on hover for navigation and other standalone text links. Mark the current header route with that color and `aria-current="page"`. Keep visible keyboard focus and the resting underline on links embedded in an article.
+
 ## Astro setup
 
 1. Use the selected brand's `styles/fonts.css` and `styles/tokens.css` from the brand kit. Infinity imports the English fonts from Automex and defines its local-script font alongside them.

@@ -138,3 +138,8 @@
 
 - Replaced the dot above the [Infinity quote heading](../../plans/frontend/v1-development.md#fe-046--refine-the-infinity-home-quote-section) with a cyan dash, fit the published heading on one line, and removed the decorative background motif on narrow screens. Longer headings can wrap.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed the single-line quote heading at ten widths from 320 to 2560 px in all three Infinity locales using the published Wagtail snapshot. Verified longer-label wrapping at 320 px, visible focus and the localized Contact links at mobile and desktop widths, and the existing Automex quote section.
+
+## 2026-12-01 · FE-03.1 · Public link and current-route styling
+
+- Applied the [FE-03.1 link styling](../../plans/frontend/v1-development.md#3-fe-03--build-the-shared-layout-and-locale-routing) to both sites. Replaced hover underlines on standalone links with brand text colors. The desktop and mobile header mark the current route through text color and `aria-current`, using a lighter red on Automex's dark Home header. Updated the CSS Modules guide.
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified Home, Services, and Contact at 320, 390, 1023, 1024, and 1440 px in all four brand and locale combinations using the published Wagtail snapshot. Verified the current route, hover-only color changes, absence of navigation dots, Home and footer link states, language picker, and keyboard focus.

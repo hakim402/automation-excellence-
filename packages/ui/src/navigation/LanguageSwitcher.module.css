@@ -5,8 +5,8 @@
   background: var(--color-canvas); color: var(--color-action); cursor: pointer; font-weight: 650;
 }
 .trigger[aria-expanded="true"] { border-color: var(--color-focus); background: var(--color-surface); }
-.minimal, .minimal[aria-expanded="true"] { border: 0; background: none; }
-.minimal:is(:hover, [aria-expanded="true"]) bdi { text-decoration: underline; text-underline-offset: 4px; }
+.minimal, .minimal[aria-expanded="true"] { border: 0; background: none; color: var(--color-heading); }
+.minimal:is(:hover, [aria-expanded="true"]) { color: var(--color-action); }
 .globe { display: inline-flex; }
 .panel {
   position: absolute; z-index: 3; inset-inline-end: 0; inset-block-start: calc(100% + 10px);
@@ -17,7 +17,8 @@
 .options { margin: 0; padding: 0; list-style: none; }
 .options li + li { margin-block-start: 2px; }
 .option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 46px; padding: 6px 11px; border-radius: 8px; color: var(--color-heading); font-weight: 650; }
-.option[aria-current="true"], a.option:hover { background: var(--color-surface); color: var(--color-action); }
+.option[aria-current="true"] { background: var(--color-surface); color: var(--color-action); }
+a.option:hover { color: var(--color-action); }
 .option:focus-visible { outline-offset: -2px; }
 .switcher bdi:lang(en) { font-family: "Inter", system-ui, sans-serif; font-size: 14px; }
 .switcher bdi:is(:lang(prs), :lang(ps)) { font-family: "Noto Naskh Arabic", Tahoma, sans-serif; font-size: 18px; }

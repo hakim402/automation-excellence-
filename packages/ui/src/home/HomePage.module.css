@@ -154,12 +154,10 @@
   padding-inline: 0;
   border: 0;
   background: none;
-  color: var(--color-link);
+  color: var(--color-heading);
 }
 :is(.services, .work) .headingRow > a:hover {
   color: var(--color-action);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .serviceCard:is(:hover, :focus-visible), .workCard:is(:hover, :focus-within) {
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-brand) 14%, transparent);
@@ -173,6 +171,7 @@
   background: var(--color-action);
   color: var(--color-on-action);
 }
+.serviceCard:hover h3, .workCopy a:hover { color: var(--color-action); }
 .cover { padding: clamp(10px, 1.2vw, 16px) clamp(10px, 1.2vw, 16px) 0; color: var(--color-text-muted); }
 .cover img { aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
 .workCopy { padding: 14px clamp(14px, 1.7vw, 22px) 20px; }
