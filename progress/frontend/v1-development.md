@@ -52,3 +52,9 @@
 
 - Applied the [ADM-04 Home display rule](../../requirements/WEBSITE-REQUIREMENTS.md#4-shared-admin-and-inquiry-requirements) to both brands. The Home template omits image captions and uses the published image alternatives and demo case study titles. The shared media component still supports video captions and caption tracks.
 - `npm run check` and `npm run build` passed on Node 24. Restarted the local previews and checked all four locales in Chromium from 320 to 1440 px using the captured published Wagtail responses. Verified that images loaded with their original alt values and without visible captions, that case study titles matched Wagtail, and that the test video still rendered its caption and track.
+
+## 2026-12-01 · FE-04.1 · Complete and ready for review
+
+- Reduced the visual scale of Home and the shared published-page layout using fluid gutters, a 76 rem content cap, smaller hero and section headings, and tighter cards and spacing. The service grid uses one column below 600 px, two below 1024 px, and three from 1024 px. The Home hero stacks below 768 px and the mobile navigation is available below 1024 px.
+- `npm run build` and `npm run check` passed on Node 24. Local Chromium previews using the published Wagtail snapshot passed Home checks at 14 widths from 320 to 2560 px in all four brand and language combinations. At five representative widths, Services, Contact, Work, About, and Privacy returned 200 and fit without horizontal overflow. Verified keyboard focus, the mobile menu, and Infinity's language picker. Compared 390, 1440, and 2560 px measurements against the previous build and visually reviewed desktop and mobile captures. At 1440 px, the Automex hero shortened from 760 to 565 px and the Infinity Dari hero from 728 to 638 px.
+- The refreshed local builds are available at the FE-04 review URLs above.

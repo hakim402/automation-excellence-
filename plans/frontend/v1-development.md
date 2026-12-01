@@ -119,6 +119,16 @@ Keep the shared header and footer. Adapt Infinity's Dari design to Pashto and En
 
 **Review** [FE-04 verification and local preview links](../../progress/frontend/v1-development.md#2026-12-01--fe-04--complete-and-ready-for-review).
 
+### FE-04.1 — Refine responsive scale on both sites
+
+**Status** Complete and ready for review. **Requirements** [§1, ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** The Home pages, shared navigation and footer, and existing published-page layout for Automex English and Infinity Dari, Pashto, and English. Use the existing [Home design references](../../designs/public-website/README.md#current-home-assets).
+
+Use fluid gutters, capped content widths, and smaller headings, artwork, and section spacing. Keep comfortable body text and 44 px controls. Adapt the grid and navigation to each viewport while retaining browser zoom and both reading directions.
+
+**Acceptance checks**
+
+- Verify phone, tablet, laptop, desktop, and ultrawide sizes in all four locales. Check the Home and shared page layouts for overflow, usable navigation and keyboard focus, and the service grid's responsive column changes.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

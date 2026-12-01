@@ -42,7 +42,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
       </div>
       <div class:list={[styles.heroVisual, { [styles.imageArt]: heroMedia?.kind !== "video" }]}>
         {heroMedia ? <MediaFigure media={heroMedia} locale={locale} priority hideImageCaption /> : (
-          <Image src={artwork} alt="" widths={[480, 768, 1254]} sizes="(max-width: 760px) 100vw, 50vw" format="webp" loading="eager" fetchpriority="high" />
+          <Image src={artwork} alt="" widths={[480, 768, 1254]} sizes="(width < 768px) min(100vw, 480px), min(50vw, 608px)" format="webp" loading="eager" fetchpriority="high" />
         )}
       </div>
     </div>

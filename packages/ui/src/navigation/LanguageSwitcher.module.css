@@ -19,7 +19,7 @@
 .option:focus-visible { outline-offset: -2px; }
 .switcher bdi:lang(en) { font-family: Manrope, system-ui, sans-serif; font-size: 14px; }
 .switcher bdi:is(:lang(prs), :lang(ps)) { font-family: "Noto Naskh Arabic", Tahoma, sans-serif; font-size: 18px; }
-@media (max-width: 900px) {
+@media (width < 1024px) {
   .trigger { padding-inline: 9px; gap: 3px; }
   .globe { display: none; }
 }

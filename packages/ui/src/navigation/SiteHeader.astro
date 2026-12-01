@@ -83,6 +83,6 @@ const canOpenMenu = links.length > 0 || quote !== undefined;
       setOpen();
       trigger.focus();
     });
-    matchMedia("(max-width: 900px)").addEventListener("change", () => setOpen());
+    matchMedia("(width < 1024px)").addEventListener("change", () => setOpen());
   }
 </script>
