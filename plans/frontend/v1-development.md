@@ -73,7 +73,20 @@ Continue from the existing Home hero and Services sections. Design a Home quote 
 - Export a 1440 px desktop and 390 px mobile PNG for each section in all four brand and locale combinations. Link every review image from the design inventory.
 - Verify wrapping, contrast, keyboard order, touch targets, localized link destinations, and arrow direction. Verify Dari and Pashto in RTL and Infinity English in LTR. Open the exports to check the final composition and logos.
 
-**Review files** [Home quote and footer mockups](../../designs/public-website/README.md#quote-section-and-footer). Mobile menu and language-switcher states, Infinity Pashto and English hero and Services variants, and the remaining page references are still open in FE-02.
+**Review files** [Home quote and footer mockups](../../designs/public-website/README.md#quote-section-and-footer).
+
+### FE-02.3 — Design mobile navigation and Infinity's language switcher
+
+**Status** Complete and ready for design review. **Scope** Mobile menus for Automex English and Infinity Dari, Pashto, and English. Infinity language switcher states on desktop and mobile. **Requirements** [§1, ADM-05, API-01](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Home header mockups](../../designs/public-website/README.md#current-home-assets), [brand kits](../../brand-kit/BRAND-GUIDELINES.md), and [published locale alternates](../../packages/api-contract/FRONTEND-INTEGRATION.md#4-settings-localization-and-seo).
+
+Keep the current logo and header controls. Open the mobile navigation below the header, mark the current page, and include the localized quote action. Use a separate language disclosure for Infinity. Show the selected language in its own script and link each available alternative to the exact published counterpart. Omit missing translations and hide the language control when there are no alternatives. Review these references before starting FE-03 implementation.
+
+**Acceptance checks**
+
+- Export 390 px mobile menu references for all four brand and locale combinations. Export Infinity switcher references at 390 px and 1440 px for each locale. Open and index every PNG.
+- Check keyboard entry, Tab and Escape, focus return, switching between controls, outside dismissal, 44 px touch targets, and RTL versus LTR. Verify sample alternate URLs, missing translations, and no-alternative behavior in a local prototype.
+
+**Review files** [Mobile menu and language switcher mockups](../../designs/public-website/README.md#mobile-menu-and-infinity-language-switcher). Infinity's standalone Pashto and English Home hero and Services references and the other public page designs remain open under FE-02.
 
 ## 3. FE-03 — Build the shared layout and locale routing
 

@@ -39,7 +39,7 @@ Reuse the service-page layout for all six categories. Use Digital Marketing to e
 
 Cybersecurity capability drafts include penetration testing, vulnerability assessment, security audits, compliance readiness, security monitoring, and incident response. Confirm the brand's offering before turning any draft into a specific page for design. Other capability pages follow the same workflow below.
 
-Mobile menu, Infinity language switcher, quote validation, submission confirmation, video playback, and unavailable media are companion states. Save a requested state with its parent page.
+Mobile menu, Infinity language switcher, quote validation, submission confirmation, video playback, and unavailable media are companion states. Save a requested state with its parent page. The Home references include the expanded mobile navigation and Infinity's expanded language control, with published alternatives and the current language indicated.
 
 ## How to save mockups
 
@@ -79,5 +79,18 @@ The Home quote section sends visitors to the Contact page in their current langu
 | Infinity · Dari | [Quote](infinity/home/03-quote-section.png) | [Quote](infinity/home/03-quote-section-mobile.png) | [Footer](infinity/home/04-footer.png) | [Footer](infinity/home/04-footer-mobile.png) |
 | Infinity · Pashto | [Quote](infinity/home/03-quote-section-ps.png) | [Quote](infinity/home/03-quote-section-mobile-ps.png) | [Footer](infinity/home/04-footer-ps.png) | [Footer](infinity/home/04-footer-mobile-ps.png) |
 | Infinity · English | [Quote](infinity/home/03-quote-section-en.png) | [Quote](infinity/home/03-quote-section-mobile-en.png) | [Footer](infinity/home/04-footer-en.png) | [Footer](infinity/home/04-footer-mobile-en.png) |
+
+### Mobile menu and Infinity language switcher
+
+The mobile menu expands below the header, highlights the current page, and includes the localized quote action. Infinity's language switcher opens below its own trigger. It shows language names in their own scripts and marks the current language with a check. Opening either control closes the other. Escape closes the open control and returns focus to its trigger.
+
+Use the exact published alternate paths for the page being viewed. Omit unavailable languages and hide the switcher when the page has no published alternatives. Home labels and hero copy in these examples are for design review.
+
+| Brand and language | Mobile menu | Language switcher desktop | Language switcher mobile |
+|---|---|---|---|
+| Automex · English | [Menu](automex/home/menu-open-mobile.png) | — | — |
+| Infinity · Dari | [Menu](infinity/home/menu-open-mobile.png) | [Switcher](infinity/home/language-switcher-open.png) | [Switcher](infinity/home/language-switcher-open-mobile.png) |
+| Infinity · Pashto | [Menu](infinity/home/menu-open-mobile-ps.png) | [Switcher](infinity/home/language-switcher-open-ps.png) | [Switcher](infinity/home/language-switcher-open-mobile-ps.png) |
+| Infinity · English | [Menu](infinity/home/menu-open-mobile-en.png) | [Switcher](infinity/home/language-switcher-open-en.png) | [Switcher](infinity/home/language-switcher-open-mobile-en.png) |
 
 Continue with another section or page when requested. Link its review images here or in its inventory entry.
