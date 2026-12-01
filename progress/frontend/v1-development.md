@@ -112,3 +112,8 @@
 - Refined the [Automex Home services section](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section) with borderless white cards, soft navy shadows, mist icon tiles, and red action arrows. The service directory action is a text-and-arrow link. The CMS still supplies the six service cards and their destinations.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified nine Automex viewport widths from 320 to 2560 px and checked the three Infinity locales at 390 and 1440 px using the published Wagtail snapshot. Reviewed Automex mobile and desktop captures, verified hover and keyboard focus, and opened all six service pages and the directory link by keyboard at mobile and desktop widths.
 - [Local Automex services preview](http://127.0.0.1:4341/en/#home-services).
+
+## 2026-12-01 · FE-04.4 · Infinity Home services design
+
+- Shared the [Home services styling](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section) with Infinity. The cards, icon tiles, and arrows are borderless, the directory action is a text link, and a cyan dash replaces the dot on the Infinity Services title.
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified nine widths from 320 to 2560 px for each Infinity locale and Automex with the published Wagtail snapshot. Confirmed RTL card and arrow order, keyboard focus, and all seven service destinations per locale at mobile and desktop widths. Reviewed Dari captures at 390 and 1440 px.
