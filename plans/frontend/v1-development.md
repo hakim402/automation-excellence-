@@ -129,6 +129,17 @@ Use fluid gutters, capped content widths, and smaller headings, artwork, and sec
 
 - Verify phone, tablet, laptop, desktop, and ultrawide sizes in all four locales. Check the Home and shared page layouts for overflow, usable navigation and keyboard focus, and the service grid's responsive column changes.
 
+### FE-04.2 — Refine the Automex Home hero and header
+
+**Status** Complete and ready for review. **Requirements** [§1, ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Automex English Home. **Depends on** FE-04.1, the [Home artwork and design](../../designs/public-website/README.md#current-home-assets), and the [Automex brand kit](../../brand-kit/automex/BRAND-GUIDELINES.md).
+
+Extend the hero background to both viewport edges and behind the translucent header. Use the white treatment of the Automex logo. Fill the initial viewport where the copy, actions, and artwork fit, and let the hero grow when they need more room. Improve headline wrapping, the summary measure, and the spacing between actions while rendering the published Wagtail copy and media.
+
+**Acceptance checks**
+
+- Verify the full-width hero, white logo, and readable copy and actions at phone, tablet, laptop, desktop, and ultrawide sizes, including short viewports.
+- Exercise keyboard navigation and mobile menu dismissal, check the published hero actions and media, and verify that the standard header still renders on Automex interior pages and on Infinity.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

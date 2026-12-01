@@ -3,6 +3,10 @@
   --site-gutter: clamp(1rem, 3.5vw, 4rem);
   --site-content-width: 76rem;
   --site-container: min(100% - 2 * var(--site-gutter), var(--site-content-width));
+  --site-header-height: 72px;
+}
+@media (width < 1024px) {
+  :global(html[data-brand]) { --site-header-height: 60px; }
 }
 :global([hidden]) { display: none !important; }
 :global(body) { display: flex; min-block-size: 100vh; margin: 0; flex-direction: column; background: var(--color-canvas); color: var(--color-text); font: 400 var(--font-size-body)/var(--line-height-body) var(--font-body); }

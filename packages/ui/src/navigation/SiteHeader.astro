@@ -14,12 +14,13 @@ interface Props {
   links: Link[];
   quote?: Link;
   alternates: Alternate[];
+  heroHeader?: boolean;
 }
 
-const { locale, path, labels, siteName, logo, links, quote, alternates } = Astro.props;
+const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader } = Astro.props;
 const canOpenMenu = links.length > 0 || quote !== undefined;
 ---
-<header class={styles.header} data-site-header>
+<header class:list={[styles.header, { [styles.heroHeader]: heroHeader }]} data-site-header>
   <div class={styles.bar}>
     <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}>
       <img src={logo} alt={siteName} />
