@@ -69,3 +69,8 @@
 
 - Centered the Automex Home headline, summary, and stacked actions below 768 px. Added side padding for the copy and capped mobile action widths so longer labels wrap within the available space. Removed the Automex eyebrow at every width. See the [FE-04.2 plan](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header).
 - `npm run build` and `npm run check` passed for both Astro apps on Node 24. Chromium verified [Automex Home](http://127.0.0.1:4341/en/) at 15 viewport sizes from 320 px to 2560 px using the published Wagtail snapshot. Verified the full headline is white, checked the 767–768 px layout transition, and tested a longer action label at 320 px. Reviewed the 390 px capture and checked mobile keyboard navigation and all three Infinity Home locales.
+
+## 2026-12-01 · FE-04.2 · Single-row mobile hero actions
+
+- Updated the [FE-04.2 mobile review layout](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) to keep both Automex hero actions in one centered row below 768 px. Buttons size to their labels and share the available width when longer copy wraps. Adjusted mobile headline width, line spacing, and summary wrapping using the published Wagtail text.
+- `npm run build` and `npm run check` passed for both apps on Node 24. Reviewed the 390 px [Automex Home](http://127.0.0.1:4341/en/) capture and verified 15 viewport sizes in Chromium from 320 px to 2560 px using the published Wagtail snapshot. At 320 px, two long test labels wrapped inside the same row without horizontal overflow. Checked keyboard navigation and the three Infinity Home locales.

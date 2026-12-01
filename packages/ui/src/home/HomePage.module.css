@@ -211,10 +211,29 @@
   :global([data-brand="automex"]) .hero { background: radial-gradient(ellipse at 50% 74%, #11263e, transparent 59%), #07121f; }
   :global([data-brand="automex"]) .heroInner { align-content: center; gap: clamp(14px, 4vw, 28px); }
   :global([data-brand="automex"]) .heroText { padding-inline: clamp(8px, 2.5vw, 16px); text-align: center; }
-  :global([data-brand="automex"]) .hero h1 { margin-inline: auto; }
-  :global([data-brand="automex"]) .heroText .heroSummary { margin-inline: auto; }
-  :global([data-brand="automex"]) .heroActions { flex-direction: column; }
-  :global([data-brand="automex"]) .heroActions a { max-inline-size: min(100%, 20rem); }
+  :global([data-brand="automex"]) .hero h1 {
+    max-inline-size: 20ch;
+    margin-inline: auto;
+    line-height: 1.12;
+  }
+  :global([data-brand="automex"]) .heroText .heroSummary {
+    max-inline-size: 38ch;
+    margin-inline: auto;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  :global([data-brand="automex"]) .heroActions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+  }
+  :global([data-brand="automex"]) .heroActions a {
+    min-inline-size: 0;
+    gap: 6px;
+    padding-inline: clamp(8px, 2.5vw, 12px);
+    font-size: clamp(.8125rem, 3.5vw, .875rem);
+  }
   :global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(13rem, 42svh, 27rem)); }
   .headingRow { align-items: start; flex-direction: column; margin-block-end: 22px; }
   .contact { grid-template-columns: minmax(0, 1fr); min-block-size: auto; border-radius: 17px; }
