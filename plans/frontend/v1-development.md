@@ -175,6 +175,8 @@ Use the Automex navy, red, and mist palette to refine the spacing and surfaces o
 
 **Infinity follow-up.** Reuse the borderless Services cards and directory link in Infinity's blue palette. Replace the dot above the Services title with the shared horizontal dash. Verify all three Infinity locales, including arrow direction and card order in Dari and Pashto.
 
+**Card review refinement.** Keep Infinity's original blue-to-white card background. Remove the title underline on service card hover and keyboard focus for both brands. Retain the arrow and shadow feedback and visible focus outline.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

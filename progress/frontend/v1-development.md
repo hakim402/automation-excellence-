@@ -117,3 +117,8 @@
 
 - Shared the [Home services styling](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section) with Infinity. The cards, icon tiles, and arrows are borderless, the directory action is a text link, and a cyan dash replaces the dot on the Infinity Services title.
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified nine widths from 320 to 2560 px for each Infinity locale and Automex with the published Wagtail snapshot. Confirmed RTL card and arrow order, keyboard focus, and all seven service destinations per locale at mobile and desktop widths. Reviewed Dari captures at 390 and 1440 px.
+
+## 2026-12-01 · FE-04.4 · Service card color and hover review
+
+- Restored the original ice-blue-to-white gradient on Infinity's Home service cards. Removed the service-title underline on hover and keyboard focus for both brands. See the [FE-04.4 plan](../../plans/frontend/v1-development.md#fe-044--refine-the-automex-home-services-section).
+- Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified the Infinity gradient, both brands' title and arrow styles, and visible keyboard focus at 390, 768, and 1440 px across all four brand and locale combinations. Opened all seven published destinations per locale by keyboard at mobile and desktop widths.
