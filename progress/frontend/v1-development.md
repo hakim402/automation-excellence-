@@ -74,3 +74,8 @@
 
 - Updated the [FE-04.2 mobile review layout](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) to keep both Automex hero actions in one centered row below 768 px. Buttons size to their labels and share the available width when longer copy wraps. Adjusted mobile headline width, line spacing, and summary wrapping using the published Wagtail text.
 - `npm run build` and `npm run check` passed for both apps on Node 24. Reviewed the 390 px [Automex Home](http://127.0.0.1:4341/en/) capture and verified 15 viewport sizes in Chromium from 320 px to 2560 px using the published Wagtail snapshot. At 320 px, two long test labels wrapped inside the same row without horizontal overflow. Checked keyboard navigation and the three Infinity Home locales.
+
+## 2026-12-01 · FE-04.2 · Automex header and mobile dropdown
+
+- Updated the [FE-04.2 header](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header) with a translucent blur over the Automex hero. The mobile dropdown aligns to the hamburger, highlights the current CMS link, and separates the quote action with a divider. The panel scrolls independently when its contents exceed the available height.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified [Automex Home](http://127.0.0.1:4341/en/) using the published Wagtail snapshot at 15 sizes from 320 px to 2560 px. Reviewed the 390 px dropdown capture, verified scrolling at 667 × 375 px, and checked opening, dismissal, focus return, and the quote destination. Also checked the standard headers on Automex Contact and Services and the Infinity language switcher in all three locales.

@@ -4,9 +4,16 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
-  border-color: #ffffff26;
-  background: #07121fe0;
-  backdrop-filter: blur(16px);
+  border-color: #ffffff29;
+  background: transparent;
+}
+.heroHeader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(105deg, #07121fdd, #15263bd4);
+  backdrop-filter: blur(20px);
 }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.4vw, 18px); inline-size: var(--site-container); min-block-size: var(--site-header-height); margin-inline: auto; }
 .logo { display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; inline-size: min(100%, 162px); }
@@ -48,14 +55,31 @@
   .mobileLinks a:focus-visible { outline-offset: -2px; }
   .mobile .quote { display: flex; justify-content: space-between; min-block-size: 48px; margin-block-start: 8px; }
   .heroHeader .menuButton { border-color: #ffffff52; color: white; background: #ffffff0d; }
-  .heroHeader .menuButton[aria-expanded="true"] { border-color: white; background: #ffffff24; }
+  .heroHeader .menuButton:is(:hover, [aria-expanded="true"]) { border-color: #ffffff9c; background: #ffffff24; }
   .heroHeader .mobile {
-    max-block-size: calc(100svh - var(--site-header-height) - 16px);
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: var(--site-gutter);
+    inline-size: min(100% - 2 * var(--site-gutter), 23rem);
+    max-block-size: calc(100svh - var(--site-header-height) - 24px);
+    margin: 0;
+    padding: 10px;
     overflow-y: auto;
-    border-color: #ffffff38;
-    background: #101e30;
+    overscroll-behavior: contain;
+    border-color: #ffffff33;
+    background: #101e30f5;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 40px #0006;
   }
-  .heroHeader .mobileLinks a { color: #f3f6fb; }
-  .heroHeader .mobileLinks a:is(:hover, [aria-current="page"]) { background: #ffffff14; }
+  .heroHeader .mobileLinks { gap: 3px; }
+  .heroHeader .mobileLinks a { color: #f3f6fb; overflow-wrap: anywhere; }
+  .heroHeader .mobileLinks a:hover { background: #ffffff14; }
+  .heroHeader .mobileLinks a[aria-current="page"] { background: #26364d; }
+  .heroHeader .mobileLinks + .mobileAction {
+    margin-block-start: 10px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid #ffffff33;
+  }
+  .heroHeader .mobile .quote { margin-block-start: 0; overflow-wrap: anywhere; }
   .heroHeader .mobile .quote:focus-visible { outline-offset: -4px; }
 }

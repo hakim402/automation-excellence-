@@ -38,14 +38,18 @@ const canOpenMenu = links.length > 0 || quote !== undefined;
   </div>
   {canOpenMenu && (
     <nav id="site-mobile-panel" class={styles.mobile} aria-label={labels.navigation} hidden>
-      <div class={styles.mobileLinks}>
+      {links.length > 0 && <div class={styles.mobileLinks}>
         {links.map(link => (
           <a href={link.path} aria-current={path === link.path ? "page" : undefined}>
             <span>{link.label}</span>{path !== link.path && <NavigationIcon name="chevron" />}
           </a>
         ))}
-      </div>
-      {quote && <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
+      </div>}
+      {quote && (
+        <div class={styles.mobileAction}>
+          <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>
+        </div>
+      )}
     </nav>
   )}
 </header>
