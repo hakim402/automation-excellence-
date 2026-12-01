@@ -189,6 +189,16 @@ Carry the Services card surfaces and interaction styling into Featured Work. Rem
 
 **Infinity follow-up.** Apply the shared Featured Work card and link styling to Dari, Pashto, and English. Retain Infinity's original card gradient and replace the title dot with a cyan dash. Verify arrow direction and case study links in all three locales.
 
+### FE-04.6 — Refine the Infinity Home quote section
+
+**Status** Complete and ready for review. **Requirements** [ADM-04, INQ-01](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Infinity Home in Dari, Pashto, and English. **Depends on** the [Home quote references](../../designs/public-website/README.md#quote-section-and-footer) and FE-04.
+
+Replace the title dot with a cyan dash and fit the published quote heading on one line at supported mobile and desktop widths. Allow longer copy to wrap naturally. Hide the background motif on phones so the text and quote button remain the focus.
+
+**Acceptance checks**
+
+- Verify the heading in all three Infinity locales at widths down to 320 px, and check the quote button's hover, keyboard focus, and Contact destination. Confirm the Automex quote section still renders after the shared dash styling change.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

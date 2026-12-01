@@ -133,3 +133,8 @@
 
 - Shared the [Featured Work card and link styling](../../plans/frontend/v1-development.md#fe-045--refine-the-automex-home-featured-work-cards) with Infinity. Preserved its original ice-blue gradient, removed card and arrow borders, and replaced the title dot with a cyan dash.
 - Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight viewport widths from 320 to 2560 px for all four brand and locale combinations using the published Wagtail snapshot. Reviewed Dari captures at 390 and 1440 px and checked the gradient, dash, cover loading, RTL card and arrow order, keyboard focus, and the three work destinations per locale on mobile and desktop.
+
+## 2026-12-01 · FE-04.6 · Infinity Home quote section
+
+- Replaced the dot above the [Infinity quote heading](../../plans/frontend/v1-development.md#fe-046--refine-the-infinity-home-quote-section) with a cyan dash, fit the published heading on one line, and removed the decorative background motif on narrow screens. Longer headings can wrap.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed the single-line quote heading at ten widths from 320 to 2560 px in all three Infinity locales using the published Wagtail snapshot. Verified longer-label wrapping at 320 px, visible focus and the localized Contact links at mobile and desktop widths, and the existing Automex quote section.
