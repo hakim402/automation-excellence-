@@ -14,7 +14,7 @@ Use this reference to build the two Astro sites against the shared Django and Wa
 - Configure the public canonical origin separately from the private API origin. Render CMS pages on demand for publication and unpublication to take effect without a rebuild. Preserve the API's `Cache-Control: no-store` on redirects, errors, and media. Apply `no-store` to preview and inquiry responses as well. Keep static frontend assets cacheable under the frontend's own policy. [Project structure](../../tech-stack/PROJECT-STRUCTURE.md#frontend-pages-and-routes)
 - The local bootstrap creates brand and locale trees. Publish representative pages and media in Wagtail for live integration. Fixtures use synthetic paths, media references, capability references, and preview grants. Use returned references when making live requests. [Fixture guide](README.md)
 
-Both apps use the server-only `@automation-excellence/api-contract/server` entry point for typed `getPage` and `getSite` calls. The app supplies its own runtime origin, token, and optional private Unix socket. See the [frontend setup](../../apps/README.md) for workspace commands and the staging connection settings.
+Both apps use the server-only `@automation-excellence/api-contract/server` entry point for typed `getPage` and `getSite` calls and authorized public images. The app supplies its own runtime origin, token, and optional private Unix socket. See the [frontend setup](../../apps/README.md) for workspace commands and the staging connection settings.
 
 Run this from a development environment where the local origin and selected brand token are already set as server-only environment variables. For example, use the Infinity token and set the locale to `prs` to check Dari settings.
 
@@ -118,6 +118,8 @@ Service keys are stable data keys. Service URLs and capability URLs come from pu
 - Fetch `GET /api/v1/sitemap/?locale=…` once per enabled locale and assemble that site's `/sitemap.xml` from `entries[].path` and `alternates`. Use absolute URLs on the public domain and escape XML. The payload contains current published canonical paths. If an enabled locale cannot be loaded due to a temporary upstream failure, return a 503 so crawlers can retry. Keep preview routes out of XML and use `noindex` on preview responses. [Sitemap fixture](fixtures/infinity-ps-sitemap.json)
 
 ## 5. Deliver images, video, posters, and captions
+
+FE-03 uses the same-domain media route for the published site logo. FE-05 extends media delivery to the service and capability pages, and FE-09 connects private draft media.
 
 `Media` contains `kind: "image" | "video"`, `url`, `alt: string | null`, `caption: string | null`, nullable integer `width` and `height`, nullable `posterUrl`, and `tracks` with `url`, `locale`, and `label`. These URLs have the form `/media/<opaque-reference>/` on the public site. Reference values are tied to the placement, brand, and locale. Poster and caption references have the same delivery contract as the main asset. [Media shape](src/content.ts) · [Delivery implementation](../../backend/api/v1/media.py)
 

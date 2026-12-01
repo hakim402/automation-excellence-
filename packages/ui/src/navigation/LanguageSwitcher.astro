@@ -1,0 +1,37 @@
+---
+import type { Alternate, Locale } from "@automation-excellence/api-contract/content";
+import type { InterfaceMessages } from "../site/types";
+import NavigationIcon from "./NavigationIcon.astro";
+import styles from "./LanguageSwitcher.module.css";
+
+interface Props {
+  locale: Locale;
+  alternates: Alternate[];
+  labels: InterfaceMessages;
+}
+
+const { locale, alternates, labels } = Astro.props;
+const choices = [
+  { code: "prs", name: "دری", direction: "rtl" },
+  { code: "ps", name: "پښتو", direction: "rtl" },
+  { code: "en", name: "English", direction: "ltr" },
+] as const;
+const current = choices.find(({ code }) => code === locale)!;
+const paths = new Map(alternates.map(({ locale, path }) => [locale, path]));
+---
+<div class={styles.switcher}>
+  <button type="button" class={styles.trigger} data-site-disclosure aria-expanded="false" aria-controls="site-language-panel" aria-label={`${labels.changeLanguage} · ${current.name}`}>
+    <span class={styles.globe}><NavigationIcon name="globe" /></span>
+    <bdi lang={current.code} dir={current.direction}>{current.name}</bdi>
+    <NavigationIcon name="down" />
+  </button>
+  <nav id="site-language-panel" class={styles.panel} aria-label={labels.languages} hidden>
+    <ul class={styles.options}>
+      {choices.map(({ code, name, direction }) => code === locale ? (
+        <li><span class={styles.option} aria-current="true"><bdi lang={code} dir={direction}>{name}</bdi><NavigationIcon name="check" /></span></li>
+      ) : paths.has(code) && (
+        <li><a class={styles.option} href={paths.get(code)} hreflang={code}><bdi lang={code} dir={direction}>{name}</bdi><NavigationIcon name="chevron" /></a></li>
+      ))}
+    </ul>
+  </nav>
+</div>

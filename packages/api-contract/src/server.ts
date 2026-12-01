@@ -1,4 +1,4 @@
-import { Agent, fetch } from "undici";
+import { Agent, fetch, type RequestInit } from "undici";
 import type { Locale, PageResult, Path } from "./content";
 import type { Site } from "./site";
 
@@ -9,9 +9,12 @@ interface BackendConfig {
 }
 
 export class BackendApiError extends Error {
-  constructor(public readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(`Backend API request failed (${status})`);
     this.name = "BackendApiError";
+    this.status = status;
   }
 }
 
@@ -25,11 +28,12 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
 
   const dispatcher = socketPath ? new Agent({ connect: { socketPath } }) : undefined;
 
-  async function getJson<T>(url: URL): Promise<T> {
+  async function request(url: URL, accept: string, method: RequestInit["method"] = "GET") {
     try {
       const response = await fetch(url, {
+        method,
         dispatcher,
-        headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+        headers: { Accept: accept, Authorization: `Bearer ${token}` },
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(5_000),
@@ -38,9 +42,18 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
         await response.body?.cancel();
         throw new BackendApiError(response.status);
       }
-      return await response.json() as T;
+      return response;
     } catch (error) {
       if (error instanceof BackendApiError) throw error;
+      throw new BackendApiError(503);
+    }
+  }
+
+  async function getJson<T>(url: URL): Promise<T> {
+    const response = await request(url, "application/json");
+    try {
+      return await response.json() as T;
+    } catch {
       throw new BackendApiError(503);
     }
   }
@@ -55,6 +68,11 @@ export function createBackendClient({ origin, token, socketPath }: BackendConfig
       const url = new URL("/api/v1/page/", base);
       url.search = new URLSearchParams({ locale, path }).toString();
       return getJson<PageResult>(url);
+    },
+    getImage(locale: Locale, reference: string, method: "GET" | "HEAD") {
+      const url = new URL(`/api/v1/media/${encodeURIComponent(reference)}/`, base);
+      url.searchParams.set("locale", locale);
+      return request(url, "image/*", method);
     },
   };
 }

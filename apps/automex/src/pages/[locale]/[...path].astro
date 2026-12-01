@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@automation-excellence/ui/site-layout";
+import { resolveRoute } from "@automation-excellence/ui/site-routing";
+import "../../../../../brand-kit/automex/styles/fonts.css";
+import "../../../../../brand-kit/automex/styles/tokens.css";
+import { siteConfig } from "../../i18n/locales";
+import { getBackend } from "../../server/api";
+
+const route = await resolveRoute(siteConfig, Astro.params.locale, Astro.url, getBackend);
+if (route instanceof Response) return route;
+Astro.response.status = route.status;
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+<SiteLayout config={siteConfig} route={route} />

@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** FE-01 complete for both public sites. FE-02 is in progress.
+**Status** FE-01 and FE-03 complete for both public sites. The remaining FE-02 design references are in progress.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -90,14 +90,18 @@ Keep the current logo and header controls. Open the mobile navigation below the 
 
 ## 3. FE-03 — Build the shared layout and locale routing
 
-**Status** Planned. **Requirements** §1, ADM-05, API-01. **Depends on** FE-01, relevant FE-02 references, and BE-05 for live integration.
+**Status** Complete and ready for implementation review. The Owner approved the FE-02.3 navigation designs. **Requirements** §1, ADM-05, API-01, API-02. **Depends on** FE-01, the [approved Home navigation and footer references](../../designs/public-website/README.md#current-home-assets), and BE-05 for content and locale resolution.
 
 Build each brand's header, responsive menu, footer, and site layout. Load the brand tokens, licensed fonts, appropriate logos, favicon, and touch icon. Keep reusable components styled with CSS Modules and logical properties. Use CMS navigation links and frontend message files for interface labels. Build Infinity's switcher from the current page's published alternatives.
+
+Add locale routing and a shared foundation that can render a published page title and available introductory content inside the layout. Use a simple localized error state for missing content or upstream failure. Proxy the CMS logo through the site's authorized image route and show the brand-kit logo as the fallback. FE-04 through FE-08 cover the designed page bodies, full media support, and launch SEO and error states.
 
 **Acceptance checks**
 
 - Verify Automex root redirects to `/en/` and Infinity root redirects to `/prs/`. Check Infinity `/prs/`, `/ps/`, and `/en/` for document language, direction, and fonts. A missing translation stays out of the switcher and returns 404 at its direct URL.
 - Operate menus, switcher, and skip link by keyboard at mobile and desktop widths. Check visible focus, closing behavior, contact text direction, logo treatment, and live same-site links.
+
+**Review** [FE-03 verification record](../../progress/frontend/v1-development.md#2026-12-01--fe-03--complete-and-ready-for-review).
 
 ## 4. FE-04 — Build both Home pages
 

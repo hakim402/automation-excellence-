@@ -1,0 +1,32 @@
+.header { position: relative; z-index: 2; border-block-end: 1px solid var(--color-border); background: var(--color-canvas); }
+:global([data-brand="automex"]) .header { border-color: transparent; background: var(--color-surface); }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; inline-size: min(100% - 36px, 1304px); min-block-size: 88px; margin-inline: auto; }
+.logo { display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; inline-size: min(100%, 162px); }
+:global([data-brand="infinity"]) .logo { inline-size: min(100%, 181px); }
+.logo img { display: block; inline-size: 100%; max-block-size: 44px; object-fit: contain; object-position: center; }
+.actions { display: flex; align-items: center; justify-self: end; grid-column: 3; gap: 10px; }
+.desktop { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 clamp(16px, 2.2vw, 32px); max-inline-size: min(54vw, 760px); }
+.desktop a { display: inline-flex; align-items: center; gap: 7px; min-block-size: 44px; color: var(--color-heading); font-size: 14px; font-weight: var(--font-weight-action); text-align: start; }
+.desktop a:dir(rtl) { font-size: 19px; }
+.desktop a[aria-current="page"]::before, .mobileLinks a[aria-current="page"] span::before { content: ""; flex: 0 0 5px; inline-size: 5px; block-size: 5px; border-radius: 50%; background: var(--color-action); }
+.quote { display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: 9px; color: var(--color-on-action); background: var(--color-action); font-weight: var(--font-weight-action); font-size: 14px; }
+.quote:dir(rtl) { font-size: 18px; }
+:global([data-brand="automex"]) .desktopQuote { background: var(--color-canvas); border-color: var(--color-border); color: var(--color-brand); }
+.quote:hover { background: var(--color-action-hover); }
+.menuButton, .mobile { display: none; }
+@media (max-width: 900px) {
+  .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; min-block-size: 67px; }
+  .actions { grid-column: 2; gap: 8px; }
+  .logo { inline-size: min(100%, 145px); }
+  :global([data-brand="infinity"]) .logo { inline-size: min(100%, 160px); }
+  .desktop, .desktopQuote { display: none; }
+  .menuButton { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-brand); background: var(--color-canvas); cursor: pointer; }
+  .menuButton[aria-expanded="true"] { border-color: var(--color-focus); background: var(--color-surface); }
+  .mobile { display: block; inline-size: min(100% - 36px, 510px); margin: 0 auto 12px; padding: 8px; border: 1px solid var(--color-border); border-radius: 15px; background: var(--color-canvas); box-shadow: 0 4px 12px #102c580a; }
+  .mobileLinks { display: grid; gap: 1px; }
+  .mobileLinks a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 48px; padding: 8px 12px; border-radius: 8px; color: var(--color-heading); font-size: var(--font-size-control); font-weight: var(--font-weight-action); }
+  .mobileLinks a:hover, .mobileLinks a[aria-current="page"] { background: var(--color-surface); }
+  .mobileLinks a[aria-current="page"] span { display: flex; align-items: center; gap: 8px; }
+  .mobileLinks a:focus-visible { outline-offset: -2px; }
+  .mobile .quote { display: flex; justify-content: space-between; min-block-size: 48px; margin-block-start: 8px; }
+}

@@ -1,0 +1,85 @@
+---
+import type { Link } from "@automation-excellence/api-contract/content";
+import SiteHeader from "../navigation/SiteHeader.astro";
+import { scopedPath, supportedLocale } from "./routing";
+import type { ContentRoute, SiteConfig } from "./types";
+import styles from "./SiteLayout.module.css";
+
+interface Props {
+  config: SiteConfig;
+  route: ContentRoute;
+}
+
+const { config, route } = Astro.props;
+const { locale, status, site, page } = route;
+const labels = config.labels[locale] ?? config.labels.en;
+const direction = locale === "en" ? "ltr" : "rtl";
+const siteName = site?.siteName || config.name;
+const logoPath = site?.logo?.url;
+const logo = logoPath && /^\/media\/[A-Za-z0-9_.-]+\/$/.test(logoPath) ? `${logoPath}?locale=${locale}` : config.logo;
+const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
+const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
+const privacyPath = `/${locale}/privacy/`;
+const footerNav = footerLinks.filter(link => link.path !== privacyPath);
+const privacy = footerLinks.find(link => link.path === privacyPath);
+const alternates = page?.alternates.filter(alternate =>
+  alternate.locale !== locale && supportedLocale(config, alternate.locale) && scopedPath(alternate.path, alternate.locale),
+) ?? [];
+
+const contactPath = `/${locale}/contact/` as const;
+const homeActions = page?.type === "home" ? [page.content.contact.action, page.content.hero.action] : [];
+const homeQuote = homeActions.find(action => action?.path === contactPath);
+const hasContact = homeQuote || [...headerLinks, ...footerLinks].some(link => link.path === contactPath);
+const quote: Link | undefined = hasContact ? { label: homeQuote?.label || labels.quote, path: contactPath } : undefined;
+const navigation = quote ? headerLinks.filter(link => link.path !== quote.path || link.label !== quote.label) : headerLinks;
+const homeHeading = page?.type === "home" ? page.content.hero.heading : undefined;
+const heading = homeHeading || page?.title || (status === 404 ? labels.notFound : labels.unavailable);
+const title = page?.seo.title || site?.seoDefaults.title || heading;
+const description = page?.seo.description || site?.seoDefaults.description;
+const phone = site?.publicPhone?.trim();
+const phoneTarget = phone?.replace(/[\s().-]/g, "");
+const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneTarget}` : undefined;
+---
+<!doctype html>
+<html lang={locale} dir={direction} data-brand={config.brand}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title === siteName ? title : `${title} · ${siteName}`}</title>
+    {description && status === 200 && <meta name="description" content={description} />}
+    {status !== 200 && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class={styles.skip} href="#main-content">{labels.skip}</a>
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={logo} links={navigation} quote={quote} alternates={alternates} />
+    <main id="main-content" tabindex="-1" class={styles.content}>
+      <div class={styles.wrap}>
+        <h1>{heading}</h1>
+        {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}
+        {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
+        {status !== 200 && <a class={styles.returnHome} href={`/${locale}/`}>{labels.home}</a>}
+      </div>
+    </main>
+    <footer class={styles.footer}>
+      <div class:list={[styles.wrap, styles.footerMain]}>
+        <div>
+          <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}><img src={logo} alt={siteName} /></a>
+          <p class={styles.footerSummary}>{labels.footerSummary}</p>
+          {(site?.publicEmail || phone) && <address class={styles.contacts}>
+            {site?.publicEmail && <a href={`mailto:${site.publicEmail}`}><bdi dir="ltr">{site.publicEmail}</bdi></a>}
+            {phone && (phoneLink ? <a href={phoneLink}><bdi dir="ltr">{phone}</bdi></a> : <bdi dir="ltr">{phone}</bdi>)}
+          </address>}
+        </div>
+        {footerNav.length > 0 && <nav class={styles.footerLinks} aria-label={labels.footerLinks}>
+          {footerNav.map(link => <a href={link.path} aria-current={link.path === page?.path ? "page" : undefined}>{link.label}</a>)}
+        </nav>}
+      </div>
+      <div class:list={[styles.wrap, styles.footerEnd]}>
+        <small><bdi>© {new Date().getFullYear()} {siteName}</bdi></small>
+        {privacy && <a href={privacy.path} aria-current={privacy.path === page?.path ? "page" : undefined}>{privacy.label}</a>}
+      </div>
+    </footer>
+  </body>
+</html>

@@ -2,5 +2,16 @@
   "name": "@automation-excellence/ui",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    "./site-layout": "./src/site/SiteLayout.astro",
+    "./site-routing": "./src/site/routing.ts",
+    "./site-types": "./src/site/types.ts"
+  },
+  "dependencies": {
+    "@automation-excellence/api-contract": "0.0.0"
+  },
+  "peerDependencies": {
+    "astro": "^6.4.8"
+  }
 }

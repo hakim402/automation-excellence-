@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/node": "^10.1.4",
     "@automation-excellence/api-contract": "0.0.0",
+    "@automation-excellence/ui": "0.0.0",
     "astro": "^6.4.8"
   },
   "devDependencies": {

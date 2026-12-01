@@ -1,34 +1,5 @@
 ---
-import { BackendApiError } from "@automation-excellence/api-contract/server";
-import { getBackend } from "../server/api";
+import { siteConfig } from "../i18n/locales";
 
-let title = "Automex";
-let available = false;
-try {
-  const site = await getBackend().getSite("en");
-  if (site?.locale === "en" && site.direction === "ltr" && typeof site.siteName === "string") {
-    title = site.siteName;
-    available = true;
-  }
-} catch (error) {
-  if (!(error instanceof BackendApiError)) throw error;
-}
-
-Astro.response.status = available ? 200 : 503;
-Astro.response.headers.set("Cache-Control", "no-store");
-Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+return Astro.redirect(`/${siteConfig.defaultLocale}/${Astro.url.search}`, 301);
 ---
-<!doctype html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      {!available && <p>Temporarily unavailable.</p>}
-    </main>
-  </body>
-</html>

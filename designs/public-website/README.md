@@ -34,6 +34,7 @@ This inventory applies to both brands. Design each page for the brand's audience
 | **Privacy** | `/{locale}/privacy/` | `privacy/` | A readable privacy notice layout and a contact path for privacy questions. |
 | **Page Not Found** | HTTP 404 | `errors/404/` | A short explanation and a way back to Home or Services. |
 | **Server Error** | HTTP 500 | `errors/500/` | A short error message and a recovery action. |
+| **Temporarily Unavailable** | HTTP 503 | `errors/503/` | A short localized message inside the site layout. Reuse the same typography and spacing as Page Not Found. |
 
 Reuse the service-page layout for all six categories. Use Digital Marketing to establish the featured-video version and Cybersecurity to establish a version without featured media. Reuse the capability layout for other published capabilities. A capability with no approved demo still has its details and quote action.
 

@@ -1,0 +1,30 @@
+import type { Brand, Locale, Page } from "@automation-excellence/api-contract/content";
+import type { Site } from "@automation-excellence/api-contract/site";
+
+export interface InterfaceMessages {
+  skip: string;
+  navigation: string;
+  footerLinks: string;
+  openMenu: string;
+  closeMenu: string;
+  languages: string;
+  changeLanguage: string;
+  quote: string;
+  home: string;
+  notFound: string;
+  unavailable: string;
+  footerSummary: string;
+}
+
+export interface SiteConfig {
+  brand: Brand;
+  name: string;
+  defaultLocale: Locale;
+  labels: Partial<Record<Locale, InterfaceMessages>> & { en: InterfaceMessages };
+  logo: string;
+}
+
+export type ContentRoute = {
+  locale: Locale;
+  site?: Site;
+} & ({ status: 200; page: Page } | { status: 404 | 503; page?: never });

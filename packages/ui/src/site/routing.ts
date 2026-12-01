@@ -1,0 +1,80 @@
+import type { Locale, Path } from "@automation-excellence/api-contract/content";
+import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
+import type { ContentRoute, SiteConfig } from "./types";
+
+type GetBackend = () => ReturnType<typeof createBackendClient>;
+const publicPath = /^\/(?:[\p{L}\p{N}_-]+\/)+$/u;
+const mediaReference = /^[A-Za-z0-9_.-]{1,100}$/;
+const imageTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+export function supportedLocale(config: SiteConfig, locale: string | undefined): locale is Locale {
+  return locale !== undefined && Object.hasOwn(config.labels, locale);
+}
+
+export function scopedPath(path: unknown, locale: Locale): path is Path {
+  return typeof path === "string" && path.startsWith(`/${locale}/`) && publicPath.test(path) && new TextEncoder().encode(path).length <= 2000;
+}
+
+function requestedPath(raw: string, locale: Locale) {
+  if (raw.length > 6000 || /%2f/i.test(raw)) return undefined;
+  try {
+    const decoded = decodeURIComponent(raw);
+    const path = decoded.endsWith("/") ? decoded : `${decoded}/`;
+    return scopedPath(path, locale) ? path : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function resolveRoute(config: SiteConfig, localeParam: string | undefined, url: URL, getBackend: GetBackend): Promise<ContentRoute | Response> {
+  if (!supportedLocale(config, localeParam)) return { status: 404, locale: config.defaultLocale };
+  const locale = localeParam;
+  const path = requestedPath(url.pathname, locale);
+  if (!path) return { status: 404, locale };
+
+  try {
+    const backend = getBackend();
+    const [settings, content] = await Promise.allSettled([backend.getSite(locale), backend.getPage(locale, path)]);
+    if (settings.status === "rejected" && !(settings.reason instanceof BackendApiError)) throw settings.reason;
+    const site = settings.status === "fulfilled" && settings.value?.locale === locale ? settings.value : undefined;
+
+    if (content.status === "rejected") {
+      if (!(content.reason instanceof BackendApiError)) throw content.reason;
+      return { status: content.reason.status === 404 ? 404 : 503, locale, site };
+    }
+    const result = content.value;
+    if (result?.kind === "redirect" && scopedPath(result.to, locale)) {
+      const target = new URL(result.to, url);
+      return new Response(null, { status: 301, headers: { Location: target.pathname + url.search, "Cache-Control": "no-store" } });
+    }
+    if (site && result?.kind === "page" && result.page?.locale === locale && scopedPath(result.page.path, locale)) {
+      return { status: 200, locale, site, page: result.page };
+    }
+    return { status: 503, locale };
+  } catch (error) {
+    if (!(error instanceof BackendApiError)) throw error;
+    return { status: 503, locale };
+  }
+}
+
+export async function serveImage(config: SiteConfig, url: URL, reference: string | undefined, method: "GET" | "HEAD", getBackend: GetBackend) {
+  const locale = url.searchParams.get("locale") ?? undefined;
+  const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  if (!supportedLocale(config, locale) || !reference || !mediaReference.test(reference) || reference === "." || reference === "..") {
+    return new Response(null, { status: 404, headers });
+  }
+
+  try {
+    const upstream = await getBackend().getImage(locale, reference, method);
+    const type = upstream.headers.get("Content-Type") ?? "";
+    if (!imageTypes.has(type)) {
+      await upstream.body?.cancel();
+      return new Response(null, { status: 404, headers });
+    }
+    headers.set("Content-Type", type);
+    return new Response(method === "GET" ? upstream.body : null, { status: 200, headers });
+  } catch (error) {
+    if (!(error instanceof BackendApiError)) throw error;
+    return new Response(null, { status: error.status === 404 ? 404 : 503, headers });
+  }
+}

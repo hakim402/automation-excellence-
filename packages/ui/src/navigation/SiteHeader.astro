@@ -1,0 +1,88 @@
+---
+import type { Alternate, Link, Locale, Path } from "@automation-excellence/api-contract/content";
+import type { InterfaceMessages } from "../site/types";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import NavigationIcon from "./NavigationIcon.astro";
+import styles from "./SiteHeader.module.css";
+
+interface Props {
+  locale: Locale;
+  path?: Path;
+  labels: InterfaceMessages;
+  siteName: string;
+  logo: string;
+  links: Link[];
+  quote?: Link;
+  alternates: Alternate[];
+}
+
+const { locale, path, labels, siteName, logo, links, quote, alternates } = Astro.props;
+const canOpenMenu = links.length > 0 || quote !== undefined;
+---
+<header class={styles.header} data-site-header>
+  <div class={styles.bar}>
+    <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}>
+      <img src={logo} alt={siteName} />
+    </a>
+    {links.length > 0 && (
+      <nav class={styles.desktop} aria-label={labels.navigation}>
+        {links.map(link => <a href={link.path} aria-current={path === link.path ? "page" : undefined}>{link.label}</a>)}
+      </nav>
+    )}
+    <div class={styles.actions}>
+      {alternates.length > 0 && <LanguageSwitcher locale={locale} alternates={alternates} labels={labels} />}
+      {quote && <a class:list={[styles.quote, styles.desktopQuote]} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
+      {canOpenMenu && <button type="button" class={styles.menuButton} data-site-disclosure data-open-label={labels.openMenu} data-close-label={labels.closeMenu} aria-expanded="false" aria-controls="site-mobile-panel" aria-label={labels.openMenu}><NavigationIcon name="menu" /></button>}
+    </div>
+  </div>
+  {canOpenMenu && (
+    <nav id="site-mobile-panel" class={styles.mobile} aria-label={labels.navigation} hidden>
+      <div class={styles.mobileLinks}>
+        {links.map(link => (
+          <a href={link.path} aria-current={path === link.path ? "page" : undefined}>
+            <span>{link.label}</span>{path !== link.path && <NavigationIcon name="chevron" />}
+          </a>
+        ))}
+      </div>
+      {quote && <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
+    </nav>
+  )}
+</header>
+
+<script>
+  for (const header of document.querySelectorAll("[data-site-header]")) {
+    const controls = Array.from(header.querySelectorAll<HTMLButtonElement>("[data-site-disclosure]"));
+    let active: HTMLButtonElement | undefined;
+
+    function setOpen(next?: HTMLButtonElement) {
+      for (const button of controls) {
+        const open = button === next;
+        const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
+        const label = open ? button.dataset.closeLabel : button.dataset.openLabel;
+        if (label) button.setAttribute("aria-label", label);
+      }
+      active = next;
+    }
+
+    for (const button of controls) {
+      button.addEventListener("click", () => setOpen(active === button ? undefined : button));
+    }
+    function closeOutside(event: Event) {
+      if (!active || !(event.target instanceof Node)) return;
+      const panel = document.getElementById(active.getAttribute("aria-controls") ?? "");
+      if (!active.contains(event.target) && !panel?.contains(event.target)) setOpen();
+    }
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !active) return;
+      event.preventDefault();
+      const trigger = active;
+      setOpen();
+      trigger.focus();
+    });
+    matchMedia("(max-width: 900px)").addEventListener("change", () => setOpen());
+  }
+</script>
