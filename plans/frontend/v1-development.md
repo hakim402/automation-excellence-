@@ -187,6 +187,8 @@ Carry the Services card surfaces and interaction styling into Featured Work. Rem
 
 - Verify card and arrow borders, hover, keyboard focus, published links, and the mobile stack. Confirm that Infinity retains its Featured Work appearance.
 
+**Infinity follow-up.** Apply the shared Featured Work card and link styling to Dari, Pashto, and English. Retain Infinity's original card gradient and replace the title dot with a cyan dash. Verify arrow direction and case study links in all three locales.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.

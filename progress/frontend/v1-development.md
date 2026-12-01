@@ -128,3 +128,8 @@
 - Matched the [Automex Featured Work cards](../../plans/frontend/v1-development.md#fe-045--refine-the-automex-home-featured-work-cards) to Services with borderless surfaces, soft navy shadows, and red arrow feedback. The section action is a text-and-arrow link. Published covers, demo titles, summaries, and destinations persist.
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight Automex widths from 320 to 2560 px and all three Infinity locales at mobile and desktop widths using the published Wagtail snapshot. Verified image loading, card layout and hover, visible keyboard focus, and the two case studies and directory destinations at 390 and 1440 px. Reviewed mobile and desktop captures.
 - [Local Automex Featured Work preview](http://127.0.0.1:4341/en/#home-work).
+
+## 2026-12-01 · FE-04.5 · Infinity Featured Work cards
+
+- Shared the [Featured Work card and link styling](../../plans/frontend/v1-development.md#fe-045--refine-the-automex-home-featured-work-cards) with Infinity. Preserved its original ice-blue gradient, removed card and arrow borders, and replaced the title dot with a cyan dash.
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium verified eight viewport widths from 320 to 2560 px for all four brand and locale combinations using the published Wagtail snapshot. Reviewed Dari captures at 390 and 1440 px and checked the gradient, dash, cover loading, RTL card and arrow order, keyboard focus, and the three work destinations per locale on mobile and desktop.
