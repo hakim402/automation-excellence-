@@ -99,6 +99,8 @@ Render only backend-sanitized `bodyHtml` as HTML. Render headings, labels, summa
 
 Service keys are stable data keys. Service URLs and capability URLs come from published paths. Use the opaque `capabilityRef` from the API for preselection.
 
+The shared Astro detail template links each capability title to its published path. A capability with `hasDemo: true` also gets a work link to `#work-examples` on that path. The destination renders that section only when its current response contains demo media. Service and capability quote links carry the [preselection query](#preselect-a-service-or-capability) to Contact.
+
 | Key | Service |
 |---|---|
 | `web` | Website & Web Services |

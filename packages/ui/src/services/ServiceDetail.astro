@@ -1,0 +1,91 @@
+---
+import type { Link } from "@automation-excellence/api-contract/content";
+import cards from "../cards/Card.module.css";
+import QuotePanel from "../contact/QuotePanel.astro";
+import MediaFigure from "../media/MediaFigure.astro";
+import NavigationIcon from "../navigation/NavigationIcon.astro";
+import { scopedMediaUrl, scopedPath } from "../site/routing";
+import type { InterfaceMessages } from "../site/types";
+import directoryStyles from "./ServicesDirectory.module.css";
+import { serviceParent, type ServiceDetailPage } from "./service-routing";
+import styles from "./ServiceDetail.module.css";
+
+interface Props {
+  page: ServiceDetailPage;
+  labels: InterfaceMessages;
+  contact: Link;
+  quoteQuery: URLSearchParams;
+}
+
+const { page, labels, contact, quoteQuery } = Astro.props;
+const { locale, title } = page;
+const parentPath = serviceParent(page);
+const lead = page.type === "service" ? page.content.goal : page.content.summary;
+const featured = page.type === "service" && page.content.featuredVideo;
+const video = featured && featured.kind === "video" && scopedMediaUrl(featured.url, locale) ? featured : null;
+const capabilities = page.type === "service"
+  ? page.content.capabilities.filter(item => scopedPath(item.path, locale))
+  : [];
+const demos = page.type === "capability"
+  ? page.content.demos.map(demo => ({
+    ...demo,
+    media: demo.media.filter(media => scopedMediaUrl(media.url, locale)),
+  })).filter(demo => demo.media.length)
+  : [];
+const quote = { heading: labels.discussProject, summary: "", action: contact, media: null };
+---
+<article class={styles.detail} aria-labelledby="service-heading">
+  <header class:list={[directoryStyles.wrap, styles.introduction, { [styles.withVideo]: video }]}>
+    <div>
+      {parentPath && <a class={styles.back} href={parentPath}><NavigationIcon name="back" />{page.type === "service" ? labels.backToServices : labels.backToService}</a>}
+      <div class={directoryStyles.heading}>
+        <h1 id="service-heading">{title}</h1>
+        {lead && <p class={styles.lead}>{lead}</p>}
+        {page.content.bodyHtml && <div class:list={[directoryStyles.intro, styles.body]} set:html={page.content.bodyHtml} />}
+      </div>
+    </div>
+    {video && <div class={styles.featured}><MediaFigure media={video} locale={locale} /></div>}
+  </header>
+
+  {capabilities.length > 0 && (
+    <section class={styles.section} aria-labelledby="capabilities-heading">
+      <div class={directoryStyles.wrap}>
+        <h2 id="capabilities-heading" class={styles.sectionHeading}>{labels.capabilities}</h2>
+        <ul class={styles.capabilities} role="list">
+          {capabilities.map(item => (
+            <li class:list={[cards.surface, styles.capability]}>
+              <h3>
+                <a class:list={[cards.link, styles.cardLink]} href={item.path}>
+                  {item.title}
+                  <span class={cards.cardArrow}><NavigationIcon name="arrow" /></span>
+                </a>
+              </h3>
+              {item.summary && <p>{item.summary}</p>}
+              {item.hasDemo && <a class={styles.workLink} href={`${item.path}#work-examples`} aria-label={`${labels.viewWork} · ${item.title}`}>{labels.viewWork}<NavigationIcon name="arrow" /></a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {demos.length > 0 && (
+    <section class={styles.section} aria-labelledby="work-examples">
+      <div class={directoryStyles.wrap}>
+        <h2 class={styles.sectionHeading} id="work-examples">{labels.workExamples}</h2>
+        <div class={styles.demos}>
+          {demos.map(demo => (
+            <div class:list={[cards.surface, styles.demo]}>
+              {demo.caption && <h3>{demo.caption}</h3>}
+              {demo.description && <p>{demo.description}</p>}
+              <div class:list={[styles.gallery, { [styles.multiple]: demo.media.length > 1 }]}>
+                {demo.media.map(media => <MediaFigure media={media} locale={locale} hideImageCaption />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</article>
+<QuotePanel contact={quote} locale={locale} headingFallback={labels.homeContact} actionQuery={quoteQuery} />

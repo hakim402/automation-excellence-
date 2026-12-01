@@ -41,7 +41,7 @@ apps/<brand>/
     └── server/api.ts               Brand-scoped client and server-only settings
 ~~~
 
-The localized route imports brand fonts and tokens, calls the shared route resolver, and passes the result to the shared layout. Home and the Services directory use dedicated renderers. Service detail, capabilities, and the remaining published page types use the basic CMS content layout pending their template work in FE-05 and FE-06. Add these renderers through the localized route so they keep the same brand, locale, and alias resolution. The [public design inventory](../designs/public-website/README.md#page-inventory) lists the visitor-facing URLs. [Frontend plan](../plans/frontend/v1-development.md)
+The localized route imports brand fonts and tokens, calls the shared route resolver, and passes the result to the shared layout. Home, the Services directory, service detail, and capabilities use dedicated renderers. The remaining published page types use the basic CMS content layout pending their template work in FE-06. Add these renderers through the localized route so they keep the same brand, locale, and alias resolution. The [public design inventory](../designs/public-website/README.md#page-inventory) lists the visitor-facing URLs. [Frontend plan](../plans/frontend/v1-development.md)
 
 Contact submission, draft previews, sitemap, robots rules, and dedicated error templates are planned in FE-07–FE-09. Keep separate endpoints where the feature needs a distinct HTTP method, response format, or access boundary.
 
@@ -60,6 +60,8 @@ packages/
 │   │   └── HomePage.module.css     Home layout and section styles
 │   ├── services/
 │   │   ├── ServicesDirectory.astro Published introduction and ordered service list
+│   │   ├── ServiceDetail.astro     Service and capability content, media, and quote action
+│   │   ├── service-routing.ts      Published parent path and quote preselection query
 │   │   └── ServiceGrid.astro       Service cards shared with Home
 │   ├── cards/Card.module.css       Shared card and arrow styles
 │   ├── contact/QuotePanel.astro    Published Home Contact panel shared with the directory

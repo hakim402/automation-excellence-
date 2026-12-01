@@ -13,5 +13,11 @@
   "homeContact": "Request a quote",
   "notFound": "Page not found",
   "unavailable": "Temporarily unavailable",
-  "footerSummary": "Technology services for businesses and organizations in Afghanistan."
+  "footerSummary": "Technology services for businesses and organizations in Afghanistan.",
+  "capabilities": "Capabilities",
+  "viewWork": "View work",
+  "workExamples": "Work examples",
+  "backToServices": "Back to services",
+  "backToService": "Back to service",
+  "discussProject": "Tell us about your project"
 }

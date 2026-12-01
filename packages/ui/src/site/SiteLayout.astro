@@ -1,7 +1,9 @@
 ---
 import type { Link } from "@automation-excellence/api-contract/content";
 import SiteHeader from "../navigation/SiteHeader.astro";
+import ServiceDetail from "../services/ServiceDetail.astro";
 import ServicesDirectory from "../services/ServicesDirectory.astro";
+import { serviceQuoteQuery } from "../services/service-routing";
 import { scopedMediaUrl, scopedPath, supportedLocale } from "./routing";
 import type { ContentRoute, SiteConfig } from "./types";
 import styles from "./SiteLayout.module.css";
@@ -13,7 +15,8 @@ interface Props {
 
 const { config, route } = Astro.props;
 const { locale, status, site, page } = route;
-const hasCustomContent = Astro.slots.has("default") || page?.type === "services";
+const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
+const hasCustomContent = Astro.slots.has("default") || page?.type === "services" || detailPage !== undefined;
 const labels = config.labels[locale] ?? config.labels.en;
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
@@ -33,8 +36,12 @@ const contactPath = `/${locale}/contact/` as const;
 const homeActions = page?.type === "home" ? [page.content.contact.action, page.content.hero.action] : [];
 const homeQuote = homeActions.find(action => action?.path === contactPath);
 const hasContact = homeQuote || [...headerLinks, ...footerLinks].some(link => link.path === contactPath);
-const quote: Link | undefined = hasContact ? { label: homeQuote?.label || labels.quote, path: contactPath } : undefined;
-const navigation = quote ? headerLinks.filter(link => link.path !== quote.path || link.label !== quote.label) : headerLinks;
+const contact: Link = { label: homeQuote?.label || labels.quote, path: contactPath };
+const detailLinks = detailPage ? { page: detailPage, query: serviceQuoteQuery(detailPage) } : undefined;
+const quote: Link | undefined = hasContact
+  ? detailLinks ? { ...contact, path: `${contactPath}?${detailLinks.query}` } : contact
+  : undefined;
+const navigation = quote ? headerLinks.filter(link => link.path !== contact.path || link.label !== contact.label) : headerLinks;
 const homeHeading = page?.type === "home" ? page.content.hero.heading : undefined;
 const heading = homeHeading || page?.title || (status === 404 ? labels.notFound : labels.unavailable);
 const title = page?.seo.title || site?.seoDefaults.title || heading;
@@ -56,10 +63,12 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} minimalLanguageSwitcher={heroHeader || page?.type === "services"} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
       {Astro.slots.has("default") ? <slot /> : page?.type === "services" ? (
         <ServicesDirectory page={page} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
+      ) : detailLinks ? (
+        <ServiceDetail page={detailLinks.page} labels={labels} contact={contact} quoteQuery={detailLinks.query} />
       ) : <div class={styles.wrap}>
         <h1>{heading}</h1>
         {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}

@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** FE-01, FE-03, FE-04, and the FE-05.1 Services directory are complete for both public sites. The running Home pages are the design reference for new frontend work. Service detail, capabilities, and their media checks remain under FE-05. The remaining FE-02 references are in progress.
+**Status** FE-01, FE-03, FE-04, and the FE-05 Services directory, service detail, and capability templates are implemented for both public sites. FE-05 still tracks published video and Wagtail publication checks. The running Home pages are the design reference for new frontend work.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -254,11 +254,18 @@ Build a directory and reusable main-service template for Website & Web Services,
 
 **Acceptance checks** Verify published copy, service order and links, and the quote destination in all four previews. Check keyboard navigation, responsive grid columns, and RTL direction. Verify the Home cards and quote panel after extraction and run both frontend builds and checks.
 
+### FE-05.2 — Implement service and capability pages
+
+**Status** Implemented and ready for Owner review. See the [verification record](../../progress/frontend/v1-development.md#2026-12-01--fe-052--implemented-service-and-capability-pages). The Owner approved the directory and authorized service and capability implementation. Covers Automex English and Infinity Dari, Pashto, and English under [SVC-01 through SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). Reuses the standard shell, headings, cards, media, and quote panel using the [detail layout reference](../../designs/public-website/README.md#service-and-capability-layouts) and the [published API](../../packages/api-contract/FRONTEND-INTEGRATION.md#3-resolve-and-render-pages).
+
+Render the service goal, sanitized rich text, approved featured video, and ordered capability links. Render the capability summary, rich text, and approved demo groups. Hide empty media sections. Both pages link to Contact with the current canonical path and stable selection values. FE-07 owns applying that selection in the form.
+
+**Acceptance checks** Follow directory, capability, demo, and Contact links in the running locales. Verify videos and images through the existing same-origin media route. Check mobile and desktop layout, keyboard use, translated links, and RTL order. If published content lacks an example, use a fixture to exercise the matching frontend state and record the live gap.
+
 ### Remaining FE-05 acceptance checks
 
-- With staging content for all six categories, every live directory entry opens a service page with its goal, capabilities in published order, and a quote action. An unpublished capability and its direct URL disappear only in the affected brand and locale.
-- Play the featured video on Digital Marketing & SEO, open the SEO work link to view its approved examples, and play the demo on Video Marketing. Verify alt text, captions, and mobile playback, including seeking. After unpublishing a placement, confirm its direct asset link stops serving.
-- Check a Cybersecurity service page with no featured video and a capability with no approved demo. Both still explain the offer and lead to Contact. The capability omits the empty media section.
+- Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
+- Once Digital Marketing & SEO and Video Marketing have approved published videos, verify the featured and demo players with the real posters and captions, including mobile playback and seeking. After unpublishing an approved placement in a test environment, confirm its direct asset link stops serving.
 
 ## 6. FE-06 — Build Work, About, Contact content, and Privacy
 

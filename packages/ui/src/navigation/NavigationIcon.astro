@@ -1,11 +1,11 @@
 ---
 interface Props {
-  name: "menu" | "globe" | "arrow" | "chevron" | "down" | "check";
+  name: "menu" | "globe" | "arrow" | "back" | "chevron" | "down" | "check";
 }
 
 const { name } = Astro.props;
 ---
-<span class:list={["icon", name]} aria-hidden="true"></span>
+<span class:list={["icon", name, { arrow: name === "back" }]} aria-hidden="true"></span>
 
 <style>
   .icon { position: relative; display: inline-block; flex: 0 0 16px; inline-size: 16px; block-size: 16px; }
@@ -19,7 +19,8 @@ const { name } = Astro.props;
   .arrow::after, .chevron::before, .down::before {
     top: 5px; right: 4px; inline-size: 5px; block-size: 5px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg);
   }
-  .arrow:dir(rtl), .chevron:dir(rtl) { transform: scaleX(-1); }
+  .arrow:dir(rtl), .chevron:dir(rtl), .back:dir(ltr) { transform: scaleX(-1); }
+  .back:dir(rtl) { transform: none; }
   .down::before { top: 3px; transform: rotate(135deg); }
   :global([aria-expanded="true"]) .down::before { top: 7px; transform: rotate(-45deg); }
   .check::before { top: 2px; left: 6px; inline-size: 5px; block-size: 9px; border-bottom: 1.6px solid; border-right: 1.6px solid; transform: rotate(40deg); }

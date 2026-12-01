@@ -14,6 +14,12 @@ export interface InterfaceMessages {
   homeServices: string;
   homeWork: string;
   homeContact: string;
+  capabilities: string;
+  viewWork: string;
+  workExamples: string;
+  backToServices: string;
+  backToService: string;
+  discussProject: string;
   notFound: string;
   unavailable: string;
   footerSummary: string;

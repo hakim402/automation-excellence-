@@ -73,6 +73,20 @@ The directory uses the published Services introduction, Home service cards in pu
 | Infinity · Pashto | [Desktop](infinity/services/01-services-directory-ps.png) | [Mobile](infinity/services/01-services-directory-mobile-ps.png) |
 | Infinity · English | [Desktop](infinity/services/01-services-directory-en.png) | [Mobile](infinity/services/01-services-directory-mobile-en.png) |
 
+## Service and capability layouts
+
+Use the approved Services directory for the standard header, footer, heading dash, type scale, gutters, and inset Contact panel. The layout below applies to both brands and all four brand and language combinations.
+
+| Order | Service detail | Capability detail |
+|---|---|---|
+| Introduction | Published title, service goal, and readable rich text. Put the featured player beside the introduction on wide screens and below it on mobile. | Published title, capability summary, and readable rich text. |
+| Main section | Published capability cards in CMS order. The title opens the detail page. When approved demos exist, show a separate text link to the work on that page. | Approved demos grouped by example, with each published caption and optional description above its media. Stack media on mobile. |
+| Contact | Shared Home panel with a localized quote action that carries the service. | The same panel carries the service and capability. |
+
+Use a back link to the published parent above each heading. Keep titles and directional icons aligned to the reading direction. Omit the featured player or gallery when the published response has no eligible media. Keep approved video captions, caption tracks, posters, and demo labels. Hide individual image captions where the demo label already identifies the example.
+
+Digital Marketing & SEO, Cybersecurity, SEO, and Video Marketing remain the representative routes in the [page inventory](#page-inventory). The layout also covers the other published services and capabilities through the same templates.
+
 ## How to save mockups
 
 1. Create or reuse the page folder under `designs/public-website/automex/` or `designs/public-website/infinity/`. Follow the inventory paths for nested service, capability, and case study pages.
