@@ -75,15 +75,16 @@ The directory uses the published Services introduction, Home service cards in pu
 
 ## Service and capability layouts
 
-Use the approved Services directory for the standard header, footer, heading dash, type scale, gutters, and inset Contact panel. The layout below applies to both brands and all four brand and language combinations.
+Use the approved Services directory for the standard header, footer, accent dash, and gutters. Use the Home artwork and palette for the fallback hero. The layout applies to both brands and all four brand and language combinations.
 
 | Order | Service detail | Capability detail |
 |---|---|---|
-| Introduction | Published title, service goal, and readable rich text. Put the featured player beside the introduction on wide screens and below it on mobile. | Published title, capability summary, and readable rich text. |
-| Main section | Published capability cards in CMS order. The title opens the detail page. When approved demos exist, show a separate text link to the work on that page. | Approved demos grouped by example, with each published caption and optional description above its media. Stack media on mobile. |
+| Hero | Use the published title and goal. Use a full-width image with a text scrim, a full-width player with the title above its controls, or the brand's Home artwork on the fallback surface. | Use the same hero with the capability title, summary, and published hero media when available. |
+| Overview | Set the published rich text in a readable column beneath the hero. | Show the capability description under the hero. |
+| Main section | Use full capability sections in CMS order. Split image sections on wide screens, let video span its section, and stack everything on mobile. Give each section a detail action and include a direct gallery link when work is published. | Group approved media by example and preserve the published caption and description. Give single assets room to fill the gallery and stack mixed media on mobile. |
 | Contact | Shared Home panel with a localized quote action that carries the service. | The same panel carries the service and capability. |
 
-Use a back link to the published parent above each heading. Keep titles and directional icons aligned to the reading direction. Omit the featured player or gallery when the published response has no eligible media. Keep approved video captions, caption tracks, posters, and demo labels. Hide individual image captions where the demo label already identifies the example.
+Use a back link to the published parent in each hero. Keep directional icons aligned to the reading direction. Render the fallback hero when eligible media is absent and omit empty galleries. Keep approved video captions, caption tracks, posters, and demo labels. Hide individual gallery image captions where the demo label already identifies the example.
 
 Digital Marketing & SEO, Cybersecurity, SEO, and Video Marketing remain the representative routes in the [page inventory](#page-inventory). The layout also covers the other published services and capabilities through the same templates.
 

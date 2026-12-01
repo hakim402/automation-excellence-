@@ -19,5 +19,8 @@
   "workExamples": "Work examples",
   "backToServices": "Back to services",
   "backToService": "Back to service",
-  "discussProject": "Tell us about your project"
+  "discussProject": "Tell us about your project",
+  "serviceOverview": "Service overview",
+  "capabilityOverview": "Capability overview",
+  "viewCapability": "View details"
 }

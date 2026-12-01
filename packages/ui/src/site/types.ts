@@ -20,6 +20,9 @@ export interface InterfaceMessages {
   backToServices: string;
   backToService: string;
   discussProject: string;
+  serviceOverview: string;
+  capabilityOverview: string;
+  viewCapability: string;
   notFound: string;
   unavailable: string;
   footerSummary: string;

@@ -60,7 +60,8 @@ packages/
 │   │   └── HomePage.module.css     Home layout and section styles
 │   ├── services/
 │   │   ├── ServicesDirectory.astro Published introduction and ordered service list
-│   │   ├── ServiceDetail.astro     Service and capability content, media, and quote action
+│   │   ├── ServiceDetail.astro     Service overview, capability sections, gallery, and quote action
+│   │   ├── DetailHero.astro        Full-width image, video, and branded artwork hero variants
 │   │   ├── service-routing.ts      Published parent path and quote preselection query
 │   │   └── ServiceGrid.astro       Service cards shared with Home
 │   ├── cards/Card.module.css       Shared card and arrow styles

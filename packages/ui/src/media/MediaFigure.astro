@@ -8,9 +8,10 @@ interface Props {
   locale: Locale;
   priority?: boolean;
   hideImageCaption?: boolean;
+  videoPreload?: "metadata" | "none";
 }
 
-const { media, locale, priority = false, hideImageCaption = false } = Astro.props;
+const { media, locale, priority = false, hideImageCaption = false, videoPreload = "metadata" } = Astro.props;
 const source = scopedMediaUrl(media.url, locale);
 const poster = scopedMediaUrl(media.posterUrl, locale);
 ---
@@ -20,7 +21,7 @@ const poster = scopedMediaUrl(media.posterUrl, locale);
       <img src={source} alt={media.alt ?? ""} width={media.width ?? undefined} height={media.height ?? undefined}
         loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : undefined} decoding="async" />
     ) : (
-      <video src={source} poster={poster} controls playsinline preload="metadata" aria-label={media.alt || media.caption || undefined}>
+      <video src={source} poster={poster} controls playsinline preload={videoPreload} aria-label={media.alt || media.caption || undefined}>
         {media.tracks.map(track => {
           const src = scopedMediaUrl(track.url, locale);
           return src && <track kind="captions" src={src} srclang={track.locale} label={track.label} />;

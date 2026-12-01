@@ -1,0 +1,19 @@
+.icon { position: relative; display: inline-block; flex: 0 0 16px; inline-size: 16px; block-size: 16px; }
+.icon::before, .icon::after { position: absolute; content: ""; }
+.menu::before { inset: 7px 1px auto; block-size: 1.5px; background: currentColor; box-shadow: 0 -5px, 0 5px; }
+:global([aria-expanded="true"]) .menu::before, :global([aria-expanded="true"]) .menu::after {
+  inset: 7px 0 auto; block-size: 1.5px; background: currentColor; box-shadow: none; transform: rotate(45deg);
+}
+:global([aria-expanded="true"]) .menu::after { transform: rotate(-45deg); }
+.arrow::before { top: 7px; left: 2px; right: 3px; block-size: 1.5px; background: currentColor; }
+.arrow::after, .chevron::before, .down::before {
+  top: 5px; right: 4px; inline-size: 5px; block-size: 5px; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg);
+}
+.arrow:dir(rtl), .chevron:dir(rtl), .back:dir(ltr) { transform: scaleX(-1); }
+.back:dir(rtl) { transform: none; }
+.down::before { top: 3px; transform: rotate(135deg); }
+:global([aria-expanded="true"]) .down::before { top: 7px; transform: rotate(-45deg); }
+.check::before { top: 2px; left: 6px; inline-size: 5px; block-size: 9px; border-bottom: 1.6px solid; border-right: 1.6px solid; transform: rotate(40deg); }
+.globe { border: 1.25px solid; border-radius: 50%; }
+.globe::before { inset: -1px 3px; border-inline: 1.25px solid; border-radius: 50%; }
+.globe::after { inset-inline: 0; top: 6px; border-top: 1.25px solid; }

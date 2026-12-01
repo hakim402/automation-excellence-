@@ -17,4 +17,4 @@ Astro.response.headers.set("Cache-Control", "no-store");
   <SiteLayout config={siteConfig} route={route}>
     <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
   </SiteLayout>
-) : <SiteLayout config={siteConfig} route={route} />}
+) : <SiteLayout config={siteConfig} route={route} detailArtwork={heroArtwork} />}

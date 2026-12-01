@@ -19,5 +19,8 @@
   "workExamples": "کاري بېلګې",
   "backToServices": "بېرته خدمتونو ته",
   "backToService": "بېرته د خدمت پاڼې ته",
-  "discussProject": "د خپلې پروژې په اړه راته ووایئ"
+  "discussProject": "د خپلې پروژې په اړه راته ووایئ",
+  "serviceOverview": "د خدمت لنډیز",
+  "capabilityOverview": "د وړتیا لنډیز",
+  "viewCapability": "جزئیات وګورئ"
 }
