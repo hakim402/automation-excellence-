@@ -1,0 +1,16 @@
+import node from "@astrojs/node";
+import { defineConfig, envField } from "astro/config";
+
+export default defineConfig({
+  site: process.env.SITE_ORIGIN ?? "https://infinity-solutions.pro",
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+  server: { host: "127.0.0.1", port: 4322 },
+  env: {
+    schema: {
+      BACKEND_API_ORIGIN: envField.string({ context: "server", access: "secret", optional: true }),
+      BACKEND_API_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
+      BACKEND_API_SOCKET: envField.string({ context: "server", access: "secret", optional: true }),
+    },
+  },
+});

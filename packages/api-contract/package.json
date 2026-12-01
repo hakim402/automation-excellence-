@@ -1,0 +1,16 @@
+{
+  "name": "@automation-excellence/api-contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./content": "./src/content.ts",
+    "./errors": "./src/errors.ts",
+    "./inquiries": "./src/inquiries.ts",
+    "./server": "./src/server.ts",
+    "./site": "./src/site.ts"
+  },
+  "dependencies": {
+    "undici": "^7.30.2"
+  }
+}

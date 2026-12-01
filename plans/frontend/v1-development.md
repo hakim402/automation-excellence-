@@ -1,6 +1,6 @@
 # v1 frontend development plan
 
-**Status** Planned for both public sites.
+**Status** FE-01 complete for both public sites and ready for review.
 
 Build two independently deployable Astro sites. Automex serves international clients in English at `automex.tech`. Infinity serves Afghanistan at `infinity-solutions.pro` in Dari, Pashto, and English, with Dari as the default. Both sites use the shared Django API and their own brand kits.
 
@@ -10,7 +10,7 @@ Start FE-01 and design preparation alongside BE-01. Use the shared API fixtures 
 
 ## 1. FE-01 — Set up the two frontend apps
 
-**Status** In progress. The directory structure is in place. Workspace and build setup are pending. **Requirements** §1, API-01, OPS-01. **Depends on** BE-01 for agreed fixtures and local API configuration.
+**Status** Complete and ready for review. **Requirements** §1, API-01, OPS-01. **Depends on** BE-01 for agreed fixtures and local API configuration.
 
 Set up the Astro workspace, separate app builds and runtime configurations, shared `packages/ui`, and TypeScript types in `packages/api-contract`. Keep backend credentials in server-only configuration. Use the selected stack and repository layout.
 
@@ -29,6 +29,17 @@ Create the documented app and shared UI directories with empty `.gitkeep` files 
 
 - Both app trees include the documented folders for public assets, tests, routes, components, layouts, locale messages, fonts, styles, and server code. The shared UI tree includes navigation, cards, media, and forms.
 - The change contains only empty directory markers and the plan and progress records.
+
+### FE-01.2 — Initialize both Astro apps and verify API access
+
+**Status** Complete and ready for review. **Scope** Automex English, Infinity Dari, Pashto, and English, and their shared packages. **Requirements** [§1, API-01, OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Frontend setup](../../apps/README.md), [selected stack](../../tech-stack/README.md), [API integration guide](../../packages/api-contract/FRONTEND-INTEGRATION.md), and [private staging listener](../../operations/RUNBOOK.md#automex-vps-staging-instance).
+
+Initialize the Node 24 npm workspace, Astro server builds, TypeScript checks, shared packages, and app-specific ports, site origins, and server-only API settings. Use a minimal root page to exercise each scaffold. Connect to the hosted backend through its existing private HTTPS listener. FE-03 owns localized routing and layout, and FE-04 owns the designed Home pages. Pause for review after publishing this step.
+
+**Acceptance checks**
+
+- Install from the workspace lockfile, type-check both apps, and build and start both standalone apps independently. Confirm the browser-facing page and client output omit backend credentials and the API origin.
+- Compare representative content and inquiry fixtures with shared types. Read site settings and Home for Automex English and all three Infinity locales through the published-content API. Record any missing published content or environment limitation.
 
 ## 2. FE-02 — Prepare the public design references
 

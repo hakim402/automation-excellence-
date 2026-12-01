@@ -13,3 +13,10 @@
 - Created the Automex and Infinity app trees and the shared UI tree from the [project structure guide](../../tech-stack/PROJECT-STRUCTURE.md). Empty `.gitkeep` files make the directories available in a fresh checkout.
 - A local `python3` filesystem check confirmed 16 leaf directories per app and four for shared UI, with empty markers as the only files in the new trees. The FE-01.1 plan links resolved, and `git diff --cached --check` passed.
 - The parent FE-01 step still needs workspace manifests, dependency and runtime setup, and independent build checks.
+
+## 2026-12-01 · FE-01.2 · Complete and ready for review
+
+- Initialized both Astro apps and the shared npm workspace. Added separate site origins and development ports, standalone server builds, and server-only API settings for Django over local HTTP or the existing private HTTPS socket. The [frontend setup guide](../../apps/README.md) documents both modes.
+- On local Node 24.23, `npm ci` from the lockfile passed. `npm run check` reported zero errors and warnings. Separate `npm run build -w` commands produced each server build without API credentials. A strict `tsc --noEmit` check matched 11 Home, site, inquiry, and error fixtures against the shared TypeScript types.
+- Started the built servers locally with separate fixture credentials. Both roots returned 200 with their default language and direction. Checked the HTML and client output for the test credentials and upstream origin. The SSR pages emitted no browser script or direct API request.
+- The public API path on `api.automex.tech` returned 404. From the authorized VPS account, the shared frontend client used the certificate-verified private listener and the matching server credentials. Site settings and Home both returned 200 for Automex English and Infinity Dari, Pashto, and English. Verified live API reads on the VPS and browser-facing output with local fixtures. Frontend deployment and public staging acceptance remain pending review.

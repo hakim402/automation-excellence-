@@ -14,6 +14,8 @@ Use this reference to build the two Astro sites against the shared Django and Wa
 - Configure the public canonical origin separately from the private API origin. Render CMS pages on demand for publication and unpublication to take effect without a rebuild. Preserve the API's `Cache-Control: no-store` on redirects, errors, and media. Apply `no-store` to preview and inquiry responses as well. Keep static frontend assets cacheable under the frontend's own policy. [Project structure](../../tech-stack/PROJECT-STRUCTURE.md#frontend-pages-and-routes)
 - The local bootstrap creates brand and locale trees. Publish representative pages and media in Wagtail for live integration. Fixtures use synthetic paths, media references, capability references, and preview grants. Use returned references when making live requests. [Fixture guide](README.md)
 
+Both apps use the server-only `@automation-excellence/api-contract/server` entry point for typed `getPage` and `getSite` calls. The app supplies its own runtime origin, token, and optional private Unix socket. See the [frontend setup](../../apps/README.md) for workspace commands and the staging connection settings.
+
 Run this from a development environment where the local origin and selected brand token are already set as server-only environment variables. For example, use the Infinity token and set the locale to `prs` to check Dari settings.
 
 ```sh

@@ -1,0 +1,34 @@
+---
+import { BackendApiError } from "@automation-excellence/api-contract/server";
+import { getBackend } from "../server/api";
+
+let title = "Infinity";
+let available = false;
+try {
+  const site = await getBackend().getSite("prs");
+  if (site?.locale === "prs" && site.direction === "rtl" && typeof site.siteName === "string") {
+    title = site.siteName;
+    available = true;
+  }
+} catch (error) {
+  if (!(error instanceof BackendApiError)) throw error;
+}
+
+Astro.response.status = available ? 200 : 503;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+---
+<!doctype html>
+<html lang="prs" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      {!available && <p>وب‌سایت موقتاً در دسترس نیست.</p>}
+    </main>
+  </body>
+</html>
