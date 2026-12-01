@@ -45,6 +45,10 @@ Initialize the Node 24 npm workspace, Astro server builds, TypeScript checks, sh
 
 **Status** Complete. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-01.2 and the private listener under BE-11. Use a local Unix socket relay over the existing SSH account and verify the VPS certificate. Allow the local Astro servers to configure a longer request timeout for the relay. Check the existing timeout default, the two independent token scopes, and published Home rendering on both loopback servers.
 
+### FE-01.4 — Document frontend development and testing
+
+**Status** Complete. **Scope** Both Astro apps and their shared packages. **Requirements** [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-01.2, FE-01.3, FE-03 and FE-04. Update the [frontend setup guide](../../apps/README.md) with the implemented features, project entry points, local Django setup, and authorized private staging workflow. Verify repository links and the documented relay and credential selection with no secret output.
+
 ## 2. FE-02 — Prepare the public design references
 
 **Status** In progress. **Requirements** §1, SVC-01–SVC-04, ADM-04–ADM-05, INQ-01–INQ-03. **Depends on** The public design inventory and both brand kits.

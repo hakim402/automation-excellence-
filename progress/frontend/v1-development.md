@@ -27,6 +27,11 @@
 - Added the optional [server-side request timeout](../../apps/README.md#public-frontend-setup). A disposable loopback server confirmed that the 5-second default still rejects a slower response while the explicit override allows it. Both workspace checks and builds passed on Node 24.
 - With a 25-second test timeout, local Automex returned HTTP 200 in English on port 4341. Local Infinity returned HTTP 200 with the expected language and direction for Dari, Pashto and English on port 4342. These requests used the published staging Home content. No frontend was deployed to the VPS.
 
+## 2026-12-01 · FE-01.4 · Frontend developer and agent guide verified
+
+- Expanded the [frontend README](../../apps/README.md) with the implemented features, app and shared package entry points, local Django setup, environment settings, standalone build commands, and verification workflow. The private staging instructions include an SSH relay that can be started from a fresh checkout without the existing machine-local helper.
+- Checked all 13 repository links and syntax-checked six shell examples. Ran the documented relay with verified private TLS and both Astro startup examples on separate loopback ports. The published Automex English Home and Infinity Dari, Pashto and English Homes each returned HTTP 200 with the expected language and direction. Test processes and the relay directory were removed after verification.
+
 ## 2026-12-01 · FE-02.2 · Complete and ready for design review
 
 - Added 16 [Home quote and footer mockups](../../designs/public-website/README.md#quote-section-and-footer). They use the supplied logos and fonts, and each quote button points to the localized Contact page. The footer shows proposed navigation for layout review.
