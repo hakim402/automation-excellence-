@@ -11,7 +11,7 @@ export interface InterfaceMessages {
   changeLanguage: string;
   quote: string;
   home: string;
-  homeContext: string;
+  homeContext?: string;
   homeServices: string;
   homeWork: string;
   homeContact: string;

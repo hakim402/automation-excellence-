@@ -140,6 +140,8 @@ Extend the hero background to both viewport edges and behind the translucent hea
 - Verify the full-width hero, white logo, and readable copy and actions at phone, tablet, laptop, desktop, and ultrawide sizes, including short viewports.
 - Exercise keyboard navigation and mobile menu dismissal, check the published hero actions and media, and verify that the standard header still renders on Automex interior pages and on Infinity.
 
+**Mobile review refinement.** Center the Automex hero copy and stack its actions at widths below 768 px. Give the copy additional side gutters and let action labels wrap inside buttons sized to their content. Omit the Automex eyebrow at every width and confirm that the full headline is white. Verify at 320 px, with a longer action label, and across the mobile-to-desktop breakpoint.
+
 ## 5. FE-05 — Build Services, capability pages, and media
 
 **Status** Planned. **Requirements** SVC-01–SVC-04, ADM-01–ADM-03, API-01. **Depends on** FE-03, service and capability references from FE-02, and BE-04–BE-05.
