@@ -101,3 +101,8 @@
 
 - Removed the lower rule on Infinity Home and blended the existing logo image's light backing into the blurred header. The language switcher trigger uses text and icons with a transparent surface while retaining its focus outline and language options. See the [FE-04.3 plan](../../plans/frontend/v1-development.md#fe-043--adapt-the-home-hero-and-header-for-infinity).
 - Both apps passed `npm run build` and `npm run check` on Node 24. Chromium verified five viewport sizes from 320 to 1440 px across all three Infinity locales and Automex using the published Wagtail snapshot. Checked the logo blending in captures at 390 and 1440 px, the trigger at rest, on hover, and while expanded, and keyboard focus and dismissal. Checked the standard Contact headers.
+
+## 2026-12-01 · FE-04.2 · Borderless Automex Home header
+
+- Removed the Home header's outer border and tapered the Automex backdrop into the hero. See the [FE-04.2 plan](../../plans/frontend/v1-development.md#fe-042--refine-the-automex-home-hero-and-header).
+- Both Astro apps passed `npm run build` and `npm run check` on Node 24. Chromium confirmed zero border widths on all four edges of the [Automex Home](http://127.0.0.1:4341/en/) header and hero at five sizes from 320 to 1440 px. Reviewed the transition at 390 and 1440 px and verified both mobile menus and all three Infinity locales.

@@ -146,6 +146,8 @@ Extend the hero background to both viewport edges and behind the translucent hea
 
 Show the desktop Automex Home quote action as white text and an arrow over the header backdrop. Verify that it has no background or border at rest and on hover and retains the 44 px target and visible keyboard focus.
 
+Remove the Automex Home header's outer rule and blend the blurred backdrop into the hero. Verify all four outer edges of the header and hero at phone and desktop widths.
+
 ### FE-04.3 — Adapt the Home hero and header for Infinity
 
 **Status** Complete and ready for review. **Requirements** [§1, ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Infinity Home in Dari, Pashto, and English, Infinity English typography, and the public style guide for both brands. **Depends on** FE-04.2 and the [Infinity design and artwork](../../designs/public-website/README.md#current-home-assets).
