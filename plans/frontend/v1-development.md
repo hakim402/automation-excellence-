@@ -276,6 +276,14 @@ Render the service goal, sanitized rich text, approved featured video, and order
 
 **Acceptance checks** Open the file directly and compare the rendered copy with the published service. Check desktop and mobile reading order, native video playback and seeking, topic filtering, expanded scope, gallery links, local quote preview and keyboard focus.
 
+### FE-05.5 — Implement the Automex Digital Marketing & SEO design
+
+**Status** Implemented and ready for Owner review. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-055--implemented-the-automex-digital-marketing-design). **Scope** The Automex English service page selected by the published `digital-marketing` service key. **Requirements** [SVC-01–SVC-04 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-05.4 and the [published content and media contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#3-resolve-and-render-pages). The Owner authorized implementation from the [HTML design](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html).
+
+Build the centered hero and filmstrip, split overview, filterable capability cards, work examples and closing quote action in Astro. Reuse the shared site header and footer, approved same-origin media, and the existing Contact destination with service and source preselection. Feed the layout from the published Wagtail page. Keep capability order and links from the API, handle newly published and media-free capabilities, and use brand artwork when the hero has no published asset. Keep the capability detail templates and Infinity on their existing renderers.
+
+**Acceptance checks** Compare desktop and mobile with the HTML design. Verify published copy and ordering, filter and scope controls, images and playable videos, dialog focus and dismissal, work and quote destinations, media-free states, and continued rendering on other routes. Run both workspace checks and builds and record the verification environment.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

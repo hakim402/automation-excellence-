@@ -5,6 +5,7 @@ import { resolveRoute } from "@automation-excellence/ui/site-routing";
 import "../../../../../brand-kit/automex/styles/fonts.css";
 import "../../../../../brand-kit/automex/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
+import DigitalMarketingPage from "../../components/DigitalMarketingPage.astro";
 import { siteConfig } from "../../i18n/locales";
 import { getBackend } from "../../server/api";
 
@@ -16,5 +17,9 @@ Astro.response.headers.set("Cache-Control", "no-store");
 {route.page?.type === "home" ? (
   <SiteLayout config={siteConfig} route={route}>
     <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
+  </SiteLayout>
+) : route.page?.type === "service" && route.page.content.serviceKey === "digital-marketing" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <DigitalMarketingPage page={route.page} artwork={heroArtwork} />
   </SiteLayout>
 ) : <SiteLayout config={siteConfig} route={route} detailArtwork={heroArtwork} />}

@@ -16,6 +16,8 @@ Pages and forms shall be usable on mobile and desktop and support keyboard navig
 
 **SVC-02.** On Automex English and Infinity Dari, Pashto, and English, each main service page shall show its published capabilities in editorial order after the service overview. Each capability section shall include the published title, summary, full description, optional approved image or video, and a link to the dedicated capability page. The dedicated page shall support a full-width image or video and all approved demo groups, with captions and descriptions.
 
+On Automex's English Digital Marketing & SEO page, visitors shall be able to filter published capabilities by topic, expand the full scope of each capability, and open approved media in a keyboard-accessible viewer. The default view shall include every published capability in editorial order. The page shall link to the existing Contact page with the service selected.
+
 **SVC-03.** Each service page shall support a full-width hero with an approved image or playable video. An existing approved featured video can supply the hero when no dedicated media is available. When neither is available, the frontend shall render a branded fallback hero. Video Marketing shall support its own hero and demo videos. Editors may use the same approved video in multiple placements or choose different media for each.
 
 **SVC-04.** A capability entry with published demo media shall offer a link to view the work on its detail page. A published capability with no approved demo shall still explain the offering and let visitors send an inquiry. Its demo section shall stay hidden until approved media is available. The service and capability pages shall both offer a quote or consultation action that carries the current selection into the form.
@@ -88,6 +90,7 @@ Enforce these permissions on direct links, API requests, media, and admin action
 - A frontend release for either domain can be deployed independently. Both websites use the same backend, and staff manage both through the shared admin.
 - Publishing an eligible service displays its main page and directory entry for the selected brand. Its published capability entries open their own detail pages.
 - The marketing main page plays an approved featured video. Its SEO work link opens a separate page that can show photos and videos, and its Video Marketing link opens a page with a playable demo.
+- The Automex English marketing page defaults to all published capabilities in editorial order. Topic filters and scope disclosures work by keyboard, and closing an approved media preview returns focus to its trigger.
 - Staff can add or reorder a capability or replace a featured video in the admin, and the change appears on the intended public page after publication.
 - Unpublishing a capability for Infinity removes its public entry and detail page there. A separately published Automex version stays available.
 - A quote started on a Pashto Infinity capability page displays in the Infinity inbox with the correct language, service, and capability. The form and its messages read right to left.

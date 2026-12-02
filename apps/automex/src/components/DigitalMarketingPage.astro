@@ -1,0 +1,367 @@
+---
+import type { ImageMetadata } from "astro";
+import type { Media, Page } from "@automation-excellence/api-contract/content";
+import MediaFigure from "@automation-excellence/ui/media-figure";
+import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
+import { scopedMediaUrl, scopedPath } from "@automation-excellence/ui/site-routing";
+import styles from "./DigitalMarketingPage.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "service" }>;
+  artwork: ImageMetadata;
+}
+
+const { page, artwork } = Astro.props;
+const { locale, title, content } = page;
+const quotePath = `/${locale}/contact/?${serviceQuoteQuery(page)}`;
+const accentStart = title.lastIndexOf(" & ");
+const topics = [
+  { key: "search", label: "Search & content" },
+  { key: "campaigns", label: "Campaigns" },
+  { key: "creative", label: "Creative & reporting" },
+];
+const layouts: Readonly<Record<string, { kind: string; topic: string }>> = {
+  seo: { kind: "seo", topic: "search" },
+  "content-marketing": { kind: "content", topic: "search" },
+  "paid-advertising": { kind: "paid", topic: "campaigns" },
+  "social-media-marketing": { kind: "social", topic: "campaigns" },
+  "email-marketing": { kind: "email", topic: "campaigns" },
+  "branding-graphic-design": { kind: "brand", topic: "creative" },
+  "video-marketing": { kind: "video", topic: "creative" },
+  "marketing-analytics-reporting": { kind: "analytics", topic: "creative" },
+};
+const illustrationPieces: Readonly<Record<string, number>> = {
+  content: 1, paid: 3, social: 15, email: 3, brand: 3, analytics: 5,
+};
+
+function preview(media: Media | null, id: string, title: string) {
+  const source = scopedMediaUrl(media?.url, locale);
+  if (!media || !source) return undefined;
+  const poster = scopedMediaUrl(media.posterUrl, locale);
+  return { media, id, title, source, still: media.kind === "image" ? source : poster };
+}
+
+const featured = preview(content.featuredVideo, "marketing-featured-media", "Campaign film");
+const hero = preview(content.heroMedia, "marketing-hero-media", "Featured media") ?? featured;
+const capabilities = content.capabilities.filter(item => scopedPath(item.path, locale)).map((item, index) => {
+  const slug = item.path.split("/").at(-2) ?? "";
+  const { kind, topic } = Object.hasOwn(layouts, slug) ? layouts[slug] : { kind: "", topic: "" };
+  const id = `marketing-capability-${index + 1}`;
+  return { ...item, id, kind, topic, preview: preview(item.previewMedia, `${id}-media`, item.title) };
+});
+const activeTopics = topics.filter(({ key }) => capabilities.some(item => item.topic === key));
+const firstImage = capabilities.find(item => item.kind === "seo" && item.preview?.media.kind === "image")
+  ?? capabilities.find(item => item.preview?.media.kind === "image");
+const campaignFilm = hero?.media.kind === "video" ? hero : featured?.media.kind === "video" ? featured
+  : capabilities.find(item => item.kind === "video" && item.preview?.media.kind === "video")?.preview;
+const examples = [
+  firstImage?.preview && { ...firstImage.preview, title: firstImage.title },
+  campaignFilm && { ...campaignFilm, title: "Campaign film" },
+].filter(example => example !== undefined);
+const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ? featured : undefined, ...capabilities.map(item => item.preview)]
+  .filter(item => item !== undefined);
+---
+<article class={styles.showcase} aria-labelledby="marketing-title" data-marketing-showcase>
+  <section class={styles.hero}>
+    <div class={styles.wrap}>
+      <h1 id="marketing-title">
+        {accentStart < 0 ? title : <>{title.slice(0, accentStart)}{" "}<span class={styles.accent}>{title.slice(accentStart + 1)}</span></>}
+      </h1>
+      {content.goal && <p class={styles.lead}>{content.goal}</p>}
+      <div class={styles.actions}>
+        {capabilities.length > 0 && <a class={styles.button} href="#capabilities">Explore capabilities <span aria-hidden="true">↓</span></a>}
+        <a class={styles.plain} href={quotePath}>Discuss a project <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class={styles.stage}>
+      {hero ? (
+        <>
+          {[0.42, 0.82].map(position => (
+            <div class={styles.wing} aria-hidden="true">
+              <img src={hero.still ?? artwork.src} alt="" decoding="async"
+                data-still-source={!hero.still ? hero.source : undefined} data-still-position={position} />
+            </div>
+          ))}
+          <a class={styles.frame} href={hero.source} data-preview={hero.id}>
+            <img src={hero.still ?? artwork.src} alt="" fetchpriority="high" decoding="async"
+              data-still-source={!hero.still ? hero.source : undefined} data-still-position="0.12" />
+            <span class={styles.filmMeta}>
+              <span class={styles.watch}>
+                {hero.media.kind === "video"
+                  ? <><i class={styles.triangle} aria-hidden="true"></i> Play campaign film</>
+                  : <>View featured image <span aria-hidden="true">↗</span></>}
+              </span>
+              {hero.media.kind === "video" && <span data-duration-source={hero.source}></span>}
+            </span>
+          </a>
+        </>
+      ) : <div class:list={[styles.frame, styles.fallback]}><img src={artwork.src} alt="" fetchpriority="high" decoding="async" /></div>}
+    </div>
+  </section>
+
+  {content.bodyHtml && (
+    <section id="overview" class:list={[styles.wrap, styles.overview]} aria-labelledby="marketing-overview">
+      <h2 id="marketing-overview">From search to inquiry</h2>
+      <div class={styles.copy} set:html={content.bodyHtml} />
+    </section>
+  )}
+
+  {capabilities.length > 0 && (
+    <section id="capabilities" class={styles.catalog} aria-labelledby="marketing-capabilities">
+      <div class={styles.wrap}>
+        <h2 id="marketing-capabilities">Marketing capabilities</h2>
+        {activeTopics.length > 0 && (
+          <div class={styles.filters} role="group" aria-label="Filter capabilities" data-capability-filters hidden>
+            <button type="button" data-filter="all" aria-pressed="true">All capabilities</button>
+            {activeTopics.map(topic => <button type="button" data-filter={topic.key} aria-pressed="false">{topic.label}</button>)}
+          </div>
+        )}
+        <div class={styles.spread}>
+          {capabilities.map(item => {
+            const media = item.preview;
+            const featuredVisual = media && (media.media.kind === "image" || item.kind === "video");
+            const artworkPieces = illustrationPieces[item.kind] ?? 0;
+            const previewLabel = media?.media.kind === "video" ? "Play demo" : "View illustration";
+            return (
+              <section class={styles.card} data-capability={item.kind} data-topic={item.topic} aria-labelledby={item.id}>
+                {featuredVisual ? (
+                  <a class:list={[styles.visual, styles.photo]} href={media.source} data-preview={media.id}
+                    aria-label={`${previewLabel} for ${item.title}`}>
+                    <img src={media.still ?? artwork.src} loading="lazy" decoding="async" alt=""
+                      data-still-source={!media.still ? media.source : undefined} data-still-position="0.12" />
+                    <span class={styles.mediaIcon} aria-hidden="true">
+                      {media.media.kind === "video" ? <i class={styles.triangle}></i> : "↗"}
+                    </span>
+                  </a>
+                ) : artworkPieces > 0 && (
+                  <div class={styles.visual} aria-hidden="true">
+                    <span class={styles.illustration}>{Array.from({ length: artworkPieces }, () => <i></i>)}</span>
+                  </div>
+                )}
+                <div class={styles.cardText}>
+                  <h3 id={item.id}>{item.title}</h3>
+                  {item.summary && <p class={styles.summary}>{item.summary}</p>}
+                  <div class={styles.cardTools}>
+                    <details open={["seo", "content", "brand", "video"].includes(item.kind) || undefined}>
+                      <summary aria-label={`Service scope for ${item.title}`}>Service scope</summary>
+                      {item.bodyHtml && <div class:list={[styles.copy, styles.scope]} set:html={item.bodyHtml} />}
+                      <div class={styles.links}>
+                        <a href={item.path} aria-label={`Capability page for ${item.title}`}>Capability page <span aria-hidden="true">↗</span></a>
+                        {item.hasDemo && (
+                          <a href={`${item.path}#work-examples`} aria-label={`Full gallery for ${item.title}`}>Full gallery <span aria-hidden="true">↗</span></a>
+                        )}
+                      </div>
+                    </details>
+                    {media && <a class={styles.plain} href={media.source} data-preview={media.id}
+                      aria-label={`${previewLabel} for ${item.title}`}>{previewLabel} <span aria-hidden="true">{media.media.kind === "video" ? "▷" : "↗"}</span></a>}
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {examples.length > 0 && (
+    <section id="work-examples" class:list={[styles.wrap, styles.work]} aria-labelledby="marketing-work">
+      <h2 id="marketing-work">Work examples</h2>
+      <div class={styles.examples}>
+        {examples.map(example => (
+          <a class={styles.example} href={example.source} data-preview={example.id}>
+            <img src={example.still ?? artwork.src} loading="lazy" decoding="async" alt=""
+              data-still-source={!example.still ? example.source : undefined} data-still-position="0.42" />
+            <span>
+              <strong>{example.title} <span aria-hidden="true">{example.media.kind === "video" ? "▷" : "↗"}</span></strong>
+              {example.media.caption && <small>{example.media.caption}</small>}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class={styles.contact} aria-labelledby="marketing-contact">
+    <div class={styles.wrap}>
+      <h2 id="marketing-contact">Tell us about your project</h2>
+      <a class={styles.button} href={quotePath}>Request a quote <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  {previews.length > 0 && (
+    <dialog class={styles.dialog} aria-labelledby="marketing-preview-title" data-marketing-dialog>
+      <header>
+        <h2 id="marketing-preview-title"></h2>
+        <form method="dialog"><button type="submit" aria-label="Close preview" autofocus>×</button></form>
+      </header>
+      <div data-preview-content></div>
+    </dialog>
+  )}
+  {previews.map(item => (
+    <template id={item.id} data-title={item.title}>
+      <MediaFigure media={item.media} locale={locale} priority />
+    </template>
+  ))}
+</article>
+
+<script>
+  for (const showcase of document.querySelectorAll("[data-marketing-showcase]")) {
+    const filters = showcase.querySelector<HTMLElement>("[data-capability-filters]");
+    if (filters) {
+      const choices = filters.querySelectorAll<HTMLButtonElement>("[data-filter]");
+      const cards = showcase.querySelectorAll<HTMLElement>("[data-topic]");
+      for (const choice of choices) {
+        choice.addEventListener("click", () => {
+          for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
+          for (const card of cards) {
+            card.hidden = choice.dataset.filter !== "all" && card.dataset.topic !== choice.dataset.filter;
+          }
+        });
+      }
+      filters.hidden = false;
+    }
+
+    const dialog = showcase.querySelector<HTMLDialogElement>("[data-marketing-dialog]");
+    const title = dialog?.querySelector("h2");
+    const content = dialog?.querySelector("[data-preview-content]");
+    if (!dialog || !title || !content || typeof dialog.showModal !== "function") continue;
+
+    let trigger: HTMLAnchorElement | undefined;
+    for (const link of showcase.querySelectorAll<HTMLAnchorElement>("[data-preview]")) {
+      const template = document.getElementById(link.dataset.preview ?? "");
+      if (!(template instanceof HTMLTemplateElement)) continue;
+
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || dialog.open) return;
+        event.preventDefault();
+        trigger = link;
+        title.textContent = template.dataset.title ?? "";
+        content.replaceChildren(template.content.cloneNode(true));
+        dialog.showModal();
+        void content.querySelector("video")?.play().catch(() => {
+          // Leave the native controls available when the browser blocks playback.
+        });
+      });
+    }
+
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      content.replaceChildren();
+      trigger?.focus();
+    });
+  }
+
+  const stillsBySource = new Map<string, HTMLImageElement[]>();
+  for (const image of document.querySelectorAll<HTMLImageElement>("[data-still-source]")) {
+    const source = image.dataset.stillSource;
+    if (!source) continue;
+    const images = stillsBySource.get(source) ?? [];
+    images.push(image);
+    stillsBySource.set(source, images);
+  }
+
+  function waitForVideo(video: HTMLVideoElement, eventName: "loadeddata" | "seeked", signal: AbortSignal) {
+    return new Promise<void>((resolve, reject) => {
+      const listeners = new AbortController();
+      function finish(success: boolean) {
+        listeners.abort();
+        signal.removeEventListener("abort", onError);
+        if (success) resolve();
+        else reject();
+      }
+      function onError() { finish(false); }
+      if (signal.aborted) {
+        onError();
+        return;
+      }
+      signal.addEventListener("abort", onError, { once: true });
+      video.addEventListener("error", onError, { signal: listeners.signal, once: true });
+      video.addEventListener(eventName, () => finish(true), { signal: listeners.signal, once: true });
+    });
+  }
+
+  async function loadStills(source: string, images: HTMLImageElement[]) {
+    const video = document.createElement("video");
+    const signal = AbortSignal.timeout(20_000);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    try {
+      const loaded = waitForVideo(video, "loadeddata", signal);
+      video.src = source;
+      await loaded;
+      if (!video.videoWidth || !Number.isFinite(video.duration) || video.duration <= 0) return;
+
+      const durationLabels = document.querySelectorAll<HTMLElement>("[data-duration-source]");
+      const seconds = Math.floor(video.duration);
+      for (const label of durationLabels) {
+        if (label.dataset.durationSource === source) {
+          label.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.min(960, video.videoWidth);
+      canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
+      const context = canvas.getContext("2d");
+      if (!context) return;
+
+      const snapshot = async () => {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const x = Math.floor(canvas.width / 2);
+        const y = Math.floor(canvas.height / 2);
+        const opacity = context.getImageData(x, y, 1, 1).data[3];
+        if (!opacity) return undefined;
+        const image = new Image();
+        image.src = canvas.toDataURL("image/webp", 0.86);
+        await image.decode();
+        return image.src;
+      };
+
+      const firstStill = await snapshot();
+      if (firstStill) {
+        for (const image of images) image.src = firstStill;
+      }
+      const positions = [...new Set(images.map(image => Number(image.dataset.stillPosition)))].sort((a, b) => a - b);
+      for (const position of positions) {
+        const time = video.duration * position;
+        if (Math.abs(video.currentTime - time) > 0.01) {
+          const seeked = waitForVideo(video, "seeked", signal);
+          video.currentTime = time;
+          await seeked;
+        }
+        const still = await snapshot();
+        if (!still) continue;
+        for (const frame of images) {
+          if (Number(frame.dataset.stillPosition) === position) frame.src = still;
+        }
+      }
+    } catch {
+      // The artwork remains available if the browser cannot extract video stills.
+    } finally {
+      video.removeAttribute("src");
+      video.load();
+    }
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !(entry.target instanceof HTMLImageElement)) continue;
+        const source = entry.target.dataset.stillSource ?? "";
+        const images = stillsBySource.get(source);
+        if (!images) continue;
+        for (const image of images) observer.unobserve(image);
+        void loadStills(source, images);
+      }
+    }, { rootMargin: "200px" });
+    for (const images of stillsBySource.values()) {
+      for (const image of images) observer.observe(image);
+    }
+  }
+</script>

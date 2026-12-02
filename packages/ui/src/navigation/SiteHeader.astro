@@ -15,13 +15,14 @@ interface Props {
   quote?: Link;
   alternates: Alternate[];
   heroHeader?: boolean;
+  compact?: boolean;
   minimalLanguageSwitcher?: boolean;
 }
 
-const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, minimalLanguageSwitcher = heroHeader } = Astro.props;
-const canOpenMenu = links.length > 0 || quote !== undefined;
+const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, compact, minimalLanguageSwitcher = heroHeader } = Astro.props;
+const canOpenMenu = links.length > 0 || (!compact && quote !== undefined);
 ---
-<header class:list={[styles.header, { [styles.heroHeader]: heroHeader }]} data-site-header>
+<header class:list={[styles.header, { [styles.heroHeader]: heroHeader, [styles.compact]: compact }]} data-site-header>
   <div class={styles.bar}>
     <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}>
       <img src={logo} alt={siteName} />
@@ -46,7 +47,7 @@ const canOpenMenu = links.length > 0 || quote !== undefined;
           </a>
         ))}
       </div>}
-      {quote && (
+      {quote && !compact && (
         <div class={styles.mobileAction}>
           <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>
         </div>

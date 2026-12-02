@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     "./home-page": "./src/home/HomePage.astro",
+    "./media-figure": "./src/media/MediaFigure.astro",
+    "./service-routing": "./src/services/service-routing.ts",
     "./site-layout": "./src/site/SiteLayout.astro",
     "./site-routing": "./src/site/routing.ts",
     "./site-types": "./src/site/types.ts"

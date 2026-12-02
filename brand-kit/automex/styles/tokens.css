@@ -25,6 +25,7 @@
   --color-focus: var(--palette-navy);
   --color-border: var(--palette-divider);
   --color-control-border: var(--palette-slate);
+  --service-showcase-canvas: #faf9f7;
 
   /* Typography and header logo */
   --font-heading: "Space Grotesk", system-ui, sans-serif;
