@@ -30,20 +30,15 @@ const quote = homeQuote ?? {
   media: null,
 };
 const accentStart = title.lastIndexOf(" & ");
-const topics = [
-  { key: "search", label: "Search & content" },
-  { key: "campaigns", label: "Campaigns" },
-  { key: "creative", label: "Creative & reporting" },
-];
-const layouts: Readonly<Record<string, { kind: string; topic: string }>> = {
-  seo: { kind: "seo", topic: "search" },
-  "content-marketing": { kind: "content", topic: "search" },
-  "paid-advertising": { kind: "paid", topic: "campaigns" },
-  "social-media-marketing": { kind: "social", topic: "campaigns" },
-  "email-marketing": { kind: "email", topic: "campaigns" },
-  "branding-graphic-design": { kind: "brand", topic: "creative" },
-  "video-marketing": { kind: "video", topic: "creative" },
-  "marketing-analytics-reporting": { kind: "analytics", topic: "creative" },
+const capabilityKinds: Readonly<Record<string, string>> = {
+  seo: "seo",
+  "content-marketing": "content",
+  "paid-advertising": "paid",
+  "social-media-marketing": "social",
+  "email-marketing": "email",
+  "branding-graphic-design": "brand",
+  "video-marketing": "video",
+  "marketing-analytics-reporting": "analytics",
 };
 const illustrationPieces: Readonly<Record<string, number>> = {
   content: 1, paid: 3, social: 15, email: 3, brand: 3, analytics: 5,
@@ -54,14 +49,13 @@ const hero = preview(content.heroMedia, locale, "marketing-hero-media", "Feature
 const still = hero?.still ?? artwork.src;
 const capabilities = await Promise.all(content.capabilities.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
   const slug = item.path.split("/").at(-2) ?? "";
-  const { kind, topic } = Object.hasOwn(layouts, slug) ? layouts[slug] : { kind: "", topic: "" };
+  const kind = Object.hasOwn(capabilityKinds, slug) ? capabilityKinds[slug] : "";
   const id = `marketing-capability-${index + 1}`;
   const { image, video } = await marketingCardMedia(item, locale);
   const placement = preview(item.previewMedia, locale, `${id}-media`, item.title);
   const film = placement?.media.kind === "video" ? placement : preview(video, locale, `${id}-film`, item.title);
-  return { ...item, id, kind, topic, preview: placement, image: scopedMediaUrl(image?.url, locale), film };
+  return { ...item, id, kind, preview: placement, image: scopedMediaUrl(image?.url, locale), film };
 }));
-const activeTopics = topics.filter(({ key }) => capabilities.some(item => item.topic === key));
 const firstImage = capabilities.find(item => item.kind === "seo" && item.preview?.media.kind === "image")
   ?? capabilities.find(item => item.preview?.media.kind === "image");
 const campaignFilm = hero?.media.kind === "video" ? hero : featured?.media.kind === "video" ? featured
@@ -114,18 +108,12 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
     <section id="capabilities" class={styles.catalog} aria-labelledby="marketing-capabilities">
       <div class={styles.wrap}>
         <h2 id="marketing-capabilities">Marketing capabilities</h2>
-        {activeTopics.length > 0 && (
-          <div class={styles.filters} role="group" aria-label="Filter capabilities" data-capability-filters hidden>
-            <button type="button" data-filter="all" aria-pressed="true">All capabilities</button>
-            {activeTopics.map(topic => <button type="button" data-filter={topic.key} aria-pressed="false">{topic.label}</button>)}
-          </div>
-        )}
         <div class={styles.spread}>
           {capabilities.map((item, index) => {
             const arrangement = ["feature", "lead", "stack", "stack", "feature", "pair", "pair", "closing"][index] ?? "pair";
             const illustration = illustrationPieces[item.kind] ? item.kind : "content";
             return (
-              <section class={styles.card} data-capability={item.kind} data-layout={arrangement} data-topic={item.topic} aria-labelledby={item.id}>
+              <section class={styles.card} data-capability={item.kind} data-layout={arrangement} aria-labelledby={item.id}>
                 <div class={styles.visual} aria-hidden="true">
                   {item.image ? <img src={item.image} loading="lazy" decoding="async" alt="" /> : (
                     <span class={styles.illustration} data-art={illustration}>
@@ -190,23 +178,4 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
   actionQuery={quote.action?.path === contactPath ? quoteQuery : undefined}
   videoPreload="none" videoPosterFallback={quote.media?.kind === "video" ? fallbackPoster(quote.media) : undefined} />
 
-<script>
-  for (const showcase of document.querySelectorAll("[data-marketing-showcase]")) {
-    const filters = showcase.querySelector<HTMLElement>("[data-capability-filters]");
-    if (filters) {
-      const choices = filters.querySelectorAll<HTMLButtonElement>("[data-filter]");
-      const cards = showcase.querySelectorAll<HTMLElement>("[data-topic]");
-      for (const choice of choices) {
-        choice.addEventListener("click", () => {
-          for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
-          showcase.toggleAttribute("data-filtered", choice.dataset.filter !== "all");
-          for (const card of cards) {
-            card.hidden = choice.dataset.filter !== "all" && card.dataset.topic !== choice.dataset.filter;
-          }
-        });
-      }
-      filters.hidden = false;
-    }
-  }
-</script>
 <MediaPreviewScript />

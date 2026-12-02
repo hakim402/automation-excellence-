@@ -96,7 +96,7 @@ Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marke
 
 [FE-05.6](../../plans/frontend/v1-development.md#fe-056--improve-automex-marketing-video-loading-and-reuse-the-home-quote-section) uses the Home quote section and the shared footer with the compact marketing header. When a video has no published poster, the page uses the Automex [landscape](../../brand-kit/automex/assets/video-poster-landscape.webp) or [portrait](../../brand-kit/automex/assets/video-poster-portrait.webp) poster. The video is requested when a visitor opens its preview.
 
-The [marketing capability card revision](../../plans/frontend/v1-development.md#fe-0510--restructure-automex-marketing-capability-cards) uses five desktop rows in CMS order. The second row stacks two compact cards beside a lead card. Each card links to its detail page and offers playback when the capability has a published video.
+The [marketing capability card revision](../../plans/frontend/v1-development.md#fe-0510--restructure-automex-marketing-capability-cards) uses five desktop rows in CMS order. The heading leads directly into the first card. Consistent row gaps separate groups, and the compact pair moves side by side on tablets before stacking on phones. The second row stacks two compact cards beside a lead card. Each card links to its detail page and offers playback when the capability has a published video.
 
 ### Automex capability detail prototype
 

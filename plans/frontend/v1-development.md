@@ -324,6 +324,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 2. Link every card to its detail page and show a play action only for a scoped published video. Use a static image or illustration on the card. Retain the topic filters, work examples and Home quote.
 3. Verify desktop placement, mobile order, image-only and video states, keyboard playback and focus return, and the existing closing sections.
 
+### FE-05.11 — Refine the Automex marketing catalog spacing
+
+**Status** Implemented and verified locally. Applied the Owner’s spacing revision to the existing [five-row design](#fe-0510--restructure-automex-marketing-capability-cards) for Automex English under [SVC-02](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages).
+
+1. Remove the topic selector and its filtering logic. Set responsive spacing between the heading and cards, between rows, and around card content and actions.
+2. Check the five desktop rows, tablet layout, mobile reading order, keyboard playback and the existing Work examples and Home quote sections.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
