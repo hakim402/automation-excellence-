@@ -18,6 +18,14 @@ Verify hosted original hashes, draft previews and delivery, placement and locale
 
 **Step FE-MEDIA-08. Status** Published and verified. Publish the verified Automex English Work Demo revisions and their 16 service and capability revisions from FE-MEDIA-07 through the existing Wagtail workflow. Check exact revision IDs, approved demo media, both service reels, and every capability gallery. Verify public delivery and preserve unrelated content and language scopes. [Live verification](../../progress/frontend/website-media.md#2026-12-02--fe-media-08--automex-marketing-and-web-media-published)
 
+## Infinity marketing and website media drafts
+
+**Step FE-MEDIA-09. Status** Drafts saved and verified on the VPS. **Scope** Infinity English, Dari, and Pashto Digital Marketing & SEO and Website & Web Services. **Requirements** [SVC-02–SVC-04, ADM-02–ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). Use the FE-MEDIA-07 originals and placement pattern. [Verification record](../../progress/frontend/website-media.md#2026-12-02--fe-media-09--infinity-marketing-and-website-media-drafts-verified)
+
+Copy the selected Automex originals into Infinity’s brand library once. Reuse them across locales and save scoped Work Demo and page drafts with localized captions and alternatives. Add Dari and Pashto subtitle tracks for the reporting clip and retain the original English track. Select the two service reels and the capability heroes, parent previews and galleries. Keep the current SEO illustration after the new demo and preserve live revisions.
+
+Verify file hashes, page and brand boundaries, all 48 draft previews, and delivery of images, posters, videos, and caption tracks through the private preview API.
+
 ## 1. FE-MEDIA-01 — Prepare and upload the images
 
 **Status** Complete for image preparation and Wagtail upload. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Public page inventory](../../designs/public-website/README.md), [media delivery contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [frontend v1 plan](v1-development.md), [verification record](../../progress/frontend/website-media.md).
