@@ -219,3 +219,8 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 - Media Library deletion now automatically unlinks the file from live, draft, and historical demo and logo records in the same brand. It keeps remaining media, clears unusable placements, and unpublishes demos that become empty. Spoken clips that lose their final caption leave the affected demo and remain in the library.
 - Added a red trash control on media cards and editor actions, a clearer confirmation panel, and initial focus on Cancel. The dialog explains automatic unlinking before confirmation.
 - All 21 focused Django tests passed on disposable PostgreSQL, including linked heroes, posters, captions, logos, mixed demos, history and file cleanup. Chromium verified the 44 px control, confirmation focus, public hero unlinking, and asset revocation at 1440 px for Automex English and 390 px for Infinity Pashto. The migration check reported no changes.
+
+### 2026-12-02 · AUI-29 · Complete
+
+- Added a pencil on Media Library cards and a shared-UI [title dialog](../../backend/templates/workspace/media_edit.html). Editors and Publishers can rename files in their assigned brands, and Owners can rename files for either brand. Renaming preserves source files, renditions, and published placements.
+- All 13 focused Django tests passed on disposable PostgreSQL. Checked title validation, CSRF, cross-brand restrictions, and unchanged public photo delivery. Chromium verified keyboard access, focus, Cancel and Save title for Automex at 1440 px and Infinity at 390 px. The migration check reported no changes.

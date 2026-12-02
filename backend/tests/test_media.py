@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -92,6 +92,41 @@ class PrivateMediaTests(TestCase):
         publish(page, self.owner)
         page.refresh_from_db()
         return page_media(page)[0][slot][0]["media"][0]
+
+    def test_edit_media_title_is_scoped_and_preserves_the_published_photo(self):
+        editor = save_staff(actor=self.owner, account=None, assignments={("infinity", Role.EDITOR)}, data={
+            "email": "image-editor@example.test", "first_name": "Image", "last_name": "Editor",
+            "is_active": True, "temporary_password": "media-editor-fixture-password",
+        })
+        other = create_asset(self.owner, self.automex, "Automex image",
+                             SimpleUploadedFile("other.png", Path(self.image.original.path).read_bytes()))
+        demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}])
+        publish(demo, self.owner)
+        published = self.place(self.seo, "demos", [demo])
+        file_names = (self.image.original.name, self.image.rendition.name)
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(editor)
+        edit = reverse("workspace_edit_asset", args=[self.image.pk])
+        foreign_edit = reverse("workspace_edit_asset", args=[other.pk])
+        library = reverse("workspace_records", args=["media"], query={"brand": "infinity"})
+        response = client.get(library)
+        self.assertContains(response, edit)
+        self.assertNotContains(response, foreign_edit)
+        self.assertContains(client.get(edit), 'value="Synthetic SEO report"')
+        self.assertEqual(client.get(foreign_edit).status_code, 403)
+        self.assertEqual(client.post(edit, {"title": "Invalid request"}).status_code, 403)
+        csrf = {"csrfmiddlewaretoken": client.cookies["csrftoken"].value}
+        self.assertEqual(client.post(foreign_edit, {**csrf, "title": "Foreign title"}).status_code, 403)
+        for title in (" ", "x" * 181):
+            self.assertIn("title", client.post(edit, {**csrf, "title": title}).context["form"].errors)
+        self.assertRedirects(client.post(edit, {**csrf, "title": "  Updated SEO image  "}), library)
+        self.assertContains(client.get(library), "Updated SEO image")
+        self.image.refresh_from_db()
+        self.assertEqual(self.image.title, "Updated SEO image")
+        self.assertEqual((self.image.original.name, self.image.rendition.name), file_names)
+        self.assertEqual(page_media(self.seo)[0]["demos"][0]["media"][0], published)
+        self.assertEqual(self.get_asset(published["url"]).status_code, 200)
 
     def test_uploaded_videos_in_both_service_hero_fields_require_locale_review(self):
         image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}])

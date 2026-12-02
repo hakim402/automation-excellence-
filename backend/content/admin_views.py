@@ -18,7 +18,7 @@ from brands.permissions import EDITOR_ROLES, can_edit, can_publish, eligible_inq
 from brands.registry import LANGUAGES, SITES
 from brands.settings_ui import settings_tabs
 
-from .admin_forms import CreatePageForm, DemoForm, PageEditorForm, SettingsForm, UploadForm
+from .admin_forms import CreatePageForm, DemoForm, MediaTitleForm, PageEditorForm, SettingsForm, UploadForm
 from .catalog import ServiceKey
 from .deletion import confirmation_token, delete_record, records_to_delete
 from .editorial_lists import case_rows, demo_rows, live_note, page_state, service_rows, with_editorial_revision
@@ -468,15 +468,39 @@ def editor(request, kind, record_id):
     return edit_record(request, kind, obj, form_type, obj.draft_title if kind == "page" else obj.title)
 
 
+def media_for_editor(actor, record_id):
+    obj = get_object_or_404(MediaAsset.objects.select_related("brand"), pk=record_id)
+    if not can_edit(actor, obj.brand_id):
+        raise PermissionDenied
+    return obj
+
+
 @never_cache
 @require_safe
 def asset(request, record_id):
-    obj = get_object_or_404(MediaAsset, pk=record_id)
-    if not can_edit(request.user, obj.brand_id):
-        raise PermissionDenied
+    obj = media_for_editor(request.user, record_id)
     if obj.rendition:
         return send_media(request, Delivery(obj.rendition, "image/webp"))
     return send_media(request, Delivery(obj.original, obj.content_type))
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def edit_asset(request, record_id):
+    obj = media_for_editor(request.user, record_id)
+    destination = record_list_url(obj, "media")
+    form = MediaTitleForm(request.POST if request.method == "POST" else None,
+                          initial={"title": obj.title}, label_suffix="")
+    form.fields["title"].widget.attrs["autofocus"] = True
+    if request.method == "POST" and form.is_valid():
+        if not MediaAsset.objects.filter(pk=obj.pk, brand_id=obj.brand_id).update(title=form.cleaned_data["title"]):
+            raise Http404
+        messages.success(request, "Media title saved.")
+        return redirect(destination)
+    return render(request, "workspace/media_edit.html", {
+        **workspace_context(request), "active_brand": obj.brand_id, "workspace_nav_listing": "media",
+        "asset": obj, "form": form, "return_url": destination,
+    })
 
 
 @never_cache

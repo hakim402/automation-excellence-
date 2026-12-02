@@ -149,6 +149,18 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 .workspace-media-label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6875rem; }
 .workspace-media-caption { min-inline-size: 0; overflow-wrap: anywhere; }
 .workspace-media-caption > a { color: var(--workspace-heading); font: 700 .9375rem var(--display-font); text-decoration: none; }
+.workspace-media-actions { display: flex; flex: none; gap: .25rem; }
+.workspace a.workspace-media-edit {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid #cddff0;
+    border-radius: .625rem;
+    background: #eef5fd;
+    color: var(--blue);
+}
+.workspace a.workspace-media-edit:hover { background: #e2effd; border-color: #a8c5df; }
 .workspace-list-check { display: flex; align-items: center; gap: .25rem; font-size: .75rem; }
 
 @media (max-width: 48rem) {

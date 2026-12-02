@@ -77,6 +77,10 @@ The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`.
 
 Choose an **Uploaded video** directly from **Hero media** or **Featured video** in the service editor. Use **Hero media** for the main hero, or leave it empty so **Featured video** supplies the hero. Saving creates and links a Work Demo draft in the service’s language. Open the draft from the confirmation message, add a caption and any required caption tracks or client permission, then publish it before publishing the service. Use **Play video preview** to load the clip in the picker. For faster playback startup, export MP4 files with web optimization or fast start enabled.
 
+### Rename a media file
+
+Select the pencil on a Media Library card, edit the title, and choose **Save title**. The file, its placements, and their captions and alternative text stay the same.
+
 ### Permanently delete content
 
 An Owner can choose **Delete permanently** in a page, work demo, or public settings editor, or on a Media Library card. Review the affected brand, language, and child pages before confirming. Deleting a page removes its same-language descendants and old routes. Deleting a work demo removes its placements and leaves the files in the Media Library for reuse.

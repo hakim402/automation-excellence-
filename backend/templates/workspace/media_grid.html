@@ -11,9 +11,12 @@
                     <a href="{{ asset_url }}"><bdi>{{ asset.title }}</bdi></a><small>{{ asset.get_kind_display }} · {{ asset.content_type }}</small>
                     {% if selection == 'all' %}{% include 'workspace/brand_label.html' with code=asset.brand_id label=asset.brand only %}{% endif %}
                 </div>
-                {% if is_owner %}
-                    <a class="workspace-delete-control workspace-delete-icon" href="{% url 'workspace_editorial_delete' 'media' asset.pk %}" aria-label="Delete {{ asset.title }} permanently" title="Delete permanently">{% include 'workspace/icon.html' with icon='trash' only %}</a>
-                {% endif %}
+                <div class="workspace-media-actions">
+                    <a class="workspace-media-edit" href="{% url 'workspace_edit_asset' asset.pk %}" aria-label="Edit title for {{ asset.title }}" title="Edit title">{% include 'workspace/icon.html' with icon='pencil' only %}</a>
+                    {% if is_owner %}
+                        <a class="workspace-delete-control workspace-delete-icon" href="{% url 'workspace_editorial_delete' 'media' asset.pk %}" aria-label="Delete {{ asset.title }} permanently" title="Delete permanently">{% include 'workspace/icon.html' with icon='trash' only %}</a>
+                    {% endif %}
+                </div>
             </div>
         </article>
     {% endfor %}
