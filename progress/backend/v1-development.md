@@ -143,3 +143,8 @@
 
 - Reproduced the reported gap on Automex’s Website & Web Services editor. **Featured video** showed existing Work Demos and omitted both uploads. **Hero media** included the uploads after the Work Demos. Both fields now list the brand’s uploaded videos before Work Demos. The form reuses a single locale-scoped draft when the same upload is chosen in both fields.
 - Ran `manage.py check`, `manage.py makemigrations --check --dry-run`, and all 52 backend tests on disposable PostgreSQL 14. The workspace regression verifies both selectors, first position for uploaded video choices, brand scope, one draft for two placements, stale-save protection, the Work Demo link, review gating, published featured video fallback, and private byte ranges.
+
+## 2026-12-02 · BE-11.9 · Featured video upload fix deployed
+
+- Deployed the Django/Wagtail backend at `10856c6d164ee4d29a440f894e817ebd674b41c4`, retaining `7a535d040aa153989644fa603a28f8bc39388e24` for rollback. Decoded and verified the checksum of the restricted server-side archive `automex_infinity_db-before-featured-20261202T073945Z.dump`. Checked migration state, collected 108 static files, and ran Django’s deployment checks. The two existing HSTS policy warnings were reported.
+- Opened both picker dialogs in Chrome on the [reported Automex service editor](https://api.automex.tech/admin/workspace/edit/page/13/). Both uploads appeared as the first media choices, ahead of Work Demos. The Infinity editor excluded the Automex assets. Both MP4 range requests returned 206. HTTPS admin and private API readiness passed for Automex English and Infinity Dari, Pashto, and English. Hosted verification used read-only editorial requests.
