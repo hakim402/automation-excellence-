@@ -28,6 +28,24 @@ export interface InterfaceMessages {
   footerSummary: string;
 }
 
+export interface DetailMessages extends InterfaceMessages {
+  exploreCapabilities: string;
+  exploreExamples: string;
+  discussCapability: string;
+  overview: string;
+  featuredMedia: string;
+  featuredVideo: string;
+  playFeaturedVideo: string;
+  viewFeaturedImage: string;
+  readMore: string;
+  playVideo: string;
+  viewImage: string;
+  imageGallery: string;
+  videos: string;
+  closePreview: string;
+  close: string;
+}
+
 export interface SiteConfig {
   brand: Brand;
   name: string;

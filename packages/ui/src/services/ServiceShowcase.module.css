@@ -29,7 +29,7 @@
 .hero {
   overflow: hidden;
   padding-block: clamp(50px, 5vw, 78px) clamp(28px, 4vw, 55px);
-  background: radial-gradient(ellipse at 50% 97%, #e8e4df 0%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 97%, var(--service-hero-glow, #e8e4df) 0%, transparent 72%);
   text-align: center;
 }
 .hero h1 {
@@ -67,7 +67,7 @@
   color: var(--color-on-action);
   font-size: .9rem;
 }
-.button:hover { background: #aa2915; }
+.button:hover { background: var(--service-action-hover, #aa2915); }
 .plain { font-size: .86rem; }
 .plain:hover { color: var(--color-action); }
 
@@ -121,7 +121,8 @@ a.frame::after {
 .filmMeta {
   position: absolute;
   z-index: 1;
-  inset: auto 16px 15px;
+  inset-block-end: 15px;
+  inset-inline: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,6 +415,26 @@ a.frame::after {
   .actions { gap: 6px 15px; }
   .hero .button { padding-inline: 15px; }
   .frame { inline-size: 84%; aspect-ratio: 1.85; border-width: 3px; }
-  .filmMeta { inset: auto 8px 8px; }
+  .filmMeta { inset-block-end: 8px; inset-inline: 8px; }
   .watch { min-block-size: 30px; font-size: .7rem; }
 }
+
+.directionalArrow { display: inline-block; }
+.directionalArrow:dir(rtl) { transform: scaleX(-1); }
+.wing:first-child:dir(rtl) { transform: rotate(5deg); }
+.wing:nth-child(2):dir(rtl) { transform: rotate(-5deg); }
+.wing:first-child:dir(rtl) img { object-position: 72% center; }
+.wing:nth-child(2):dir(rtl) img { object-position: 28% center; }
+.showcase:dir(rtl) { font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.showcase :is(h1, h2, h3):dir(rtl) {
+  letter-spacing: normal;
+  line-height: var(--line-height-heading);
+  overflow-wrap: break-word;
+}
+.hero .lead:dir(rtl) { font-size: var(--font-size-body); }
+
+.overview h2:dir(rtl) { max-inline-size: none; }
+.card .summary:dir(rtl) { font-size: var(--font-size-body); line-height: var(--line-height-body); }
+:is(.button, .plain, .watch, .cardTools a):dir(rtl) { font-size: 1rem; line-height: var(--line-height-control); }
+.example small:dir(rtl) { font-size: 1rem; }
+.triangle:dir(rtl) { transform: scaleX(-1); }

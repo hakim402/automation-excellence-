@@ -1,0 +1,5 @@
+:root[data-brand="infinity"] {
+  --service-showcase-canvas: var(--color-surface);
+  --service-hero-glow: #dcebf8;
+  --service-action-hover: var(--color-action-hover);
+}

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./capability-page": "./src/services/CapabilityPage.astro",
+    "./service-showcase": "./src/services/ServiceShowcase.astro",
     "./home-page": "./src/home/HomePage.astro",
     "./media-figure": "./src/media/MediaFigure.astro",
     "./quote-panel": "./src/contact/QuotePanel.astro",

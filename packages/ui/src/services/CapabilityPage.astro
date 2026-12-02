@@ -1,27 +1,29 @@
 ---
 import type { ImageMetadata } from "astro";
-import type { Page } from "@automation-excellence/api-contract/content";
-import MediaFigure from "@automation-excellence/ui/media-figure";
-import QuotePanel from "@automation-excellence/ui/quote-panel";
-import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
-import type { QuoteContent } from "@automation-excellence/ui/site-types";
-import messages from "../i18n/messages/en.json";
+import type { Brand, Page } from "@automation-excellence/api-contract/content";
+import MediaFigure from "../media/MediaFigure.astro";
+import QuotePanel from "../contact/QuotePanel.astro";
+import { serviceQuoteQuery } from "./service-routing";
+import type { DetailMessages, QuoteContent } from "../site/types";
 import CapabilityWorkGallery from "./CapabilityWorkGallery.astro";
 import MediaPreviewScript from "./MediaPreviewScript.astro";
-import { fallbackPoster, isPortrait, mediaPreview } from "./media-preview";
+import { fallbackPoster, isPortrait, mediaPreview, type VideoPosters } from "./media-preview";
 import styles from "./CapabilityPage.module.css";
 
 interface Props {
   page: Extract<Page, { type: "capability" }>;
   artwork: ImageMetadata;
+  brand: Brand;
+  messages: DetailMessages;
+  posters: VideoPosters;
   homeQuote?: QuoteContent;
 }
 
-const { page, artwork, homeQuote } = Astro.props;
+const { page, artwork, brand, messages, posters, homeQuote } = Astro.props;
 const { locale, content } = page;
-const isSeo = content.serviceKey === "digital-marketing" && /^(seo|search engine optimization)$/i.test(page.title);
+const isSeo = brand === "automex" && content.serviceKey === "digital-marketing" && /^(seo|search engine optimization)$/i.test(page.title);
 const title = isSeo ? "Search engine optimization" : page.title;
-const titleBreak = title.lastIndexOf(" ");
+const titleBreak = locale === "en" ? title.lastIndexOf(" ") : title.lastIndexOf(" و ");
 const contactPath = `/${locale}/contact/` as const;
 const query = serviceQuoteQuery(page);
 const quotePath = `${contactPath}?${query}`;
@@ -34,11 +36,11 @@ const quote = {
 
 const demos = content.demos.map((demo, index) => {
   const previews = demo.media.map((media, position) =>
-    mediaPreview(media, locale, `capability-demo-${index}-${position}`, demo.caption || media.caption || title),
+    mediaPreview(media, locale, `capability-demo-${index}-${position}`, demo.caption || media.caption || title, posters),
   ).filter(item => item !== undefined);
   return { caption: demo.caption, description: demo.description, previews };
 }).filter(demo => demo.previews.length > 0);
-const hero = mediaPreview(content.heroMedia, locale, "capability-hero", title);
+const hero = mediaPreview(content.heroMedia, locale, "capability-hero", title, posters);
 const still = hero?.still ?? artwork.src;
 const previews = [
   ...(hero ? [hero] : []),
@@ -53,9 +55,9 @@ const previews = [
       </h1>
       {content.summary && <p class={styles.lead}>{content.summary}</p>}
       <div class={styles.actions}>
-        {demos.length > 0 && <a class={styles.action} href="#work-examples">Explore examples <span aria-hidden="true">↓</span></a>}
+        {demos.length > 0 && <a class={styles.action} href="#work-examples">{messages.exploreExamples} <span aria-hidden="true">↓</span></a>}
         <a class={demos.length ? styles.textAction : styles.action} href={quotePath}>
-          {isSeo ? "Discuss SEO" : "Discuss this capability"} <span aria-hidden="true">↗</span>
+          {isSeo ? "Discuss SEO" : messages.discussCapability} <span class={styles.directionalArrow} aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
@@ -75,8 +77,12 @@ const previews = [
         <a class:list={[styles.frame, { [styles.tallFrame]: isPortrait(hero.media) }]} href={hero.source} data-preview={hero.id}>
           <img src={still} alt={hero.media.kind === "image" ? hero.media.alt ?? "" : ""} decoding="async" fetchpriority="high" />
           <span class={styles.meta}>
-            <span class={styles.watch}>{hero.media.kind === "video" ? "▷  Play video" : isSeo ? "View illustration ↗" : "View image ↗"}</span>
-            {/\bdemo\b/i.test(hero.media.caption ?? "") && <span>Demo</span>}
+            <span class={styles.watch}>
+              {hero.media.kind === "video"
+                ? <><span aria-hidden="true">▷</span>{messages.playVideo}</>
+                : <>{isSeo ? "View illustration" : messages.viewImage}<span class={styles.directionalArrow} aria-hidden="true">↗</span></>}
+            </span>
+            {/\bdemo\b/i.test(hero.media.caption ?? "") && brand === "automex" && <span>Demo</span>}
           </span>
         </a>
       ) : <div class={styles.frame}><img src={still} alt="" decoding="async" fetchpriority="high" /></div>}
@@ -91,14 +97,14 @@ const previews = [
   )}
 
   {demos.length > 0 && (
-    <div id="capability-examples"><CapabilityWorkGallery demos={demos} /></div>
+    <div id="capability-examples"><CapabilityWorkGallery demos={demos} messages={messages} locale={locale} /></div>
   )}
 
   {previews.length > 0 && (
     <dialog class={styles.dialog} aria-labelledby="capability-preview-title" data-media-dialog>
       <header>
         <h2 id="capability-preview-title"></h2>
-        <form method="dialog"><button type="submit" autofocus>Close <span aria-hidden="true">×</span></button></form>
+        <form method="dialog"><button type="submit" autofocus>{messages.close} <span aria-hidden="true">×</span></button></form>
       </header>
       <div data-preview-content></div>
     </dialog>
@@ -110,5 +116,5 @@ const previews = [
   ))}
 </article>
 <QuotePanel contact={quote} locale={locale} headingFallback={messages.homeContact} actionQuery={query}
-  videoPreload="none" videoPosterFallback={quote.media?.kind === "video" ? fallbackPoster(quote.media) : undefined} />
+  videoPreload="none" videoPosterFallback={quote.media?.kind === "video" ? fallbackPoster(quote.media, posters) : undefined} />
 <MediaPreviewScript />

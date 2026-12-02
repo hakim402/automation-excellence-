@@ -22,5 +22,20 @@
   "discussProject": "د خپلې پروژې په اړه راته ووایئ",
   "serviceOverview": "د خدمت لنډیز",
   "capabilityOverview": "د وړتیا لنډیز",
-  "viewCapability": "جزئیات وګورئ"
+  "viewCapability": "جزئیات وګورئ",
+  "exploreCapabilities": "وړتیاوې وګورئ",
+  "exploreExamples": "کاري بېلګې وګورئ",
+  "discussCapability": "د دې وړتیا په اړه خبرې وکړو",
+  "overview": "لنډیز",
+  "featuredMedia": "غوره رسنۍ",
+  "featuredVideo": "غوره ویډیو",
+  "playFeaturedVideo": "غوره ویډیو پلی کړئ",
+  "viewFeaturedImage": "غوره انځور وګورئ",
+  "readMore": "نور ولولئ",
+  "playVideo": "ویډیو پلی کړئ",
+  "viewImage": "انځور وګورئ",
+  "imageGallery": "د انځورونو ټولګه",
+  "videos": "ویډیوګانې",
+  "closePreview": "مخکتنه بنده کړئ",
+  "close": "بندول"
 }

@@ -22,5 +22,20 @@
   "discussProject": "از پروژۀ خود بگویید",
   "serviceOverview": "معرفی خدمت",
   "capabilityOverview": "معرفی توانمندی",
-  "viewCapability": "دیدن جزئیات"
+  "viewCapability": "دیدن جزئیات",
+  "exploreCapabilities": "دیدن توانمندی‌ها",
+  "exploreExamples": "دیدن نمونه‌کارها",
+  "discussCapability": "در مورد این توانمندی صحبت کنیم",
+  "overview": "معرفی",
+  "featuredMedia": "رسانۀ برگزیده",
+  "featuredVideo": "ویدیوی برگزیده",
+  "playFeaturedVideo": "پخش ویدیوی برگزیده",
+  "viewFeaturedImage": "دیدن تصویر برگزیده",
+  "readMore": "بیشتر بخوانید",
+  "playVideo": "پخش ویدیو",
+  "viewImage": "دیدن تصویر",
+  "imageGallery": "گالری تصاویر",
+  "videos": "ویدیوها",
+  "closePreview": "بستن پیش‌نمایش",
+  "close": "بستن"
 }

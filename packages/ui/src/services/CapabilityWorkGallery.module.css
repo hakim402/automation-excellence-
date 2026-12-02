@@ -66,3 +66,7 @@
   .video .copy { grid-column: 2; grid-row: 1; }
   .video .copy + .tiles { grid-column: 1; grid-row: 1; }
 }
+
+.directionalArrow:dir(rtl) { transform: scaleX(-1); }
+.action:dir(rtl) { font-size: 1rem; line-height: var(--line-height-control); }
+.tiles figcaption:dir(rtl) { font-size: 1rem; }

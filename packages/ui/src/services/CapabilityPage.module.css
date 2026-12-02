@@ -17,7 +17,7 @@
   padding-block: clamp(40px, 5vw, 78px) clamp(30px, 4vw, 56px);
   overflow: hidden;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 96%, #e8e4df, transparent 72%), var(--service-showcase-canvas);
+  background: radial-gradient(ellipse at 50% 96%, var(--service-hero-glow, #e8e4df), transparent 72%), var(--service-showcase-canvas);
 }
 .hero h1 {
   font-size: clamp(2.75rem, 6.55vw, 6.15rem);
@@ -64,7 +64,8 @@ a.frame::after { content: ""; position: absolute; inset: 55% 0 0; background: li
 .meta {
   position: absolute;
   z-index: 1;
-  inset: auto 14px 12px;
+  inset-block-end: 12px;
+  inset-inline: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -151,6 +152,24 @@ a.frame::after { content: ""; position: absolute; inset: 55% 0 0; background: li
   .overview h2 { max-inline-size: none; }
 }
 @media (width <= 450px) {
-  .meta { inset: auto 8px 8px; font-size: .69rem; }
+  .meta { inset-block-end: 8px; inset-inline: 8px; font-size: .69rem; }
   .watch { padding: 5px 9px; }
 }
+
+.directionalArrow { display: inline-block; }
+.directionalArrow:dir(rtl) { transform: scaleX(-1); }
+.wing:first-child:dir(rtl) { transform: rotate(5deg); }
+.wing:nth-child(2):dir(rtl) { transform: rotate(-5deg); }
+.wing:first-child:dir(rtl) img { object-position: 72% center; }
+.wing:nth-child(2):dir(rtl) img { object-position: 28% center; }
+.page:dir(rtl) { font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.page :is(h1, h2, h3):dir(rtl) {
+  letter-spacing: normal;
+  line-height: var(--line-height-heading);
+  overflow-wrap: break-word;
+}
+.hero .lead:dir(rtl) { font-size: var(--font-size-body); }
+
+.watch { display: inline-flex; align-items: center; gap: 6px; }
+:is(.action, .textAction, .watch):dir(rtl) { font-size: 1rem; line-height: var(--line-height-control); }
+.overview h2:dir(rtl) { max-inline-size: none; }

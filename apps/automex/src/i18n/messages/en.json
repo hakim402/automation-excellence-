@@ -22,5 +22,20 @@
   "discussProject": "Tell us about your project",
   "serviceOverview": "Service overview",
   "capabilityOverview": "Capability overview",
-  "viewCapability": "View details"
+  "viewCapability": "View details",
+  "exploreCapabilities": "Explore capabilities",
+  "exploreExamples": "Explore examples",
+  "discussCapability": "Discuss this capability",
+  "overview": "Overview",
+  "featuredMedia": "Featured media",
+  "featuredVideo": "Featured video",
+  "playFeaturedVideo": "Play featured video",
+  "viewFeaturedImage": "View featured image",
+  "readMore": "Read more",
+  "playVideo": "Play video",
+  "viewImage": "View image",
+  "imageGallery": "Image gallery",
+  "videos": "Videos",
+  "closePreview": "Close preview",
+  "close": "Close"
 }

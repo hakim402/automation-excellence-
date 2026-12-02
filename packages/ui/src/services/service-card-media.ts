@@ -1,9 +1,13 @@
 import type { CapabilityCard, Locale, Media, ServiceKey } from "@automation-excellence/api-contract/content";
-import { BackendApiError } from "@automation-excellence/api-contract/server";
-import { scopedMediaUrl } from "@automation-excellence/ui/site-routing";
-import { getBackend } from "./api";
+import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
+import { scopedMediaUrl } from "../site/routing";
 
-export async function serviceCardMedia(card: CapabilityCard, locale: Locale, serviceKey: ServiceKey) {
+export async function serviceCardMedia(
+  card: CapabilityCard,
+  locale: Locale,
+  serviceKey: ServiceKey,
+  getPage: ReturnType<typeof createBackendClient>["getPage"],
+) {
   const placement = scopedMediaUrl(card.previewMedia?.url, locale) ? card.previewMedia : null;
   let image = placement?.kind === "image" ? placement : null;
   let video = placement?.kind === "video" ? placement : null;
@@ -11,7 +15,7 @@ export async function serviceCardMedia(card: CapabilityCard, locale: Locale, ser
   // A parent placement represents only one asset. Its child page owns the gallery.
   if (card.hasDemo || !video) {
     try {
-      const result = await getBackend().getPage(locale, card.path);
+      const result = await getPage(locale, card.path);
       if (result.kind === "page" && result.page.type === "capability" &&
           result.page.locale === locale && result.page.path === card.path &&
           result.page.content.serviceKey === serviceKey &&

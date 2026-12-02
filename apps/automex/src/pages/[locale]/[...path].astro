@@ -6,9 +6,11 @@ import { getHomeQuote, resolveRoute, scopedMediaUrl } from "@automation-excellen
 import "../../../../../brand-kit/automex/styles/fonts.css";
 import "../../../../../brand-kit/automex/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
+import landscapePoster from "../../../../../brand-kit/automex/assets/video-poster-landscape.webp";
+import portraitPoster from "../../../../../brand-kit/automex/assets/video-poster-portrait.webp";
 import { serviceHeroes } from "../../assets/service-heroes";
-import CapabilityPage from "../../components/CapabilityPage.astro";
-import ServiceShowcase from "../../components/ServiceShowcase.astro";
+import CapabilityPage from "@automation-excellence/ui/capability-page";
+import ServiceShowcase from "@automation-excellence/ui/service-showcase";
 import { siteConfig } from "../../i18n/locales";
 import messages from "../../i18n/messages/en.json";
 import { getBackend } from "../../server/api";
@@ -19,6 +21,7 @@ Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
 
 const page = route.page;
+const posters = { landscape: landscapePoster.src, portrait: portraitPoster.src };
 const detailArtwork = page?.type === "service" || page?.type === "capability"
   ? serviceHeroes[page.content.serviceKey] ?? heroArtwork
   : undefined;
@@ -39,10 +42,12 @@ const headerNavigation = [
   </SiteLayout>
 ) : service ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
-    <ServiceShowcase page={service} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
+    <ServiceShowcase page={service} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote}
+      brand="automex" messages={messages} posters={posters} getPage={getBackend().getPage} />
   </SiteLayout>
 ) : capability ? (
   <SiteLayout config={siteConfig} route={route} compactHeader headerNavigation={headerNavigation}>
-    <CapabilityPage page={capability} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
+    <CapabilityPage page={capability} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote}
+      brand="automex" messages={messages} posters={posters} />
   </SiteLayout>
 ) : <SiteLayout config={siteConfig} route={route} detailArtwork={detailArtwork} />}

@@ -1,13 +1,16 @@
-import type { SiteConfig } from "@automation-excellence/ui/site-types";
+import type { DetailMessages, SiteConfig } from "@automation-excellence/ui/site-types";
+import type { Locale } from "@automation-excellence/api-contract/content";
 import logo from "../../../../brand-kit/infinity/assets/logo-header.webp";
 import en from "./messages/en.json";
 import prs from "./messages/prs.json";
 import ps from "./messages/ps.json";
 
+export const messages = { en, prs, ps } satisfies Record<Locale, DetailMessages>;
+
 export const siteConfig: SiteConfig = {
   brand: "infinity",
   name: "Infinity",
   defaultLocale: "prs",
-  labels: { en, prs, ps },
+  labels: messages,
   logo: logo.src,
 };

@@ -353,6 +353,14 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 2. Use published service and capability media for work examples and on-demand playback where available. Reuse the Home quote section, contextual Contact link and shared footer.
 3. Verify all six routes at desktop and phone widths. Check capability and quote links, approved media, keyboard playback, missing media and Digital Marketing’s existing layout.
 
+### FE-05.15 — Apply the detail page designs to Infinity
+
+**Status** Implemented and verified locally. Extended the [service](#fe-0514--apply-the-digital-marketing-design-to-all-automex-services) and [capability](#fe-0513--use-the-seo-gallery-on-all-automex-capabilities) designs to Infinity Dari, Pashto, and English under [SVC-01–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). Use the brand kit and existing public content and media contract.
+
+1. Share the page components while keeping brand artwork, published data, and locale labels at the app entry points. Use Infinity hero placements and service-specific Infinity fallback artwork.
+2. Mirror the page grids, decorative panel placement, and navigation glyphs in RTL. Apply Infinity’s Arabic-script type and translate media and navigation controls. Retain locale switching and contextual quote actions.
+3. Check desktop and mobile in all three Infinity locales, artwork and work galleries, keyboard navigation and video playback. Run both frontend checks and builds and compare the Automex detail designs.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

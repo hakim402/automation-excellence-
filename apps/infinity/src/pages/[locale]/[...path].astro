@@ -1,20 +1,51 @@
 ---
+import CapabilityPage from "@automation-excellence/ui/capability-page";
+import ServiceShowcase from "@automation-excellence/ui/service-showcase";
 import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
-import { resolveRoute } from "@automation-excellence/ui/site-routing";
+import { serviceParent } from "@automation-excellence/ui/service-routing";
+import { getHomeQuote, resolveRoute, scopedMediaUrl } from "@automation-excellence/ui/site-routing";
 import "../../../../../brand-kit/infinity/styles/fonts.css";
 import "../../../../../brand-kit/infinity/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/infinity/home/hero-artwork.png";
-import { siteConfig } from "../../i18n/locales";
+import { serviceHeroes, portraitPoster } from "../../assets/service-heroes.ts";
+import "../../assets/detail-theme.css";
+import { messages, siteConfig } from "../../i18n/locales";
 import { getBackend } from "../../server/api";
 
 const route = await resolveRoute(siteConfig, Astro.params.locale, Astro.url, getBackend);
 if (route instanceof Response) return route;
 Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
+
+const { page, locale } = route;
+const service = page?.type === "service" ? page : undefined;
+const capability = page?.type === "capability" ? page : undefined;
+const detail = service ?? capability;
+const artwork = (detail && serviceHeroes[detail.content.serviceKey]) ?? heroArtwork;
+const posters = { landscape: artwork.src, portrait: portraitPoster.src };
+const labels = messages[locale];
+const homeQuote = detail ? await getHomeQuote(getBackend(), locale) : undefined;
+const parent = capability && serviceParent(capability);
+const headerNavigation = [
+  parent && { path: parent, label: labels.backToService },
+  capability?.content.bodyHtml ? { path: "#capability-overview" as const, label: labels.overview } : undefined,
+  capability?.content.demos.some(demo => demo.media.some(media => scopedMediaUrl(media.url, locale)))
+    ? { path: "#work-examples" as const, label: labels.workExamples } : undefined,
+].filter(link => link !== undefined);
 ---
 {route.page?.type === "home" ? (
   <SiteLayout config={siteConfig} route={route}>
     <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
   </SiteLayout>
-) : <SiteLayout config={siteConfig} route={route} detailArtwork={heroArtwork} />}
+) : service ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ServiceShowcase page={service} artwork={artwork} homeQuote={homeQuote}
+      brand="infinity" messages={labels} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : capability ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader headerNavigation={headerNavigation}>
+    <CapabilityPage page={capability} artwork={artwork} homeQuote={homeQuote}
+      brand="infinity" messages={labels} posters={posters} />
+  </SiteLayout>
+) : <SiteLayout config={siteConfig} route={route} />}
