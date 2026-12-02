@@ -100,6 +100,9 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 
+# Local website video originals
+/assets/website-video/
+
 # Machine-specific tooling and temporary files
 .DS_Store
 Thumbs.db

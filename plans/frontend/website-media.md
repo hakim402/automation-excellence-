@@ -90,3 +90,14 @@ Identify the two already uploaded MP4 files by their SHA-256 hashes. Make both a
 
 - Verify 24 service drafts, 156 capability drafts, and 28 case study drafts against the scoped Work Demos. Check that prior live revisions and other media placements are retained.
 - Check both Astro applications, the backend, and MP4 decoding. Record any frontend rendering and publication gaps.
+
+## 5. FE-MEDIA-04 — Upload the remaining local videos
+
+**Status** Complete. **Scope** Automex and Infinity Media Libraries. **Requirements** [ADM-01 and ADM-02](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-MEDIA-03 and the source files under `assets/website-video/`. **Verification** [Library import record](../../progress/frontend/website-media.md#2026-12-02--fe-media-04--local-video-library-import-verified).
+
+Compare each local MP4 with the media already uploaded to each brand by SHA-256. Upload missing videos using searchable titles that include their orientation and sequence. Add the local source directory to Git’s ignore rules. The library import does not create page placements.
+
+**Acceptance checks**
+
+- Verify all six source files by hash in each brand library and count one match per brand and file.
+- Confirm Git ignores every source file under the directory and that the change contains only the ignore rule and project records.
