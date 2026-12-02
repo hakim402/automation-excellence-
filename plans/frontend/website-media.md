@@ -1,5 +1,13 @@
 # Website media for editorial review
 
+## Automex Digital Marketing capability assets
+
+**Step FE-MEDIA-06. Status** Local organization verified. See the [verification record](../../progress/frontend/website-media.md#2026-12-02--fe-media-06--automex-marketing-exports-organized). **Scope** Automex English. **Requirements** [SVC-02–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). **Layout** [FE-05.8](v1-development.md#fe-058--implement-the-approved-automex-capability-layout).
+
+Review the supplied Google Flow exports. Keep the featured reel and its poster under `service/`. Group the selected assets by capability, with a preview image where supplied and one deliverable illustration and walkthrough per capability. Use short filenames that describe the subject or placement. Move unused exports to a local archive outside the active set. Keep MP4s out of Git.
+
+Verify media readability, capability coverage, source hashes after moving, ignored paths, and the exact assets staged for Git. Wagtail placement and publication are separate editorial steps.
+
 ## 1. FE-MEDIA-01 — Prepare and upload the images
 
 **Status** Complete for image preparation and Wagtail upload. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Public page inventory](../../designs/public-website/README.md), [media delivery contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [frontend v1 plan](v1-development.md), [verification record](../../progress/frontend/website-media.md).
