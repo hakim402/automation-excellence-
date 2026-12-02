@@ -216,3 +216,8 @@
 - Reproduced HTTP 503 on both running Astro previews. Their process environment pointed to the literal `/tmp/ae-vps-api.REPLACE_ME` directory, which lacked the socket and certificate. Confirmed that the VPS private listener was ready and authenticated the existing local app credentials for all four configured locales.
 - Started the private SSH relay and both Astro dev processes in one local terminal session. Verified Home and Services returned HTTP 200 on port 4341 for Automex English and on port 4342 for all three Infinity locales. Checked locale direction and HTTP 206 from the published image route in each locale.
 - Updated the [local staging setup](../../apps/README.md#test-with-the-private-staging-api) to request the current relay directory and verify readiness using the relay certificate before Astro starts. Checked the shell snippet syntax and confirmed it stops when given the placeholder path.
+
+## 2026-12-02 · FE-06.1 · Case study gallery local verification
+
+- Reproduced the omitted gallery on the live Automex English and Infinity Dari IntelliCart pages. Added the localized Work Examples section to the [shared case study layout](../../packages/ui/src/site/SiteLayout.astro). Existing media figures render the images, video controls, captions and scoped supporting media. Empty galleries omit the section.
+- `npm run check` and `npm run build` passed for both apps on local Node 22.16. The [plan](../../plans/frontend/v1-development.md#fe-061--show-published-case-study-galleries) covers Automex English and Infinity Dari, Pashto, and English. Hosted Node 24 builds and media checks are pending.

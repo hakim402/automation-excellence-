@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { Link } from "@automation-excellence/api-contract/content";
+import MediaFigure from "../media/MediaFigure.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import ServiceDetail from "../services/ServiceDetail.astro";
 import ServicesDirectory from "../services/ServicesDirectory.astro";
@@ -20,6 +21,9 @@ const { locale, status, site, page } = route;
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
 const hasCustomContent = Astro.slots.has("default") || page?.type === "services" || detailPage !== undefined;
 const labels = config.labels[locale] ?? config.labels.en;
+const gallery = page?.type === "caseStudy"
+  ? page.content.media.filter(media => scopedMediaUrl(media.url, locale))
+  : [];
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
 const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
@@ -75,6 +79,12 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
         <h1>{heading}</h1>
         {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}
         {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
+        {gallery.length > 0 && <section class={styles.workExamples} aria-labelledby="work-examples">
+          <h2 id="work-examples">{labels.workExamples}</h2>
+          <div class={styles.gallery}>
+            {gallery.map(media => <MediaFigure media={media} locale={locale} />)}
+          </div>
+        </section>}
         {status !== 200 && <a class={styles.returnHome} href={`/${locale}/`}>{labels.home}</a>}
       </div>}
     </main>

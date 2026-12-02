@@ -284,6 +284,14 @@ Build the Work directory and case study detail template, About page, Contact pag
 - Publish and unpublish a first case study in one locale. Verify Work, its navigation entry, and its links appear and then disappear for that locale. Other live locales stay available.
 - Verify About, Contact, and Privacy content and links in all four brand and language combinations. Check that Privacy explains inquiry use and retention and gives a working contact path.
 
+### FE-06.1 — Show published case study galleries
+
+**Status** Local builds verified. Hosted case study checks pending. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-061--case-study-gallery-local-verification). **Requirements** §1, ADM-03–ADM-05, API-01. **Depends on** [BE-05.4](../backend/v1-development.md#be-054--include-case-study-covers-in-gallery-media).
+
+The case study detail renders rich text and omits all published media. Add the gallery to the existing detail layout using the [shared media figure](../../packages/ui/src/media/MediaFigure.astro) and the Work Examples heading used on capability pages. Use the existing page inventory and media layout for Automex English and Infinity Dari, Pashto, and English.
+
+Verify that the live IntelliCart and Job Prep pages each display their cover and published videos. Check media responses, video controls and playback, mobile layout, and LTR and RTL direction. Hide the gallery when no scoped media is available.
+
 ## 7. FE-07 — Build the localized quote form
 
 **Status** Planned. **Requirements** SVC-04, INQ-01–INQ-04, API-01. **Depends on** FE-05 for source links, FE-06 for the Contact page, relevant FE-02 form states, and BE-08–BE-09 for integration.

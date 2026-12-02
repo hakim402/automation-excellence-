@@ -148,3 +148,8 @@
 
 - Deployed the Django/Wagtail backend at `10856c6d164ee4d29a440f894e817ebd674b41c4`, retaining `7a535d040aa153989644fa603a28f8bc39388e24` for rollback. Decoded and verified the checksum of the restricted server-side archive `automex_infinity_db-before-featured-20261202T073945Z.dump`. Checked migration state, collected 108 static files, and ran Django’s deployment checks. The two existing HSTS policy warnings were reported.
 - Opened both picker dialogs in Chrome on the [reported Automex service editor](https://api.automex.tech/admin/workspace/edit/page/13/). Both uploads appeared as the first media choices, ahead of Work Demos. The Infinity editor excluded the Automex assets. Both MP4 range requests returned 206. HTTPS admin and private API readiness passed for Automex English and Infinity Dari, Pashto, and English. Hosted verification used read-only editorial requests.
+
+## 2026-12-02 · BE-05.4 · Case study gallery local verification
+
+- The [case study page API](../../packages/api-contract/FRONTEND-INTEGRATION.md#page-envelope-and-content-variants) now places the published cover before the ordered gallery media. The cover uses the same scoped URL as the Work card. The [change](../../plans/backend/v1-development.md#be-054--include-case-study-covers-in-gallery-media) preserves the existing payload shape and needs no migration.
+- `manage.py makemigrations --check --dry-run` and `manage.py test tests --noinput` passed with all 53 tests on disposable PostgreSQL 17. The gallery regression verified a visible cover, a video range, the video poster and caption track, and independent image revocation when the cover is unpublished.

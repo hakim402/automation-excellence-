@@ -151,11 +151,13 @@ def page_content(scope, page, slots):
     elif page.kind == PageKind.WORK:
         payload["items"] = [work_card(item) for item in scope.pages if item.kind == PageKind.CASE_STUDY]
     elif page.kind == PageKind.CASE_STUDY:
+        cover = first_media(slots, "cover")
+        gallery = [asset for demo in slots.get("media", []) for asset in demo["media"]]
         payload.update(
             summary=page.summary,
             relatedServices=[service_card(item) for item in scope.pages
                              if item.kind == PageKind.SERVICE and item.service_key in page.related_service_keys],
-            media=[asset for demo in slots.get("media", []) for asset in demo["media"]],
+            media=[cover, *gallery] if cover else gallery,
         )
     return payload
 

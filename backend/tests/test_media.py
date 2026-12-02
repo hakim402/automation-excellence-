@@ -149,6 +149,44 @@ class PrivateMediaTests(TestCase):
         self.assertEqual(hero["kind"], "video")
         self.assertEqual(self.get_asset(hero["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
 
+    def test_case_study_gallery_includes_the_published_cover_and_video(self):
+        home = self.marketing.get_parent().get_parent().specific
+        work = create_page(actor=self.owner, parent=home, kind=PageKind.WORK, title="Work", slug="work")
+        publish(work, self.owner)
+        study = create_page(actor=self.owner, parent=work, kind=PageKind.CASE_STUDY,
+                            title="Search report", slug="search-report")
+        cover = self.demo([{"assetId": self.image.pk, "alt": "Search report cover"}])
+        video = self.demo([{
+            "assetId": self.video.pk,
+            "posterId": self.image.pk,
+            "tracks": [{"assetId": self.track.pk, "locale": "ps", "label": "Pashto"}],
+        }])
+        for demo in (cover, video):
+            publish(demo, self.owner)
+        save_draft(study, self.owner, {"media_slots": {"cover": [cover.pk], "media": [video.pk]}})
+        publish(study, self.owner)
+
+        def page_content(path):
+            response = self.client.get("/api/v1/page/", {"locale": "ps", "path": path},
+                                       HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}")
+            self.assertEqual(response.status_code, 200)
+            return response.json()["page"]["content"]
+
+        study_path = "/ps/work/search-report/"
+        image, clip = page_content(study_path)["media"]
+        self.assertEqual(image, page_content("/ps/work/")["items"][0]["cover"])
+        self.assertEqual(image["kind"], "image")
+        self.assertEqual(image["alt"], "Search report cover")
+        self.assertEqual(self.get_asset(image["url"])["Content-Type"], "image/webp")
+        self.assertEqual(clip["kind"], "video")
+        self.assertEqual(self.get_asset(clip["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
+        self.assertEqual(self.get_asset(clip["posterUrl"]).status_code, 200)
+        self.assertEqual(self.get_asset(clip["tracks"][0]["url"]).status_code, 200)
+
+        unpublish(cover, self.owner)
+        self.assertEqual(page_content(study_path)["media"], [clip])
+        self.assertEqual(self.get_asset(image["url"]).status_code, 404)
+
     def test_service_redesign_media_through_workspace_and_public_api(self):
         image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}], caption="Image example")
         video_demo = self.demo([

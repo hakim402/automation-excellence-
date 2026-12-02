@@ -48,7 +48,7 @@ A page response includes `type`, `locale`, `path`, `title`, `seo`, `alternates`,
 | `service` | `serviceKey`, `goal`, `bodyHtml`, nullable `heroMedia`, nullable `featuredVideo`, and `capabilities`. Each capability has `capabilityRef`, `title`, `path`, `summary`, `hasDemo`, `bodyHtml`, and nullable `previewMedia`. |
 | `capability` | `serviceKey`, `capabilityRef`, `summary`, `bodyHtml`, nullable `heroMedia`, and `demos`. Each demo has `caption`, nullable `description`, and ordered `media`. |
 | `work` | `bodyHtml`, `items`. A case study card has `title`, `path`, `summary`, and nullable `cover`. |
-| `caseStudy` | `summary`, `bodyHtml`, `relatedServices` using service cards, and `media`. |
+| `caseStudy` | `summary`, `bodyHtml`, `relatedServices` using service cards, and `media` with the published cover first, when available, followed by the published gallery assets. |
 | `about`, `contact`, `privacy` | `bodyHtml`. The contact form and localized form labels live in Astro. |
 
 Use `web`, `software`, `mobile`, `ai-automation`, `digital-marketing`, and `cybersecurity` as stable service keys. Use opaque stable `capabilityRef` values for quote selections. Slugs may change. Media items carry `kind` (`image` or `video`), a same-domain `url`, nullable `alt` and `caption`, nullable integer `width` and `height`, nullable `posterUrl`, and a `tracks` array with `url`, `locale`, and `label` for captions. The site `logo` uses the image format. Informative images require `alt` and videos with speech require a caption track. Draft preview may also include scoped draft-media references. Keep storage identifiers, user data, and approval notes out of public responses.
