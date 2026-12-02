@@ -1,10 +1,17 @@
 document.addEventListener("submit", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches("[data-pending]")) return;
+    if (form.getAttribute("aria-busy") === "true") {
+        event.preventDefault();
+        return;
+    }
     const status = form.querySelector(".pending");
     if (status) status.hidden = false;
     form.setAttribute("aria-busy", "true");
-    if (event.submitter instanceof HTMLButtonElement) event.submitter.disabled = true;
+    if (event.submitter instanceof HTMLButtonElement) {
+        // Keep the submitter's name and value in the submitted form data.
+        setTimeout(() => { event.submitter.disabled = true; }, 0);
+    }
 });
 
 window.addEventListener("pageshow", () => {

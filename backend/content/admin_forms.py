@@ -3,10 +3,13 @@ from django.urls import reverse
 
 from brands.registry import LANGUAGES
 
-from .admin_rich_text import WorkspaceBodyField, WorkspaceDraftail, validate_rich_text_links
+from .admin_rich_text import WorkspaceBodyField, WorkspaceDraftail
 from .catalog import ServiceKey
 from .media import GALLERY_SLOTS, MEDIA_SLOTS
-from .models import HOME_SECTIONS, PARENT_KIND, BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, VARIABLE_SLUGS
+from .models import (
+    HOME_SECTIONS, PARENT_KIND, BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind,
+    VARIABLE_SLUGS, validate_rich_text_links,
+)
 from .pages import ordered_capabilities, ordered_services
 
 SECTIONS = {"hero": "Hero", "services": "Services", "featuredWork": "Featured work", "contact": "Contact"}

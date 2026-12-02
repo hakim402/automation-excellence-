@@ -2,6 +2,9 @@ from uuid import uuid4
 
 from django.core.files.storage import FileSystemStorage, storages
 
+# Shared by the paired backup and private file deletion transactions.
+MEDIA_BACKUP_LOCK = 5691308443474086473
+
 
 class PrivateMediaStorage(FileSystemStorage):
     def url(self, name):

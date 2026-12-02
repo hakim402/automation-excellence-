@@ -207,7 +207,7 @@ def media_item(origin, locale, inclusion, item, assets, asset_map, caption):
             "url": asset_url(origin, locale, inclusion, assets[track["assetId"]], "track", asset_map),
             "locale": track["locale"],
             "label": track["label"],
-        } for track in item.get("tracks", [])],
+        } for track in item.get("tracks", []) if track["assetId"] in assets],
     }
 
 
@@ -251,8 +251,10 @@ def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
                 media_item(f"p{page.pk}", page.locale_code, f"{namespace}:{slot}:{demo.pk}:{index}" if namespace
                            else f"{slot}:{demo.pk}:{index}", item, assets, delivery, caption)
                 for index, item in enumerate(selected_items)
-                if slot not in {"featuredVideo", "cover"} or assets[item["assetId"]].kind
-                == (MediaAsset.Kind.VIDEO if slot == "featuredVideo" else MediaAsset.Kind.IMAGE)
+                if item["assetId"] in assets and (
+                    slot not in {"featuredVideo", "cover"} or assets[item["assetId"]].kind
+                    == (MediaAsset.Kind.VIDEO if slot == "featuredVideo" else MediaAsset.Kind.IMAGE)
+                )
             ]
             if items:
                 slots[slot].append({"caption": caption, "description": demo.description or None, "media": items})
@@ -264,7 +266,7 @@ def logo_media(profile, locale, *, namespace=""):
     if not profile or not profile.logo_asset_id:
         return None, delivery
     asset = profile.logo_asset
-    if asset.brand_id != profile.brand_id or asset.kind != MediaAsset.Kind.IMAGE:
+    if not asset or asset.brand_id != profile.brand_id or asset.kind != MediaAsset.Kind.IMAGE:
         return None, delivery
     item = {"assetId": asset.pk, "alt": profile.site_name}
     placement = f"{namespace}:logo" if namespace else "logo"

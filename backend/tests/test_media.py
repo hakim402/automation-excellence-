@@ -18,7 +18,7 @@ from content.catalog import ServiceKey
 from content.media import create_asset, page_media
 from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, PageKind, PreviewGrant
 from content.pages import create_page
-from content.publishing import approve, save_draft, submit, unpublish
+from content.publishing import save_draft, unpublish
 
 from .test_brands import TOKENS
 from .test_publishing import publish
@@ -133,9 +133,8 @@ class PrivateMediaTests(TestCase):
         self.assertFalse(demo.live)
         self.assertEqual(demo.branch_id, self.branch.pk)
         self.assertEqual(demo.get_latest_revision_as_object().media_items, [{"assetId": self.video.pk}])
-        review = submit(self.marketing, self.owner)
         with self.assertRaisesMessage(ValidationError, "Publish this demo before using it on a live page."):
-            approve(self.marketing, self.owner, review.revision_id)
+            publish(self.marketing, self.owner)
         save_draft(demo, self.owner, {"caption": "Reviewed video"})
         publish(demo, self.owner)
         save_draft(self.marketing, self.owner, {"media_slots": {"featuredVideo": [demo.pk]}})
@@ -318,8 +317,7 @@ class PrivateMediaTests(TestCase):
             publish(self.seo, self.owner)
 
         publish(demo, self.owner)
-        pending = self.seo.revisions.order_by("-pk").first()
-        approve(self.seo, self.owner, pending.pk)
+        publish(self.seo, self.owner)
         self.assertEqual(self.get_asset(hypothetical, locale="prs").status_code, 404)
         self.assertEqual(self.get_asset(hypothetical, locale="en", brand="automex").status_code, 404)
         raw = self.client.get(f"/_private_media/{self.image.rendition.name}")
@@ -339,10 +337,8 @@ class PrivateMediaTests(TestCase):
         ]
         for demo, error in cases:
             with self.subTest(issue=error):
-                submit(demo, self.owner)
-                demo.refresh_from_db()
                 with self.assertRaisesMessage(ValidationError, error):
-                    approve(demo, self.owner, demo.latest_revision_id)
+                    publish(demo, self.owner)
                 self.assertFalse(Demo.objects.get(pk=demo.pk).live)
 
         profile = BrandSettings.objects.create(brand=self.automex, site_name="Automex", live=False)
@@ -364,7 +360,6 @@ class PrivateMediaTests(TestCase):
         sample = self.demo([{"assetId": self.image.pk, "alt": "Draft sample"}])
         changes = {"title": "Draft SEO", "media_slots": {"demos": [sample.pk]}}
         review = save_draft(self.seo, editor, changes)
-        submit(self.seo, editor)
         issued = self.client.post(reverse("workspace_preview", args=[review.pk]), {"locale": "ps"})
         self.assertEqual(issued.status_code, 200)
         self.assertIn("no-store", issued["Cache-Control"])

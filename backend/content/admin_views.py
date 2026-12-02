@@ -6,7 +6,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from wagtail.admin import messages
 from wagtail.models import Page
 
@@ -20,11 +20,12 @@ from brands.settings_ui import settings_tabs
 
 from .admin_forms import CreatePageForm, DemoForm, PageEditorForm, SettingsForm, UploadForm
 from .catalog import ServiceKey
-from .editorial_lists import case_rows, demo_rows, editorial_status, live_note, page_state, service_rows, with_editorial_revision
+from .deletion import confirmation_token, delete_record, records_to_delete
+from .editorial_lists import case_rows, demo_rows, live_note, page_state, service_rows, with_editorial_revision
 from .media import Delivery, create_asset
-from .models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind
+from .models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PendingMediaDeletion
 from .pages import canonical_path, create_page
-from .publishing import approve, history, pending_review, restore, save_draft, send_back, submit, unpublish
+from .publishing import history, publish, restore, save_draft, unpublish
 from .website_pages import translation_create_url, website_page_rows
 
 LISTS = {
@@ -77,6 +78,18 @@ def record_for(kind, record_id):
     return get_object_or_404(model, pk=record_id)
 
 
+def record_listing(kind, record):
+    if isinstance(record, ContentPage):
+        return PAGE_LISTINGS.get(record.kind, "pages")
+    return {"demo": "demos", "media": "media"}.get(kind, "")
+
+
+def record_list_url(record, listing):
+    if listing:
+        return reverse("workspace_records", args=[listing], query={"brand": record.brand_id})
+    return reverse("workspace_brand_details", args=[record.brand_id])
+
+
 @never_cache
 @require_safe
 def records(request, listing):
@@ -95,6 +108,8 @@ def records(request, listing):
     locale = request.GET.get("locale", "")
     search = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
+    if status == "In review":
+        status = "Draft"
     allowed_locales = {code for brand_id in codes for code in SITES[brand_id].locales}
     if locale and locale not in allowed_locales:
         raise PermissionDenied
@@ -158,7 +173,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         hidden = []
     if listing != "media":
         filters.append(choice_filter("locale", "Language", languages, locale, "All languages"))
-        filters.append(choice_filter("status", "Status", [(label, label) for label in ("Published", "Draft", "In review")], status, "All statuses"))
+        filters.append(choice_filter("status", "Status", [(label, label) for label in ("Published", "Draft")], status, "All statuses"))
     else:
         filters.append(choice_filter("sort", "Sort", [("newest", "Recently added"), ("title", "Title")], order))
         if media_kind:
@@ -226,7 +241,7 @@ def website_pages(request, context, codes, selected, locale, search, status, all
     )
     languages = [(code, label) for code, label in LANGUAGES.items() if code in allowed_locales]
     filters = [choice_filter("locale", "Language", languages, locale, "All languages"),
-               choice_filter("status", "Status", [(name, name) for name in ("Published", "Draft", "In review", "Missing")],
+               choice_filter("status", "Status", [(name, name) for name in ("Published", "Draft", "Missing")],
                              status, "All statuses")]
     hidden_filters = [("view", "missing")] if missing_only else []
     if show_brand_filter:
@@ -339,21 +354,27 @@ def edit_record(request, kind, obj, form_type, heading):
     context = editorial_context(request)
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
+    publishing = request.method == "POST" and request.POST.get("intent") == "publish"
+    publisher = can_publish(request.user, obj.brand_id)
+    if publishing and not publisher:
+        raise PermissionDenied
     form = form_type(
         request.POST if request.method == "POST" else None, record=obj,
         draft=obj.get_latest_revision_as_object() if obj.pk else obj,
     )
     if request.method == "POST" and form.is_valid():
         video_demos = {}
+        saved = obj
         try:
             with transaction.atomic():
                 if obj.pk is None:
+                    Brand.objects.select_for_update().get(pk=obj.brand_id)
                     model = type(obj)
                     key = {"brand": obj.brand} if kind == "identity" else {"branch": obj.branch}
                     defaults = {"live": False}
                     if kind == "identity":
                         defaults["site_name"] = obj.site_name
-                    obj, _ = model.objects.get_or_create(**key, defaults=defaults)
+                    saved, _ = model.objects.get_or_create(**key, defaults=defaults)
                 changes = form.changes()
                 if isinstance(form, PageEditorForm):
                     for slot, video in form.video_uploads():
@@ -363,7 +384,11 @@ def edit_record(request, kind, obj, form_type, heading):
                             save_draft(demo, request.user, {"media_items": [{"assetId": video.pk}]})
                             video_demos[video.pk] = demo
                         changes["media_slots"][slot] = [video_demos[video.pk].pk]
-                save_draft(obj, request.user, changes, expected_revision=form.cleaned_data["revision"])
+                revision = save_draft(saved, request.user, changes, expected_revision=form.cleaned_data["revision"])
+                if publishing:
+                    if video_demos:
+                        raise ValidationError("Save the page as a draft first, then publish the linked Work Demos.")
+                    publish(saved, request.user, expected_revision=revision.pk)
         except ValidationError as error:
             form.add_error(None, forms.ValidationError(error.messages))
         else:
@@ -373,20 +398,19 @@ def edit_record(request, kind, obj, form_type, heading):
                 messages.success(request, "Service draft saved. Add captions and publish the Work Demos before publishing the service.",
                                  buttons=buttons)
             else:
-                messages.success(request, "Draft saved.")
-            return redirect(editor_url(kind, obj))
+                messages.success(request, "Published." if publishing else "Draft saved.")
+            return redirect(editor_url(kind, saved))
 
     record_history = history(obj).select_related("actor").order_by("-pk")[:12] if obj.pk else []
     translations = []
     preview_pages = []
     rich_text_links = []
-    listing = "demos" if kind == "demo" else ""
+    listing = record_listing(kind, obj)
     capability_url = ""
     if isinstance(obj, ContentPage):
         if "body" in form.fields:
             candidates = ContentPage.objects.filter(brand_id=obj.brand_id, locale_id=obj.locale_id).select_related("locale")
             rich_text_links = [(page.pk, page.draft_title, canonical_path(page)) for page in candidates.order_by("draft_title", "pk")]
-        listing = PAGE_LISTINGS.get(obj.kind, "pages")
         counterparts = {
             page.locale_code: page for page in with_editorial_revision(ContentPage.objects.filter(
                 brand_id=obj.brand_id, translation_key=obj.translation_key,
@@ -415,19 +439,17 @@ def edit_record(request, kind, obj, form_type, heading):
             draft = candidate.get_latest_revision_as_object()
             if any(obj.pk in ids for ids in draft.media_slots.values()):
                 preview_pages.append(candidate)
-    pending = pending_review(obj) if obj.pk else None
-    status = editorial_status(obj, in_review=bool(pending))
+    status = page_state(obj)
     is_settings = kind in ("identity", "locale")
     section = "site" if kind == "identity" else "seo" if request.GET.get("section") == "seo" else "navigation"
     return render(request, "workspace/editor_form.html", {
         **context, "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
         "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history,
-        "pending": pending, "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,
-        "publisher": can_publish(request.user, obj.brand_id), "translations": translations,
+        "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,
+        "publisher": publisher, "translations": translations,
         "preview_pages": preview_pages, "rich_text_links": rich_text_links, "capability_url": capability_url, "workspace_nav_listing": listing,
         "list_label": LISTS[listing][0] if listing else "Settings",
-        "return_url": reverse("workspace_records", args=[listing], query={"brand": obj.brand_id}) if listing else
-                      reverse("workspace_brand_details", args=[obj.brand_id]),
+        "return_url": record_list_url(obj, listing),
         "settings_tabs": settings_tabs(obj.brand_id, can_edit=True, owner=context["is_owner"], active=section,
                                        locale=obj.branch.page.locale.language_code if kind == "locale" else None) if is_settings else None,
         "workspace_nav_route": "workspace_brand_details" if is_settings else None,
@@ -476,45 +498,57 @@ def public_settings(request, code, locale=None):
 
 
 @never_cache
-@require_http_methods(["GET", "POST"])
+@require_POST
 def editorial_action(request, kind, record_id, action):
     obj = record_for(kind, record_id)
-    context = editorial_context(request)
-    if action in {"approve", "return", "unpublish"}:
-        if not can_publish(request.user, obj.brand_id):
-            raise PermissionDenied
-    elif action in {"submit", "restore"}:
-        if not can_edit(request.user, obj.brand_id):
-            raise PermissionDenied
-    else:
-        raise PermissionDenied
-    back = editor_url(kind, obj)
-    state = pending_review(obj)
-    if request.method == "GET":
-        if action != "approve" or not state:
-            return redirect(back)
-        return render(request, "workspace/editor_confirm.html", {
-            **context, "obj": obj, "active_brand": obj.brand_id, "website": SITES[obj.brand_id].hostname,
-            "language": label_locale(obj), "back": back, "review": state, "brand_name": SITES[obj.brand_id].name,
-        })
-    raw_id = request.POST.get("revision", "")
-    revision = int(raw_id) if raw_id.isascii() and raw_id.isdecimal() and len(raw_id) <= 19 else None
     try:
-        if action == "submit":
-            submit(obj, request.user, expected_revision=revision)
-        elif action == "approve":
-            approve(obj, request.user, revision)
-        elif action == "return":
-            send_back(obj, request.user, revision, request.POST.get("feedback", "")[:2000])
-        elif action == "restore":
+        if action == "restore":
+            raw_id = request.POST.get("revision", "")
+            revision = int(raw_id) if raw_id.isascii() and raw_id.isdecimal() and len(raw_id) <= 19 else None
             restore(obj, request.user, revision)
-        else:
+        elif action == "unpublish":
             unpublish(obj, request.user)
+        else:
+            raise Http404
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, "Publication state updated.")
-    return redirect(back)
+    return redirect(editor_url(kind, obj))
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def editorial_delete(request, kind, record_id):
+    require_owner(request.user)
+    obj = get_object_or_404(MediaAsset, pk=record_id) if kind == "media" else record_for(kind, record_id)
+    listing = record_listing(kind, obj)
+    destination = record_list_url(obj, listing)
+    error_message = ""
+    if request.method == "POST":
+        try:
+            pending = delete_record(obj, request.user, request.POST.get("confirmation", ""))
+        except ValidationError as error:
+            error_message = " ".join(error.messages)
+        else:
+            if pending and PendingMediaDeletion.objects.filter(pk=pending.pk).exists():
+                messages.warning(request, "Record deleted. Private file cleanup is still pending.")
+            else:
+                messages.success(request, "Permanently deleted.")
+            return redirect(destination)
+
+    try:
+        records = records_to_delete(obj)
+    except ValidationError as error:
+        records = []
+        error_message = " ".join(error.messages)
+    return render(request, "workspace/editor_delete.html", {
+        **workspace_context(request), "active_brand": obj.brand_id, "workspace_nav_listing": listing,
+        "brand_name": SITES[obj.brand_id].name, "language": label_locale(obj), "kind": kind,
+        "record_title": obj.draft_title if isinstance(obj, ContentPage) else str(obj),
+        "children": records[1:], "confirmation": confirmation_token(records) if records else "",
+        "back": destination if kind == "media" else editor_url(kind, obj), "error": error_message,
+    }, status=409 if error_message else 200)
 
 
 @never_cache

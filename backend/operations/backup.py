@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from brands.registry import SITES
+from content.storage import MEDIA_BACKUP_LOCK
 from inquiries.models import Inquiry, InquiryDeletion, NotificationJob
 
 PAIR = re.compile(r"pair-([0-9]{8}T[0-9]{6}Z)\.cms\Z")
@@ -109,11 +110,14 @@ def backup_pair(destination, certificate, *, prune=False):
     with TemporaryDirectory(prefix="automex-backup-") as temporary:
         staging = Path(temporary)
         dump = staging / "database.dump"
-        postgres("pg_dump", staging, "--format=custom", "--file", dump)
         archive = staging / "pair.tar"
-        with tarfile.open(archive, "w") as pair:
-            pair.add(dump, arcname="database.dump", filter=archive_member)
-            pair.add(media, arcname="media", filter=archive_member)
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_advisory_xact_lock_shared(%s)", [MEDIA_BACKUP_LOCK])
+            postgres("pg_dump", staging, "--format=custom", "--file", dump)
+            with tarfile.open(archive, "w") as pair:
+                pair.add(dump, arcname="database.dump", filter=archive_member)
+                pair.add(media, arcname="media", filter=archive_member)
         encrypt(archive, target, certificate)
     if prune:
         cutoff = timezone.now() - timedelta(days=30)

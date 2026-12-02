@@ -32,9 +32,9 @@
             {% endif %}
             {% if editorial %}
                 <section class="workspace-glass dashboard-kpi">
-                    <h2><a href="{% url 'workspace_dashboard_records' 'pending' %}">Drafts to review</a></h2>
+                    <h2><a href="{% url 'workspace_dashboard_records' 'drafts' %}">Drafts</a></h2>
                     {% include 'workspace/icon.html' with icon='page' only %}
-                    <strong>{{ editorial.pending|length }}</strong>
+                    <strong>{{ editorial.drafts|length }}</strong>
                     <small>{% if editable_sites|length > 1 %}Across both brands{% else %}{{ editable_sites.0.name }}{% endif %}</small>
                 </section>
                 <section class="workspace-glass dashboard-kpi">
@@ -106,10 +106,10 @@
                                 <small><bdi>{{ editorial.missing.0.title }}</bdi> · {{ editorial.missing.0.brand }}</small></div>
                         </li>
                     {% endif %}
-                    {% for row in editorial.pending|slice:':4' %}
+                    {% for row in editorial.drafts|slice:':4' %}
                         <li>
                             <span class="attention-icon">{% if row.is_demo %}{% include 'workspace/icon.html' with icon='video' only %}{% else %}{% include 'workspace/icon.html' with icon='page' only %}{% endif %}</span>
-                            <div><a href="{{ row.url }}">{% if row.is_demo %}Work demo awaiting review{% else %}Draft awaiting review{% endif %}</a>
+                            <div><a href="{{ row.url }}">{% if row.is_demo %}Work demo draft{% else %}Unpublished draft{% endif %}</a>
                                 <small><bdi>{{ row.title }}</bdi> · {{ row.brand }}</small></div>
                         </li>
                     {% endfor %}
@@ -125,7 +125,7 @@
                             <div><a href="{% url 'workspace_inquiry_detail' row.pk %}">Delivery failed</a><small><bdi>{{ row.name }}</bdi> · {{ row.brand }}</small></div>
                         </li>
                     {% endfor %}
-                    {% if not editorial.missing and not editorial.pending and not inquiries.unassigned and not inquiries.failed %}<li>No items need attention.</li>{% endif %}
+                    {% if not editorial.missing and not editorial.drafts and not inquiries.unassigned and not inquiries.failed %}<li>No items need attention.</li>{% endif %}
                 </ul>
             </section>
         </div>

@@ -43,29 +43,18 @@ class FixtureLaunchRehearsal(TestCase):
                 "is_active": True, "temporary_password": "launch-fixture-password",
             }))
 
-    def publish_via_admin(self, kind, record):
-        record.refresh_from_db()
-        action = "workspace_editorial_action"
-        submit = reverse(action, args=[kind, record.pk, "submit"])
-        approve = reverse(action, args=[kind, record.pk, "approve"])
-        payload = {"revision": record.latest_revision_id}
-        self.assertEqual(self.client.post(submit, payload).status_code, 302)
-        self.assertEqual(self.client.get(approve).status_code, 200)
-        self.assertEqual(self.client.post(approve, payload).status_code, 302)
-        record.refresh_from_db()
-        self.assertEqual(record.live_revision_id, record.latest_revision_id)
-
     def demo_via_admin(self, code, locale, title, asset):
         add = reverse("workspace_add_translation", args=["demo", code, locale])
         response = self.client.post(add, {"title": title})
         self.assertEqual(response.status_code, 302)
         demo = Demo.objects.get(branch__brand_id=code, title=title)
         result = self.client.post(response["Location"], {
-            "revision": demo.latest_revision_id, "title": title, "caption": title, "origin": Demo.Origin.SAMPLE,
+            "revision": demo.latest_revision_id, "intent": "publish", "title": title, "caption": title, "origin": Demo.Origin.SAMPLE,
             "asset_0": asset.pk, "asset_0_alt": "Synthetic test image" if asset.kind == MediaAsset.Kind.IMAGE else "",
         })
         self.assertEqual(result.status_code, 302)
-        self.publish_via_admin("demo", demo)
+        demo.refresh_from_db()
+        self.assertEqual(demo.live_revision_id, demo.latest_revision_id)
         return demo
 
     def api_get(self, code, path, *, endpoint="page"):
@@ -108,10 +97,12 @@ class FixtureLaunchRehearsal(TestCase):
                 fields = {f"position_{seo.pk}": 1, f"position_{video_page.pk}": 2} if page == marketing else {}
                 editor = reverse("workspace_editor", args=["page", page.pk])
                 response = self.client.post(editor, {
-                    "revision": page.latest_revision_id, "title": page.title, "slug": page.slug, field: demo.pk, **fields,
+                    "revision": page.latest_revision_id, "intent": "publish", "title": page.title, "slug": page.slug,
+                    field: demo.pk, **fields,
                 })
                 self.assertEqual(response.status_code, 302)
-                self.publish_via_admin("page", page)
+                page.refresh_from_db()
+                self.assertEqual(page.live_revision_id, page.latest_revision_id)
             service = f"/{locale}/services/digital-marketing/"
             seo_url = f"{service}seo/"
             video_url = f"{service}video-marketing/"

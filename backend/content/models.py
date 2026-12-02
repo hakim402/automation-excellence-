@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from bs4 import BeautifulSoup
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -56,6 +57,19 @@ def validate_page_links(links, *, brand, locale):
         ids.append(link["pageId"])
     if ContentPage.objects.filter(pk__in=ids, brand_id=brand, locale_id=locale).count() != len(set(ids)):
         raise ValidationError("Select pages in the same brand and locale.")
+
+
+def validate_rich_text_links(body, page):
+    if "linktype" not in body:
+        return
+    links = []
+    for tag in BeautifulSoup(body, "html.parser").find_all("a", linktype="page"):
+        value = tag.get("id") or ""
+        if not value.isascii() or not value.isdecimal() or len(value) > 19:
+            raise ValidationError("Choose a valid page link.")
+        links.append({"label": tag.get_text().strip() or "Page link", "pageId": int(value)})
+    if links:
+        validate_page_links(links, brand=page.brand_id, locale=page.locale_id)
 
 
 class ContentPage(Page):
@@ -128,6 +142,10 @@ class ContentPage(Page):
         elif self.service_key:
             errors["service_key"] = "Only service and capability pages use a service key."
 
+        try:
+            validate_rich_text_links(self.body, self)
+        except ValidationError as error:
+            errors["body"] = error.messages
         if self.kind == PageKind.HOME:
             try:
                 self.clean_home_sections()
@@ -266,6 +284,7 @@ class ReviewEvent(models.Model):
         PUBLISHED = "published", "Published"
         RESTORED = "restored", "Revision restored to draft"
         UNPUBLISHED = "unpublished", "Unpublished"
+        DELETED = "deleted", "Permanently deleted"
 
     brand = models.ForeignKey("brands.Brand", on_delete=models.PROTECT)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
@@ -300,6 +319,11 @@ class MediaAsset(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class PendingMediaDeletion(models.Model):
+    original = models.CharField(max_length=100)
+    rendition = models.CharField(max_length=100, blank=True)
 
 
 class Demo(PublicSettings):

@@ -85,6 +85,10 @@ Run `manage.py backup_scheduled --deletions-only` independently. It exports a cu
 
 3. Check private readiness, the Wagtail roles, representative routes and private media for both brands, and that purged inquiry IDs and their jobs are absent. Inspect pending, overdue, and failed jobs before enabling delivery. Confirm a current Owner or operator approved any resumed deliveries. Record elapsed time from start to verification and record the version and files used. [PostgreSQL restore reference](https://www.postgresql.org/docs/17/app-pgrestore.html)
 
+## Retry media file cleanup
+
+The Owner's Media Library deletion removes the record and queues its original and rendition for deletion after the database commits. File cleanup waits for any active paired backup. If the admin reports pending cleanup, wait for the backup to finish and check write permissions for the configured private media directory. Run `manage.py purge_deleted_media` from the active backend release with its normal service account and environment. The command retries queued files and exits with an error if any remain. Retained backups follow the existing retention schedule.
+
 ## Roll back the backend
 
 Pin a previous artifact before applying a new release. Use additive migrations during the rollback window. Stop schedulers while switching the active release and keep using the current PostgreSQL schema and media. Restart the previous artifact and verify readiness, staff access, the previous API contract and a newly saved inquiry and its pending job. Check existing frontend deployments separately once they are staged. Roll forward after the rehearsal. For an incompatible schema, use the isolated restore process and reconcile intervening writes and deletions before promoting any recovered database.

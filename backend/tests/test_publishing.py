@@ -8,16 +8,16 @@ from brands.staff import save_staff
 from content.catalog import ServiceKey
 from content.models import BrandSettings, ContentPage, LocaleSettings, PageKind, ReviewEvent
 from content.pages import canonical_path, create_page, live_pages, ordered_capabilities
-from content.publishing import approve, history, pending_review, restore, save_draft, send_back, submit, unpublish
+from content.publishing import history, publish as publish_revision, restore, save_draft, unpublish
 
 
 def publish(obj, actor, reviewer=None):
-    event = submit(obj, actor)
-    return approve(obj, reviewer or actor, event.revision_id)
+    obj.refresh_from_db()
+    return publish_revision(obj, reviewer or actor, expected_revision=obj.latest_revision_id)
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class ContentReviewTests(TestCase):
+class ContentPublishingTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("setup_brands", verbosity=0)
@@ -99,38 +99,32 @@ class ContentReviewTests(TestCase):
         other = self.catalog["automex", "en", ServiceKey.DIGITAL_MARKETING]
         self.assertIn(other, live_pages(other.brand, "en"))
 
-    def test_review_keeps_live_summary_and_capability_order(self):
+    def test_saved_drafts_keep_live_summary_and_capability_order(self):
         revision = save_draft(self.seo, self.editor, {"summary": "Updated summary"})
-        submitted = submit(self.seo, self.editor)
-        self.assertEqual(submitted.revision_id, revision.pk)
-        save_draft(self.marketing, self.editor, {"capability_order": [self.video.capability_ref, self.seo.capability_ref]})
-        service_review = submit(self.marketing, self.editor)
+        service_draft = save_draft(
+            self.marketing, self.editor, {"capability_order": [self.video.capability_ref, self.seo.capability_ref]},
+        )
         current = ContentPage.objects.get(pk=self.marketing.pk)
         self.assertEqual([item.pk for item in ordered_capabilities(current, live_pages(current.brand, "prs"))],
                          [self.seo.pk, self.video.pk])
         self.assertEqual(ContentPage.objects.get(pk=self.seo.pk).summary, "Original summary")
         with self.assertRaises(PermissionDenied):
-            approve(self.seo, self.editor, revision.pk)
-        approved = approve(self.seo, self.publisher, revision.pk)
+            publish_revision(self.seo, self.editor, expected_revision=revision.pk)
+        approved = publish_revision(self.seo, self.publisher, expected_revision=revision.pk)
         self.assertEqual(approved.actor, self.publisher)
         self.assertTrue(approved.timestamp)
-        approve(self.marketing, self.publisher, service_review.revision_id)
+        publish_revision(self.marketing, self.publisher, expected_revision=service_draft.pk)
         current.refresh_from_db()
         self.assertEqual([item.pk for item in ordered_capabilities(current, live_pages(current.brand, "prs"))],
                          [self.video.pk, self.seo.pk])
         self.assertEqual(ContentPage.objects.get(pk=self.seo.pk).summary, "Updated summary")
 
-    def test_return_resubmit_and_restore_previous_version(self):
+    def test_restore_previous_version_remains_a_draft_until_published(self):
         original = ContentPage.objects.get(pk=self.seo.pk).live_revision
         revision = save_draft(self.seo, self.editor, {"summary": "New draft"})
-        submit(self.seo, self.editor)
-        returned = send_back(self.seo, self.publisher, revision.pk, "Clarify who this covers.")
-        self.assertEqual(returned.feedback, "Clarify who this covers.")
-        self.assertIsNone(pending_review(self.seo))
+        publish_revision(self.seo, self.publisher, expected_revision=revision.pk)
         with self.assertRaises(ValidationError):
-            approve(self.seo, self.publisher, revision.pk)
-        submit(self.seo, self.editor)
-        approve(self.seo, self.publisher, revision.pk)
+            publish_revision(self.seo, self.publisher, expected_revision=revision.pk)
         restored = restore(self.seo, self.editor, original.pk)
         self.assertNotEqual(restored.pk, original.pk)
         self.assertEqual(restored.as_object().summary, "Original summary")
@@ -140,7 +134,7 @@ class ContentReviewTests(TestCase):
         self.assertTrue(history(self.seo).filter(action=ReviewEvent.Action.RESTORED, actor=self.editor).exists())
         self.assertFalse(history(self.seo).filter(actor__isnull=True).exists())
 
-    def test_settings_review_uses_same_roles_and_scopes_navigation(self):
+    def test_settings_publishing_uses_same_roles_and_scopes_navigation(self):
         brand = self.marketing.brand
         profile = BrandSettings.objects.create(brand=brand, site_name="Infinity", live=False)
         branch = brand.branches.get(page__locale__language_code="prs")
@@ -155,21 +149,19 @@ class ContentReviewTests(TestCase):
         save_draft(settings, self.editor, {"header_links": [{"label": "SEO", "pageId": self.seo.pk}]})
         publish(settings, self.editor, self.publisher)
         revision = save_draft(settings, self.editor, {"seo_title": "Replacement SEO title"})
-        submit(settings, self.editor)
         settings.refresh_from_db()
         self.assertEqual(settings.seo_title, "")
         self.assertEqual(settings.header_links[0]["pageId"], self.seo.pk)
-        self.assertEqual(pending_review(settings).revision_id, revision.pk)
+        self.assertEqual(settings.latest_revision_id, revision.pk)
+        self.assertNotEqual(settings.live_revision_id, revision.pk)
 
-    def test_superseded_review_and_unpublished_parent(self):
+    def test_stale_revision_and_unpublished_parent(self):
         draft = save_draft(self.seo, self.editor, {"summary": "First update"})
-        submit(self.seo, self.editor)
-        save_draft(self.seo, self.editor, {"summary": "Second update"}, expected_revision=draft.pk)
+        current = save_draft(self.seo, self.editor, {"summary": "Second update"}, expected_revision=draft.pk)
         with self.assertRaises(ValidationError):
-            approve(self.seo, self.publisher, draft.pk)
+            publish_revision(self.seo, self.publisher, expected_revision=draft.pk)
         with self.assertRaises(ValidationError):
             save_draft(self.seo, self.editor, {"summary": "Stale tab"}, expected_revision=draft.pk)
-        pending = submit(self.seo, self.editor)
         unpublish(self.marketing, self.publisher)
         with self.assertRaises(ValidationError):
-            approve(self.seo, self.publisher, pending.revision_id)
+            publish_revision(self.seo, self.publisher, expected_revision=current.pk)

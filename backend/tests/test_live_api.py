@@ -12,7 +12,7 @@ from brands.models import Brand
 from content.catalog import ServiceKey
 from content.models import BrandSettings, LocaleSettings, PageKind
 from content.pages import create_page
-from content.publishing import approve, save_draft, submit, unpublish
+from content.publishing import save_draft, unpublish
 
 from .test_brands import TOKENS
 from .test_contract import FIXTURES
@@ -144,16 +144,14 @@ class LiveApiTests(TestCase):
         save_draft(localized, self.owner, {"header_links": [
             {"label": "کارها", "pageId": tree["work"].pk},
         ]})
-        review = submit(localized, self.owner)
         save_draft(tree["home"], self.owner, {"home_sections": {
             "hero": {"heading": "عنوان جدید"}, "featuredWork": {"heading": "کارها",
             "action": {"label": "کارها", "pageId": tree["work"].pk}},
         }})
-        home_review = submit(tree["home"], self.owner)
         self.assertEqual(self.payload("/prs/", **scope)["content"]["hero"]["heading"], "")
         self.assertEqual(self.get("site", **scope).json()["headerLinks"], [])
-        approve(localized, self.owner, review.revision_id)
-        approve(tree["home"], self.owner, home_review.revision_id)
+        publish(localized, self.owner)
+        publish(tree["home"], self.owner)
         self.assertEqual(self.get("site", **scope).json()["publicEmail"], "infinity@example.test")
         self.assertEqual(self.payload("/prs/", **scope)["content"]["hero"]["heading"], "عنوان جدید")
         self.assertEqual(self.get("page", path="/prs/work/", **scope).status_code, 404)

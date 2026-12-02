@@ -15,7 +15,7 @@ from content.catalog import ServiceKey
 from content.media import create_asset
 from content.models import ContentPage, Demo, LocaleSettings, PageKind
 from content.pages import create_page
-from content.publishing import save_draft, submit
+from content.publishing import save_draft
 
 from .test_brands import TOKENS
 from .test_media import DEMO_VIDEO
@@ -59,18 +59,19 @@ class EditorialAdminTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         return response.json()
 
-    def review(self, record, kind="page"):
+    def publish_via_admin(self, record, fields, *, kind="page"):
         record.refresh_from_db()
+        endpoint = (reverse("workspace_locale_settings", args=[record.brand_id, self.branch.page.locale.language_code])
+                    if kind == "locale" else reverse("workspace_editor", args=[kind, record.pk]))
+        payload = {**fields, "revision": record.latest_revision_id, "intent": "publish"}
         self.client.force_login(self.editor)
-        endpoint = reverse("workspace_editorial_action", args=[kind, record.pk, "submit"])
-        self.assertEqual(self.client.post(endpoint, {"revision": record.latest_revision_id}).status_code, 302)
-        approve_url = reverse("workspace_editorial_action", args=[kind, record.pk, "approve"])
-        self.assertEqual(self.client.post(approve_url, {"revision": record.latest_revision_id}).status_code, 403)
+        self.assertNotContains(self.client.get(endpoint), 'value="publish"')
+        self.assertEqual(self.client.post(endpoint, payload).status_code, 403)
         self.client.force_login(self.publisher)
-        confirm = self.client.get(approve_url)
-        self.assertContains(confirm, "infinity-solutions.pro")
-        self.assertContains(confirm, "Pashto")
-        self.assertEqual(self.client.post(approve_url, {"revision": record.latest_revision_id}).status_code, 302)
+        form = self.client.get(endpoint)
+        self.assertContains(form, 'value="publish"')
+        self.assertNotContains(form, "Submit for review")
+        self.assertEqual(self.client.post(endpoint, payload).status_code, 302)
         record.refresh_from_db()
         self.assertEqual(record.live_revision_id, record.latest_revision_id)
 
@@ -105,7 +106,7 @@ class EditorialAdminTests(TestCase):
         self.assertEqual(self.client.post(seo_response["Location"], {
             "revision": seo.latest_revision_id, "title": "SEO", "slug": "seo", "summary": "Search overview",
         }).status_code, 302)
-        self.review(seo)
+        self.publish_via_admin(seo, {"title": "SEO", "slug": "seo", "summary": "Search overview"})
 
         self.client.force_login(self.editor)
         market = self.marketing
@@ -131,7 +132,7 @@ class EditorialAdminTests(TestCase):
         self.assertIn("New featured video", simulated_site.json()["page"]["content"]["featuredVideo"]["caption"])
         path = "/ps/services/digital-marketing/"
         self.assertIn("Old featured video", self.api("page", path=path)["page"]["content"]["featuredVideo"]["caption"])
-        self.review(market)
+        self.publish_via_admin(market, {**payload, "media_featuredVideo": demos[1].pk})
         page = self.api("page", path=path)["page"]["content"]
         self.assertIn("New featured video", page["featuredVideo"]["caption"])
         self.assertEqual([item["title"] for item in page["capabilities"]], ["SEO", "Video Marketing"])
@@ -148,8 +149,10 @@ class EditorialAdminTests(TestCase):
             "header_links_0_label": "خدمتونه", "header_links_0_page": market.pk, "seo_title": "Infinity",
         }).status_code, 302)
         locale_settings = LocaleSettings.objects.get(branch=self.branch)
-        self.review(self.home)
-        self.review(locale_settings, kind="locale")
+        self.publish_via_admin(self.home, {"title": "Infinity", "hero_heading": "نوې سرلیک"})
+        self.publish_via_admin(locale_settings, {
+            "header_links_0_label": "خدمتونه", "header_links_0_page": market.pk, "seo_title": "Infinity",
+        }, kind="locale")
         self.assertEqual(self.api("page", path="/ps/")["page"]["content"]["hero"]["heading"], "نوې سرلیک")
         self.assertEqual(self.api("site")["headerLinks"], [{"label": "خدمتونه", "path": path}])
 
@@ -217,12 +220,9 @@ class EditorialAdminTests(TestCase):
         draft = self.client.get(listing, {**en_missing, "status": "Draft", "q": "ABOUT"})
         row, = draft.context["page_obj"].object_list
         self.assertEqual((row["title"], row["status"], row["url"]), ("About us", "Draft", created["Location"]))
-        submit(counterpart, self.editor)
         review = self.client.get(listing, {**en_missing, "status": "In review"})
         self.assertContains(review, "About us")
-        self.client.force_login(self.publisher)
-        approval = reverse("workspace_editorial_action", args=["page", counterpart.pk, "approve"])
-        self.assertEqual(self.client.post(approval, {"revision": counterpart.latest_revision_id}).status_code, 302)
+        self.publish_via_admin(counterpart, {"title": "About us"})
         self.client.force_login(self.editor)
         self.assertContains(self.client.get(listing, en_missing), "No matching website pages")
         self.assertContains(self.client.get(listing, {"locale": "en", "status": "Published"}), "About us")
@@ -274,19 +274,17 @@ class EditorialAdminTests(TestCase):
         demo = Demo.objects.create(branch=self.branch, title="Old demo title", live=False)
         save_draft(demo, self.editor, {"title": "New demo title", "caption": "Draft caption",
                                       "media_items": [{"assetId": asset.pk}]})
-        submit(demo, self.editor)
         save_draft(self.marketing, self.editor, {"title": "New service title", "media_slots": {"featuredVideo": [demo.pk]}})
         work = create_page(actor=self.owner, parent=self.home, kind=PageKind.WORK, title="Work")
         case = create_page(actor=self.owner, parent=work, kind=PageKind.CASE_STUDY, title="Sample", slug="sample")
         save_draft(case, self.editor, {"title": "New case title", "case_is_demo": False,
                                       "related_service_keys": [ServiceKey.DIGITAL_MARKETING.value]})
-        submit(case, self.editor)
 
         self.client.force_login(self.editor)
         demos = self.client.get(reverse("workspace_records", args=["demos"]), {"q": "New demo", "kind": "video"})
         self.assertContains(demos, "Draft caption")
         self.assertContains(demos, "New service title")
-        self.assertContains(demos, "In review")
+        self.assertContains(demos, "Draft")
         cases = self.client.get(reverse("workspace_records", args=["cases"]),
                                 {"q": "New case", "service": ServiceKey.DIGITAL_MARKETING})
         self.assertContains(cases, "Awaiting permission")
@@ -325,7 +323,7 @@ class EditorialAdminTests(TestCase):
         draft = self.client.post("/api/v1/preview/", {"locale": "ps", "grant": grant},
                                  content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}")
         self.assertEqual([item["serviceKey"] for item in draft.json()["page"]["content"]["items"]], expected[::-1])
-        self.review(directory)
+        self.publish_via_admin(directory, payload)
         self.assertEqual(public_order(), [expected[::-1], expected[::-1]])
 
     def test_capability_creation_inherits_service_and_rejects_unrelated_parents(self):

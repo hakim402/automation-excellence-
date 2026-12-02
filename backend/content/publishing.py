@@ -20,7 +20,7 @@ def history(obj):
     )
 
 
-def record(obj, actor, action, revision=None, feedback=""):
+def record(obj, actor, action, revision=None):
     return ReviewEvent.objects.create(
         record_type=ContentType.objects.get_for_model(obj),
         record_id=obj.pk,
@@ -28,21 +28,17 @@ def record(obj, actor, action, revision=None, feedback=""):
         actor=actor,
         action=action,
         revision=revision,
-        feedback=feedback,
     )
 
 
-def pending_review(obj):
-    event = history(obj).order_by("-pk").first()
-    return event if event and event.action == Action.SUBMITTED else None
-
-
 def locked_for(obj, actor, permission):
-    Brand.objects.select_for_update().get(pk=obj.brand_id)
-    obj = type(obj)._default_manager.select_for_update().get(pk=obj.pk)
     if not permission(actor, obj.brand_id):
         raise PermissionDenied
-    return obj
+    Brand.objects.select_for_update().get(pk=obj.brand_id)
+    record = type(obj)._default_manager.select_for_update().filter(pk=obj.pk).first()
+    if record is None:
+        raise ValidationError("This record no longer exists.")
+    return record
 
 
 @transaction.atomic
@@ -57,35 +53,19 @@ def save_draft(obj, actor, changes, *, expected_revision=_UNSPECIFIED):
         setattr(draft, field, value)
     if isinstance(draft, ContentPage):
         validate_route(draft)
-    previous_pending = pending_review(obj)
     revision = draft.save_revision(user=actor, log_action=True)
-    if previous_pending:
-        record(obj, actor, Action.SUPERSEDED, previous_pending.revision)
     record(obj, actor, Action.DRAFTED, revision)
     return revision
 
 
 @transaction.atomic
-def submit(obj, actor, *, expected_revision=_UNSPECIFIED):
-    obj = locked_for(obj, actor, can_edit)
-    if expected_revision is not _UNSPECIFIED and obj.latest_revision_id != expected_revision:
-        raise ValidationError("This draft has changed. Reload before submitting.")
-    if not obj.latest_revision or obj.live_revision_id == obj.latest_revision_id or pending_review(obj):
-        raise ValidationError("Save a draft before submitting it for review.")
-    return record(obj, actor, Action.SUBMITTED, obj.latest_revision)
-
-
-def reviewed_revision(obj, revision_id):
-    pending = pending_review(obj)
-    if not pending or pending.revision_id != revision_id or obj.latest_revision_id != revision_id:
-        raise ValidationError("This revision is no longer awaiting review.")
-    return pending.revision
-
-
-@transaction.atomic
-def approve(obj, actor, revision_id):
+def publish(obj, actor, *, expected_revision):
     obj = locked_for(obj, actor, can_publish)
-    revision = reviewed_revision(obj, revision_id)
+    revision = obj.latest_revision
+    if revision is None or revision.pk != expected_revision:
+        raise ValidationError("This draft has changed. Reload before publishing.")
+    if obj.live and obj.live_revision_id == revision.pk:
+        raise ValidationError("This revision is already published.")
     candidate = revision.as_object()
     candidate.full_clean()
     if validate := getattr(candidate, "validate_publication", None):
@@ -102,25 +82,12 @@ def approve(obj, actor, revision_id):
 
 
 @transaction.atomic
-def send_back(obj, actor, revision_id, feedback):
-    obj = locked_for(obj, actor, can_publish)
-    revision = reviewed_revision(obj, revision_id)
-    feedback = feedback.strip()
-    if not feedback:
-        raise ValidationError("Supply feedback before returning a draft.")
-    return record(obj, actor, Action.RETURNED, revision, feedback)
-
-
-@transaction.atomic
 def restore(obj, actor, revision_id):
     obj = locked_for(obj, actor, can_edit)
     original = obj.revisions.filter(pk=revision_id).first()
     if original is None:
         raise ValidationError("Choose a revision of this record.")
-    previous_pending = pending_review(obj)
     revision = original.as_object().save_revision(user=actor, log_action=True, previous_revision=original)
-    if previous_pending:
-        record(obj, actor, Action.SUPERSEDED, previous_pending.revision)
     record(obj, actor, Action.RESTORED, revision)
     return revision
 

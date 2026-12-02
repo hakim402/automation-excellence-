@@ -10,7 +10,7 @@ from brands.models import Brand, Role
 from brands.staff import save_staff
 from content.models import Demo, LocaleSettings, PageKind
 from content.pages import create_page
-from content.publishing import save_draft, submit, unpublish
+from content.publishing import save_draft, unpublish
 from inquiries.models import Inquiry, NotificationJob
 
 from .test_inquiry_workflow import saved_inquiry
@@ -48,12 +48,8 @@ class DashboardTests(TestCase):
         branch = infinity.branches.get(page__locale__language_code="prs")
         settings = LocaleSettings.objects.create(branch=branch, live=False)
         save_draft(settings, cls.owner, {"seo_title": "Pending"})
-        submit(settings, cls.owner)
         demo = Demo.objects.create(branch=branch, title="Infinity demo draft", live=False)
         save_draft(demo, cls.owner, {})
-        submit(demo, cls.owner)
-        save_draft(about, cls.owner, {"title": "Superseded about"})
-        submit(about, cls.owner)
         save_draft(about, cls.owner, {"title": "Newest about draft"})
 
         before = MONDAY - timedelta(weeks=8)
@@ -80,7 +76,7 @@ class DashboardTests(TestCase):
         self.assertEqual([(row["brand"], row["locale"], row["total"]) for row in content["locales"]],
                          [("Automex", "English", 1)])
         self.assertEqual(content["missing"], [])
-        self.assertEqual(content["pending"], [])
+        self.assertEqual(content["drafts"], [])
         inquiry = response.context["dashboard_inquiries"]
         self.assertEqual((inquiry["new"], inquiry["unassigned"], inquiry["current"], inquiry["previous"]), (3, 2, 2, 2))
         self.assertEqual([week["count"] for week in inquiry["weeks"]], [1, 0, 0, 1])
@@ -107,8 +103,9 @@ class DashboardTests(TestCase):
         self.assertEqual([(row["brand"], row["locale"], row["total"]) for row in content["locales"]],
                          [("Infinity", "Dari", 2), ("Infinity", "Pashto", 0), ("Infinity", "English", 1)])
         self.assertEqual(len(content["missing"]), 3)
-        self.assertEqual(len(content["pending"]), 2)
-        for key in ("live", "missing", "pending"):
+        self.assertEqual({row["title"] for row in content["drafts"]},
+                         {"Infinity Pashto", "Newest about draft", "Infinity demo draft", str(LocaleSettings.objects.get())})
+        for key in ("live", "missing", "drafts"):
             linked = self.client.get(reverse("workspace_dashboard_records", args=[key]))
             self.assertEqual(linked.context["records"], content[key])
 

@@ -2,7 +2,7 @@ from collections import Counter, defaultdict
 from datetime import UTC, timedelta
 
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Count, OuterRef, Subquery
+from django.db.models import Count, F
 from django.db.models.functions import TruncWeek
 from django.urls import reverse
 from django.utils import timezone
@@ -13,6 +13,8 @@ from inquiries.models import Inquiry, NotificationJob
 
 from .models import Brand, Role
 from .registry import LANGUAGES, SITES
+
+EDITORIAL_MODELS = {ContentPage: "page", Demo: "demo", BrandSettings: "identity", LocaleSettings: "locale"}
 
 
 def scoped_brands(context, roles):
@@ -77,13 +79,17 @@ def content_metrics(codes):
             missing.extend(page_row(page, code) for page in by_locale[definition.default_locale]
                            if page.translation_key not in translated)
 
-    events = ReviewEvent.objects.filter(brand_id__in=codes).select_related("revision")
-    latest = ReviewEvent.objects.filter(record_type_id=OuterRef("record_type_id"), record_id=OuterRef("record_id"))
-    pending = events.filter(pk=Subquery(latest.order_by("-pk").values("pk")[:1]),
-                            action=ReviewEvent.Action.SUBMITTED)
-    upcoming = event_rows(pending.order_by("-pk"), codes)
+    drafts = []
+    for model in EDITORIAL_MODELS:
+        query = scoped_editorial_records(model, codes).select_related("latest_revision")
+        for record in query.filter(latest_revision__isnull=False).exclude(live=True, latest_revision_id=F("live_revision_id")):
+            drafts.append(editorial_row(record, record.latest_revision.object_str, record.latest_revision.created_at))
+    drafts.sort(key=lambda row: row["when"], reverse=True)
+    events = ReviewEvent.objects.filter(brand_id__in=codes, action__in=[
+        ReviewEvent.Action.DRAFTED, ReviewEvent.Action.PUBLISHED, ReviewEvent.Action.RESTORED, ReviewEvent.Action.UNPUBLISHED,
+    ]).select_related("revision")
     recent = event_rows(events.order_by("-pk")[:18], codes)[:8]
-    return {"live": live, "missing": missing, "pending": upcoming, "recent": recent, "locales": locale_totals}
+    return {"live": live, "missing": missing, "drafts": drafts, "recent": recent, "locales": locale_totals}
 
 
 def page_row(page, locale):
@@ -91,9 +97,32 @@ def page_row(page, locale):
             "url": reverse("workspace_editor", args=["page", page.pk])}
 
 
+def scoped_editorial_records(model, codes):
+    query = model.objects.all()
+    if model in (Demo, LocaleSettings):
+        return query.filter(branch__brand_id__in=codes).select_related("branch__page__locale")
+    query = query.filter(brand_id__in=codes)
+    return query.select_related("locale") if model is ContentPage else query
+
+
+def editorial_row(record, title, when):
+    kind = EDITORIAL_MODELS[type(record)]
+    if kind == "identity":
+        url = reverse("workspace_public_settings", args=[record.brand_id])
+        locale = "All languages"
+    elif kind == "locale":
+        code = record.branch.page.locale.language_code
+        url = reverse("workspace_locale_settings", args=[record.brand_id, code])
+        locale = LANGUAGES[code]
+    else:
+        url = reverse("workspace_editor", args=[kind, record.pk])
+        locale = LANGUAGES[record.locale_code]
+    return {"title": title, "brand": SITES[record.brand_id].name, "code": record.brand_id,
+            "locale": locale, "url": url, "when": when, "is_demo": kind == "demo"}
+
+
 def event_rows(events, codes):
-    models = {ContentPage: "page", Demo: "demo", BrandSettings: "identity", LocaleSettings: "locale"}
-    types = ContentType.objects.get_for_models(*models)
+    types = ContentType.objects.get_for_models(*EDITORIAL_MODELS)
     events = list(events)
     ids = defaultdict(list)
     for event in events:
@@ -102,33 +131,13 @@ def event_rows(events, codes):
     for model, content_type in types.items():
         if content_type.pk not in ids:
             continue
-        query = model.objects.all()
-        if model in (Demo, LocaleSettings):
-            query = query.filter(branch__brand_id__in=codes).select_related("branch__page__locale")
-        else:
-            query = query.filter(brand_id__in=codes)
-            if model is ContentPage:
-                query = query.select_related("locale")
-        records[content_type.pk] = query.in_bulk(ids[content_type.pk])
+        records[content_type.pk] = scoped_editorial_records(model, codes).in_bulk(ids[content_type.pk])
 
     rows = []
     for event in events:
         record = records.get(event.record_type_id, {}).get(event.record_id)
         if record is None or record.brand_id != event.brand_id:
             continue
-        kind = models[type(record)]
-        if kind == "identity":
-            url = reverse("workspace_public_settings", args=[record.brand_id])
-            locale = "All languages"
-        elif kind == "locale":
-            code = record.branch.page.locale.language_code
-            url = reverse("workspace_locale_settings", args=[record.brand_id, code])
-            locale = LANGUAGES[code]
-        else:
-            url = reverse("workspace_editor", args=[kind, record.pk])
-            locale = LANGUAGES[record.locale_code]
-        rows.append({"title": event.revision.object_str if event.revision_id else str(record),
-                     "brand": SITES[record.brand_id].name, "code": record.brand_id, "locale": locale, "url": url,
-                     "action": event.get_action_display(), "when": event.timestamp,
-                     "is_demo": kind == "demo"})
+        title = event.revision.object_str if event.revision_id else str(record)
+        rows.append({**editorial_row(record, title, event.timestamp), "action": event.get_action_display()})
     return rows

@@ -101,7 +101,9 @@ def home(request):
 @never_cache
 @require_safe
 def dashboard_records(request, listing):
-    headings = {"pending": "Revisions awaiting review", "missing": "Missing translations",
+    if listing == "pending":
+        listing = "drafts"
+    headings = {"drafts": "Drafts", "missing": "Missing translations",
                 "live": "Live pages"}
     context = workspace_context(request)
     codes = scoped_brands(context, EDITOR_ROLES)

@@ -14,7 +14,7 @@
                 <div><dt>Brand</dt><dd>{% include 'workspace/brand_label.html' with code=brand.pk label=brand only %}</dd></div>
                 {% if language %}<div><dt>Content language</dt><dd>{{ language }}</dd></div>{% endif %}
             </dl>
-            {% if language %}<p>The draft can be reviewed before publishing.</p>{% endif %}
+            {% if language %}<p>Save the record as a draft to start editing.</p>{% endif %}
         </section>
         <section class="workspace-glass workspace-form-panel workspace-create-details" aria-labelledby="creation-details">
             <h2 id="creation-details">{% if details_label %}{{ details_label }}{% elif creation_kind == 'page' %}Page details{% elif upload %}File details{% else %}Demo details{% endif %}</h2>

@@ -15,7 +15,6 @@ def with_editorial_revision(query):
     content_type = ContentType.objects.get_for_model(query.model)
     events = ReviewEvent.objects.filter(record_type=content_type, record_id=OuterRef("pk")).order_by("-pk")
     return query.select_related("latest_revision").annotate(
-        review_action=Subquery(events.values("action")[:1]),
         review_updated=Subquery(events.values("timestamp")[:1]),
     )
 
@@ -27,16 +26,10 @@ def editorial_value(record, field):
     return getattr(record, field)
 
 
-def editorial_status(record, *, in_review):
-    if in_review:
-        return "In review"
+def page_state(record):
     if record.live and record.latest_revision_id in (None, record.live_revision_id):
         return "Published"
     return "Draft"
-
-
-def page_state(record):
-    return editorial_status(record, in_review=record.review_action == ReviewEvent.Action.SUBMITTED)
 
 
 def live_note(record, state):

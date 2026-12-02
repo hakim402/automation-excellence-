@@ -201,3 +201,15 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 
 - Made the three shared admin favicons circular with transparent corners. Added a small inset to the Automex mark to keep it inside the circle. The [favicon partial](../../backend/templates/workspace/favicon.html) uses new URLs so browsers fetch the updated assets.
 - Verified the alpha channel at 16, 32, and 48 px and reviewed the rendered sizes. Chromium at 1440 and 390 px confirmed delivery and decoding on sign-in and Forgot password, the default Automex dashboard, and Infinity after workspace switching and reload.
+
+### 2026-12-02 · AUI-26 · Complete
+
+- Added direct publishing to the shared editor for pages, work demos, and public settings. Removed the submission and approval actions. Save draft keeps the current live revision in place, and the dashboard and list filters show Draft and Published. Preserved preview, revision history, and restore-to-draft.
+- Ran 29 focused Django tests on disposable PostgreSQL covering scoped publication, draft preservation, stale revisions, service order, media validation, and both brands' end-to-end API flow. Chromium clicked Save draft, Publish, and Unpublish through the shared editor for Automex English at 1440 px and Infinity Pashto at 390 px and checked each resulting public API state.
+
+### 2026-12-02 · AUI-27 · Complete
+
+- Added an Owner-only [delete confirmation](../../backend/templates/workspace/editor_delete.html) for all managed page types, work demos, Media Library files, and public settings. It identifies the brand and language and lists the child pages affected by a subtree deletion. The [deletion service](../../backend/content/deletion.py) clears aliases, references, and affected revision data while preserving translations, the other brand, and reusable files.
+- Media deletion protects files still referenced by a draft or live record. The new migration records pending cleanup so the original and rendition can be removed after commit and retried after storage failures or a paired backup. Documented `manage.py purge_deleted_media` in the [runbook](../../operations/RUNBOOK.md#retry-media-file-cleanup).
+- All 56 Django tests passed on disposable PostgreSQL 14. The deletion tests covered Owner and Publisher access, CSRF, a changed confirmation scope, separate translations and brands, routes and previews, demo placement cleanup, image/video/caption removal, protected logos, and a retried storage failure. Applied the migration to a separate temporary database and confirmed `makemigrations --check --dry-run` found no changes.
+- Chromium completed confirmed deletion on the Automex desktop and Infinity mobile editors and checked that reopening the editor returned 404. Hosted deployment and migration remain pending.

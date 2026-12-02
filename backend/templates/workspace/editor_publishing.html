@@ -22,6 +22,17 @@
         </div>
     {% endif %}
     <div class="workspace-form-actions workspace-publishing-actions">
+        <button class="workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
+        {% if publisher %}
+            <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish">Publish</button>
+        {% endif %}
+        {% if obj.live and publisher %}
+            <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
+                {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="workspace-publishing-section">
         {% if obj.latest_revision_id %}
             {% if kind != 'demo' or preview_pages %}
                 <form action="{% url 'workspace_preview' obj.latest_revision_id %}" method="post"{% if preview_pages %} class="workspace-preview-form"{% endif %}>
@@ -35,29 +46,10 @@
                 </form>
             {% endif %}
         {% endif %}
-        <button class="workspace-control" type="submit" form="workspace-editor-form">Save draft</button>
-        {% if pending and publisher %}
-            <a class="workspace-primary button" href="{% url 'workspace_editorial_action' kind obj.pk 'approve' %}">Review and publish</a>
-        {% elif not pending and obj.latest_revision_id and obj.latest_revision_id != obj.live_revision_id %}
-            <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'submit' %}" data-pending>
-                {% csrf_token %}<input type="hidden" name="revision" value="{{ obj.latest_revision_id }}">
-                <button class="workspace-primary" type="submit">Submit for review</button>
-            </form>
-        {% endif %}
     </div>
-    {% if pending and publisher %}
-        <details class="workspace-section-disclosure">
-            <summary>Return to draft {% include 'workspace/icon.html' with icon='down' only %}</summary>
-            <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'return' %}" data-pending>
-                {% csrf_token %}<input type="hidden" name="revision" value="{{ pending.revision_id }}">
-                <div class="workspace-field"><label for="id_review_feedback">Feedback</label><textarea id="id_review_feedback" name="feedback" rows="2" required></textarea></div>
-                <div class="workspace-form-actions"><button class="workspace-control" type="submit">Return to draft</button></div>
-            </form>
-        </details>
-    {% endif %}
-    {% if obj.live and publisher %}
-        <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
-            {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
-        </form>
+    {% if is_owner and obj.pk %}
+        <div class="workspace-publishing-section">
+            <a class="workspace-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">Delete permanently</a>
+        </div>
     {% endif %}
 </section>

@@ -1,0 +1,36 @@
+{% extends 'workspace/base.html' %}
+{% load static %}
+{% block title %}Delete permanently | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
+    <dialog class="workspace-dialog workspace-danger-dialog" open data-workspace-dialog aria-labelledby="delete-record-heading">
+        <header class="workspace-dialog-header">
+            <h1 id="delete-record-heading">Delete permanently</h1>
+            <p>{{ brand_name }} · {{ language }}</p>
+        </header>
+        <div class="workspace-dialog-body">
+            <p>Delete <strong><bdi>{{ record_title }}</bdi></strong>? This cannot be undone in the admin.</p>
+            {% if children %}
+                <p>These {{ children|length }} child page{{ children|length|pluralize }} will also be deleted:</p>
+                <ul>
+                    {% for child in children %}<li><bdi>{{ child.draft_title }}</bdi></li>{% endfor %}
+                </ul>
+            {% endif %}
+            {% if kind == 'demo' %}
+                <p>Its placements will be removed from pages. The files will remain available in the Media Library.</p>
+            {% elif kind == 'media' %}
+                <p>The file and any generated rendition will be removed from private storage.</p>
+            {% endif %}
+            {% if error %}<p class="workspace-form-errors" role="alert">{{ error }}</p>{% endif %}
+            {% if confirmation %}
+                <form method="post" data-pending>
+                    {% csrf_token %}
+                    <input type="hidden" name="confirmation" value="{{ confirmation }}">
+                    {% include 'workspace/form_actions.html' with return_url=back submit_label='Delete permanently' only %}
+                </form>
+            {% else %}
+                <a class="workspace-control" href="{{ back }}">Cancel</a>
+            {% endif %}
+        </div>
+    </dialog>
+{% endblock %}
