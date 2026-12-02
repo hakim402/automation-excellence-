@@ -320,7 +320,7 @@ Open draft page, demo placement, or settings previews on the matching frontend a
 
 ## 10. FE-10 — Configure and rehearse independent releases
 
-**Status** Planned. **Requirements** API-01, OPS-01. **Depends on** FE-01 and FE-03–FE-09 for the release candidates, plus BE-11 for shared staging.
+**Status** Initial public deployments verified. Independent rollback and inquiry rehearsals remain open. **Requirements** API-01, OPS-01. **Depends on** FE-01 and FE-03–FE-09 for the release candidates, plus BE-11 for shared staging.
 
 Configure two staging services with separate build artifacts, environment settings, and host routing. Keep the previous artifact and configuration for each. Build both apps whenever shared components or contract types change. Include route and form smoke checks in each app's release procedure.
 
@@ -331,7 +331,7 @@ Configure two staging services with separate build artifacts, environment settin
 
 ### FE-10.1 — Deploy both frontends on the Automex VPS account
 
-**Status** Both frontends deployed. Legacy Infinity removal is pending correction of the apex DNS redirect. See the [deployment record](../../progress/frontend/v1-development.md#2026-12-02--fe-101--both-public-frontends-deployed). The Owner authorized deployment from the shared repository for Automex English and Infinity Dari, Pashto, and English under [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). Deploy the Astro apps as independent services under the `automex` VPS user and use each brand’s server-side credential through the existing private HTTPS socket. Serve each app through the existing public TLS route for its domain. Keep the current routes available for rollback during verification, then remove the old Infinity landing page from the `infinity` account.
+**Status** Complete. See the [deployment record](../../progress/frontend/v1-development.md#2026-12-02--fe-101--both-public-frontends-deployed) and [DNS and retirement checks](../../progress/frontend/v1-development.md#2026-12-02--fe-101--infinity-dns-corrected-and-legacy-site-retired). The Owner authorized deployment from the shared repository for Automex English and Infinity Dari, Pashto, and English under [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). The Astro apps run as independent services under the `automex` VPS user and use each brand’s server-side credential through the existing private HTTPS socket. The public TLS routes serve both domains. The previous routes and Infinity landing page are archived for rollback.
 
 **Acceptance checks** Pin the source revision and build and check both apps. Verify the root redirects, locale routes, Services and a service detail, localized direction, static assets, dynamic media, and scoped backend access. Verify public HTTPS for both domains before removing the legacy Infinity files and route. Recheck both domains after cleanup and record any deferred joint launch checks under FE-11.
 
