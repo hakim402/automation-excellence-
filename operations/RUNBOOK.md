@@ -23,7 +23,7 @@
 
 ### Automex VPS staging instance
 
-Connect using `ssh vps-automex` and work from `~/apps/automation-excellence`. The user service `automation-excellence-staging.service` starts rootless Compose using `deploy/compose.yaml` and `deploy/release.env`. The non-secret `RELEASE_SHA` identifies the image and should match `current/REVISION`. Use the existing administrator-managed public TLS and the company-managed Nginx configuration under `~/services/nginx/conf.d/`. The public `automex.tech` host serves a maintenance response until the frontend is deployed.
+Connect using `ssh vps-automex` and work from `~/apps/automation-excellence`. The user service `automation-excellence-staging.service` starts rootless Compose using `deploy/compose.yaml` and `deploy/release.env`. The non-secret `RELEASE_SHA` identifies the image and should match `current/REVISION`. Use the existing administrator-managed public TLS and the company-managed Nginx configuration under `~/services/nginx/conf.d/`.
 
 The application connects to `automex_infinity_db` over a shared PostgreSQL socket. Nginx connects to Gunicorn over a separate socket. `shared/` contains the restricted runtime configuration, private media, and the private API TLS material. Run the readiness check from the Automex account with certificate verification enabled. Provision a private transport and trust for the frontend and monitoring processes before integrating them.
 
@@ -44,6 +44,17 @@ docker compose --env-file deploy/release.env -f deploy/compose.yaml \
 The [staging email plan](../plans/backend/staging-email.md) records Hostinger mailbox provisioning and the password-reset test. The [private SMTP socket](../backend/deploy/systemd/automation-excellence-staging-smtp.socket) forwards to Hostinger's SMTP submission endpoint. Configure Django's `INQUIRY_SMTP_HOST` as `smtp.hostinger.com`, `INQUIRY_SMTP_PORT` as `587`, and `INQUIRY_SMTP_SOCKET` as `/run/staging-app/smtp.sock`. Leave STARTTLS enabled so Django verifies the Hostinger certificate. On the VPS, the hidden `deploy/store-staging-mail-credential.py` prompt authenticates to SMTP and IMAP before saving the app credential in `shared/mail.env` with mode `0600`.
 
 Staging sends mail as `info@automex.tech`. The Compose service reads the SMTP settings from `shared/mail-settings.env` and reads `shared/mail.env` in raw format to preserve the app password. Keep `automation-excellence-staging-smtp.socket` enabled. To revert SMTP activation, use the saved `deploy/compose.before-mail.yaml` and `deploy/release.before-mail.env` with the matching previous release. The [staging email verification record](../progress/backend/staging-email.md) documents the successful reset test and pending SPF change.
+
+### Public Astro frontends on the Automex account
+
+| Domain | User service | Loopback listener | Default locale |
+| --- | --- | --- | --- |
+| `automex.tech` | `automation-excellence-automex-frontend.service` | `127.0.0.1:14321` | English |
+| `infinity-solutions.pro` | `automation-excellence-infinity-frontend.service` | `127.0.0.1:14322` | Dari |
+
+Both administrator-managed TLS routes send the apex and `www` hosts to Automex Nginx at `127.0.0.1:11080`. Automex Nginx selects the Node service by hostname. Each Node service reads its own owner-only environment file under `frontend/shared/` and uses its brand’s credential through the backend’s private socket with TLS verification enabled.
+
+Create each frontend artifact from a pinned Git revision under `frontend/releases/<sha>`. Include `apps`, `packages`, `brand-kit`, the root npm manifests, and the tracked `hero-artwork.png` used by each app under `designs/public-website/<brand>/home/`. Use Node 24 and run `npm ci`, `npm run check`, and `npm run build` in that directory. Keep a `REVISION` file in the release. Check the target app privately before switching public traffic. Update `frontend/current-automex` or `frontend/current-infinity` atomically and restart that brand’s service. Verify HTTPS, locale direction, Services, a service detail, and one published media request. For an app rollback, restore its previous symlink target and restart that service. Verify the other public site during the switch.
 
 ## Monitoring and simulated incidents
 

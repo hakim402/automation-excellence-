@@ -329,6 +329,12 @@ Configure two staging services with separate build artifacts, environment settin
 - Release, smoke-test, and roll back Automex, then repeat for Infinity. During each operation verify that the other site continues serving its dynamic content and can submit a test inquiry.
 - Verify each frontend's environment routes to the intended brand, the shared backend remains compatible, and health probes detect a regression on the affected domain.
 
+### FE-10.1 — Deploy both frontends on the Automex VPS account
+
+**Status** Both frontends deployed. Legacy Infinity removal is pending correction of the apex DNS redirect. See the [deployment record](../../progress/frontend/v1-development.md#2026-12-02--fe-101--both-public-frontends-deployed). The Owner authorized deployment from the shared repository for Automex English and Infinity Dari, Pashto, and English under [API-01 and OPS-01](../../requirements/WEBSITE-REQUIREMENTS.md). Deploy the Astro apps as independent services under the `automex` VPS user and use each brand’s server-side credential through the existing private HTTPS socket. Serve each app through the existing public TLS route for its domain. Keep the current routes available for rollback during verification, then remove the old Infinity landing page from the `infinity` account.
+
+**Acceptance checks** Pin the source revision and build and check both apps. Verify the root redirects, locale routes, Services and a service detail, localized direction, static assets, dynamic media, and scoped backend access. Verify public HTTPS for both domains before removing the legacy Infinity files and route. Recheck both domains after cleanup and record any deferred joint launch checks under FE-11.
+
 ## 11. FE-11 — Complete public staging acceptance
 
 **Status** Planned. **Requirements** §6–§7, OPS-01. **Depends on** FE-03–FE-10 and the BE-11 staging environment. Run the joint checks alongside BE-12.
