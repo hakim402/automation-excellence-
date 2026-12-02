@@ -8,8 +8,18 @@ if (picker?.showModal) {
     let selected;
     let active;
 
-    function renderPreview() {
+    function clearPreview() {
+        const video = preview.querySelector("video");
+        if (video) {
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+        }
         preview.replaceChildren();
+    }
+
+    function renderPreview() {
+        clearPreview();
         if (!active || !active.value) {
             preview.textContent = "No media selected.";
             return;
@@ -17,16 +27,26 @@ if (picker?.showModal) {
         const title = document.createElement("strong");
         title.textContent = active.textContent;
         const { kind, caption, preview: url, demoUrl } = active.dataset;
-        if (kind === "image" || kind === "video") {
-            const media = document.createElement(kind === "image" ? "img" : "video");
-            if (kind === "video") {
-                media.controls = true;
-                media.preload = "metadata";
-            } else {
-                media.alt = active.textContent.trim();
-            }
-            media.src = url;
-            preview.append(media);
+        if (kind === "image") {
+            const image = document.createElement("img");
+            image.alt = active.textContent.trim();
+            image.src = url;
+            preview.append(image);
+        } else if (kind === "video") {
+            const play = document.createElement("button");
+            play.type = "button";
+            play.className = "workspace-control";
+            play.textContent = "Play video preview";
+            play.addEventListener("click", () => {
+                const video = document.createElement("video");
+                video.controls = true;
+                video.playsInline = true;
+                video.src = url;
+                play.replaceWith(video);
+                video.focus();
+                video.play().catch(() => {});
+            });
+            preview.append(play);
         }
         preview.append(title);
         if (caption) {
@@ -93,7 +113,7 @@ if (picker?.showModal) {
     }
     search.addEventListener("input", renderChoices);
     picker.addEventListener("close", () => {
-        preview.replaceChildren();
+        clearPreview();
         if (picker.returnValue !== "apply") return;
         for (const option of select.options) option.selected = selected.has(option.value);
         select.dispatchEvent(new Event("change", { bubbles: true }));

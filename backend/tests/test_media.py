@@ -93,6 +93,52 @@ class PrivateMediaTests(TestCase):
         page.refresh_from_db()
         return page_media(page)[0][slot][0]["media"][0]
 
+    def test_uploaded_service_hero_video_requires_review_in_the_service_locale(self):
+        image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}])
+        publish(image_demo, self.owner)
+        live_hero = self.place(self.marketing, "hero", [image_demo])
+        other_video = create_asset(
+            self.owner, self.automex, "Other brand video",
+            SimpleUploadedFile("other.mp4", DEMO_VIDEO.read_bytes()),
+        )
+        self.client.force_login(self.owner)
+        editor = reverse("workspace_editor", args=["page", self.marketing.pk])
+        response = self.client.get(editor)
+        self.assertContains(response, f'value="video:{self.video.pk}"')
+        self.assertNotContains(response, f'value="video:{other_video.pk}"')
+        self.assertContains(response, reverse("workspace_asset", args=[self.video.pk]))
+        self.assertContains(response, 'data-kind="video"')
+
+        form = {
+            "revision": self.marketing.latest_revision_id, "title": self.marketing.title, "slug": self.marketing.slug,
+            f"position_{self.seo.pk}": 1, f"position_{self.video_page.pk}": 2,
+        }
+        self.assertContains(self.client.post(editor, {**form, "media_hero": f"video:{other_video.pk}"}),
+                            "Select a valid choice.")
+        self.assertEqual(Demo.objects.count(), 1)
+        data = {**form, "media_hero": f"video:{self.video.pk}"}
+        self.assertEqual(self.client.post(editor, data).status_code, 302)
+        self.assertContains(self.client.post(editor, data), "This draft has changed.")
+        self.assertEqual(Demo.objects.count(), 2)
+
+        self.marketing.refresh_from_db()
+        self.assertEqual(page_media(self.marketing)[0]["hero"][0]["media"], [live_hero])
+        draft = self.marketing.get_latest_revision_as_object()
+        demo = Demo.objects.get(pk=draft.media_slots["hero"][0])
+        self.assertFalse(demo.live)
+        self.assertEqual(demo.branch_id, self.branch.pk)
+        self.assertEqual(demo.get_latest_revision_as_object().media_items, [{"assetId": self.video.pk}])
+        review = submit(self.marketing, self.owner)
+        with self.assertRaisesMessage(ValidationError, "Publish this demo before using it on a live page."):
+            approve(self.marketing, self.owner, review.revision_id)
+        save_draft(demo, self.owner, {"caption": "Reviewed video"})
+        publish(demo, self.owner)
+        approve(self.marketing, self.owner, review.revision_id)
+        self.marketing.refresh_from_db()
+        hero = page_media(self.marketing)[0]["hero"][0]["media"][0]
+        self.assertEqual(hero["kind"], "video")
+        self.assertEqual(self.get_asset(hero["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
+
     def test_service_redesign_media_through_workspace_and_public_api(self):
         image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}], caption="Image example")
         video_demo = self.demo([

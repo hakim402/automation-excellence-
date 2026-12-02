@@ -344,6 +344,7 @@ def edit_record(request, kind, obj, form_type, heading):
         draft=obj.get_latest_revision_as_object() if obj.pk else obj,
     )
     if request.method == "POST" and form.is_valid():
+        hero_demo = None
         try:
             with transaction.atomic():
                 if obj.pk is None:
@@ -353,11 +354,22 @@ def edit_record(request, kind, obj, form_type, heading):
                     if kind == "identity":
                         defaults["site_name"] = obj.site_name
                     obj, _ = model.objects.get_or_create(**key, defaults=defaults)
-                save_draft(obj, request.user, form.changes(), expected_revision=form.cleaned_data["revision"])
+                changes = form.changes()
+                hero = form.cleaned_data.get("media_hero")
+                if isinstance(hero, MediaAsset):
+                    branch = locale_branch(obj.brand, obj.locale_code)
+                    hero_demo = Demo.objects.create(branch=branch, title=hero.title, live=False)
+                    save_draft(hero_demo, request.user, {"media_items": [{"assetId": hero.pk}]})
+                    changes["media_slots"]["hero"] = [hero_demo.pk]
+                save_draft(obj, request.user, changes, expected_revision=form.cleaned_data["revision"])
         except ValidationError as error:
             form.add_error(None, forms.ValidationError(error.messages))
         else:
-            messages.success(request, "Draft saved.")
+            if hero_demo:
+                messages.success(request, "Service draft saved. Add a caption and publish the Work Demo before publishing the service.",
+                                 buttons=[messages.button(editor_url("demo", hero_demo), "Open Work Demo draft")])
+            else:
+                messages.success(request, "Draft saved.")
             return redirect(editor_url(kind, obj))
 
     record_history = history(obj).select_related("actor").order_by("-pk")[:12] if obj.pk else []

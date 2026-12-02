@@ -25,13 +25,15 @@ PAGE_EDITOR_HEADINGS = {PageKind.SERVICE: "Service overview", PageKind.CAPABILIT
 
 
 class MediaChoiceSelect(forms.Select):
-    def __init__(self, attrs=None, *, previews=None):
+    def __init__(self, attrs=None, *, previews=None, records=None):
         super().__init__(attrs)
         self.previews = previews or {}
+        self.records = records or {}
 
     def create_option(self, *args, **kwargs):
         option = super().create_option(*args, **kwargs)
-        instance = getattr(option["value"], "instance", None)
+        value = option["value"]
+        instance = getattr(value, "instance", None) or self.records.get(value)
         asset = instance if isinstance(instance, MediaAsset) else None
         if isinstance(instance, Demo):
             option["attrs"].update({"data-caption": instance.caption,
@@ -307,10 +309,13 @@ class PageEditorForm(EditorialForm):
             initial = draft.media_slots.get(slot, [])
             widget = DemoChoiceSelect if multiple else MediaChoiceSelect
             label = "Hero media" if slot == "hero" and draft.kind != PageKind.HOME else SLOTS[slot]
-            field = self.field(f"media_{slot}", field_type(queryset=choices, required=False, label=label,
-                               help_text=PLACEMENT_HELP.get((draft.kind, slot), ""),
-                               widget=widget(attrs={"data-picker": "Work demos"}, previews=previews)),
-                               initial if multiple else next(iter(initial), None))
+            if draft.kind == PageKind.SERVICE and slot == "hero":
+                placement = self.service_hero_field(choices, previews, label)
+            else:
+                placement = field_type(queryset=choices, required=False, label=label,
+                                       help_text=PLACEMENT_HELP.get((draft.kind, slot), ""),
+                                       widget=widget(attrs={"data-picker": "Work demos"}, previews=previews))
+            field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
             else:
@@ -330,6 +335,19 @@ class PageEditorForm(EditorialForm):
         self.groups.append(("Search preview" if draft.kind == PageKind.HOME else "Search metadata",
                             [self["seo_title"], self["search_description"]]))
         self.set_copy_direction(draft.locale_code)
+
+    def service_hero_field(self, demos, previews, label):
+        videos = MediaAsset.objects.filter(brand_id=self.draft.brand_id, kind=MediaAsset.Kind.VIDEO).order_by("title", "pk")
+        demo_choices = {str(demo.pk): demo for demo in demos}
+        video_choices = {f"video:{video.pk}": video for video in videos}
+        records = {**demo_choices, **video_choices}
+        return forms.TypedChoiceField(
+            choices=[("", "---------"), ("Work demos", [(key, demo.title) for key, demo in demo_choices.items()]),
+                     ("Uploaded videos", [(key, f"{video.title} (uploaded video)") for key, video in video_choices.items()])],
+            coerce=records.__getitem__, empty_value=None, required=False, label=label,
+            help_text="Saving an uploaded video creates a Work Demo draft in this language. Add a caption and publish the demo before publishing the service.",
+            widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos"}, previews=previews, records=records),
+        )
 
     def clean_body(self):
         body = self.cleaned_data["body"]
@@ -369,6 +387,8 @@ class PageEditorForm(EditorialForm):
             changes["media_slots"] = {}
             for key in self.slot_keys:
                 choice = data[f"media_{key}"]
+                if isinstance(choice, MediaAsset):
+                    continue
                 ids = [demo.pk for demo in choice] if key in GALLERY_SLOTS else [choice.pk] if choice else []
                 if ids:
                     changes["media_slots"][key] = ids
