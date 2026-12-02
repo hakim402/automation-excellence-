@@ -88,6 +88,10 @@ Use a back link to the published parent in each hero. Keep directional icons ali
 
 Digital Marketing & SEO, Cybersecurity, SEO, and Video Marketing remain the representative routes in the [page inventory](#page-inventory). The layout also covers the other published services and capabilities through the same templates.
 
+### Automex service detail prototype
+
+Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marketing/service-detail-concept.html) directly from the repository. It uses a cinematic poster with an on-demand showreel, eight capability sections, work examples, a process overview, FAQ, and a sample quote form. The form runs entirely in the browser. The prototype references the existing Automex brand assets and the local automotive example video.
+
 ## How to save mockups
 
 1. Create or reuse the page folder under `designs/public-website/automex/` or `designs/public-website/infinity/`. Follow the inventory paths for nested service, capability, and case study pages.

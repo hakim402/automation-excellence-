@@ -268,6 +268,12 @@ Render the service goal, sanitized rich text, approved featured video, and order
 
 **Acceptance checks** Review media and fallback heroes, long content, responsive sections, gallery and video playback, RTL, and keyboard use in the four running previews.
 
+### FE-05.4 — Prototype the service detail redesign
+
+**Status** Ready for Owner review. The [single HTML review file](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) covers Automex Digital Marketing & SEO using the brand kit and existing sample media. It shows a cinematic hero with on-demand playback, a service overview, all eight capability sections, work examples, process, FAQ, and a local quote interaction. Review the desktop and mobile design before adapting it to the live templates or other locales.
+
+**Acceptance checks** Open the file directly, verify desktop and mobile layout, and exercise capability navigation, video playback, gallery, FAQ, and quote interaction with the keyboard.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

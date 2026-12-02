@@ -221,3 +221,9 @@
 
 - Reproduced the omitted gallery on the live Automex English and Infinity Dari IntelliCart pages. Added the localized Work Examples section to the [shared case study layout](../../packages/ui/src/site/SiteLayout.astro). Existing media figures render the images, video controls, captions and scoped supporting media. Empty galleries omit the section.
 - `npm run check` and `npm run build` passed for both apps on local Node 22.16. The [plan](../../plans/frontend/v1-development.md#fe-061--show-published-case-study-galleries) covers Automex English and Infinity Dari, Pashto, and English. Hosted Node 24 builds and media checks are pending.
+
+## 2026-12-02 · FE-05.4 · Automex service detail prototype ready for review
+
+- Created a [single HTML prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) with inline CSS and JavaScript. It uses Automex Digital Marketing & SEO to explore a poster-led hero, a player that opens on demand, a full service overview, all eight capability sections, work examples, process, FAQ, and a local quote interaction with sample copy.
+- Opened the file directly in Chromium and checked eight widths from 320 to 1920 px. Inspected desktop and mobile captures and verified the existing local showreel, seeking, gallery, mobile menu, FAQ, capability preselection, quote preview, and keyboard focus return.
+- Review the [FE-05.4 plan](../../plans/frontend/v1-development.md#fe-054--prototype-the-service-detail-redesign) before adapting the prototype to Astro or adding editorial fields.
