@@ -20,6 +20,8 @@ On Automex's English Digital Marketing & SEO page, visitors shall be able to fil
 
 **SVC-03.** Each service page shall support a full-width hero with an approved image or playable video. An existing approved featured video can supply the hero when no dedicated media is available. When neither is available, the frontend shall render a branded fallback hero. Video Marketing shall support its own hero and demo videos. Editors may use the same approved video in multiple placements or choose different media for each.
 
+Automex’s English Digital Marketing & SEO page shall use orientation-appropriate poster artwork for published videos without their own poster. Display the poster without downloading the video on page load, and start the selected video when the visitor opens its preview.
+
 **SVC-04.** A capability entry with published demo media shall offer a link to view the work on its detail page. A published capability with no approved demo shall still explain the offering and let visitors send an inquiry. Its demo section shall stay hidden until approved media is available. The service and capability pages shall both offer a quote or consultation action that carries the current selection into the form.
 
 | Service page | Main goal | Capability examples for review |
@@ -91,6 +93,7 @@ Enforce these permissions on direct links, API requests, media, and admin action
 - Publishing an eligible service displays its main page and directory entry for the selected brand. Its published capability entries open their own detail pages.
 - The marketing main page plays an approved featured video. Its SEO work link opens a separate page that can show photos and videos, and its Video Marketing link opens a page with a playable demo.
 - The Automex English marketing page defaults to all published capabilities in editorial order. Topic filters and scope disclosures work by keyboard, and closing an approved media preview returns focus to its trigger.
+- The Automex English marketing page displays landscape and portrait video posters before playback, requests the selected video on interaction, and reuses the Home quote section and shared footer.
 - Staff can add or reorder a capability or replace a featured video in the admin, and the change appears on the intended public page after publication.
 - Unpublishing a capability for Infinity removes its public entry and detail page there. A separately published Automex version stays available.
 - A quote started on a Pashto Infinity capability page displays in the Infinity inbox with the correct language, service, and capability. The form and its messages read right to left.

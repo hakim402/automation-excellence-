@@ -94,6 +94,8 @@ Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marke
 
 [FE-05.5](../../plans/frontend/v1-development.md#fe-055--implement-the-automex-digital-marketing--seo-design) adapts this design to the [Automex Astro renderer](../../apps/automex/src/components/DigitalMarketingPage.astro). The published page uses the shared site navigation and footer, Wagtail copy and same-origin media. Its quote actions open Contact with the service and source path selected.
 
+[FE-05.6](../../plans/frontend/v1-development.md#fe-056--improve-automex-marketing-video-loading-and-reuse-the-home-quote-section) uses the Home quote section and the shared footer with the compact marketing header. When a video has no published poster, the page uses the Automex [landscape](../../brand-kit/automex/assets/video-poster-landscape.webp) or [portrait](../../brand-kit/automex/assets/video-poster-portrait.webp) poster. The video is requested when a visitor opens its preview.
+
 ## How to save mockups
 
 1. Create or reuse the page folder under `designs/public-website/automex/` or `designs/public-website/infinity/`. Follow the inventory paths for nested service, capability, and case study pages.

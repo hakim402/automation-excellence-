@@ -27,7 +27,7 @@ function requestedPath(raw: string, locale: Locale) {
   }
 }
 
-async function getDirectoryQuote(backend: ReturnType<GetBackend>, locale: Locale) {
+export async function getHomeQuote(backend: ReturnType<GetBackend>, locale: Locale) {
   const homePath = `/${locale}/` as const;
   try {
     const result = await backend.getPage(locale, homePath);
@@ -63,7 +63,7 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
     }
     if (site && result?.kind === "page" && result.page?.locale === locale && scopedPath(result.page.path, locale)) {
       const { page } = result;
-      const directoryQuote = page.type === "services" ? await getDirectoryQuote(backend, locale) : undefined;
+      const directoryQuote = page.type === "services" ? await getHomeQuote(backend, locale) : undefined;
       return { status: 200, locale, site, page, directoryQuote };
     }
     return { status: 503, locale };

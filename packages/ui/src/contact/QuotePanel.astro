@@ -13,9 +13,11 @@ interface Props {
   headingFallback: string;
   directory?: boolean;
   actionQuery?: URLSearchParams;
+  videoPreload?: "none";
+  videoPosterFallback?: string;
 }
 
-const { contact, locale, headingFallback, directory, actionQuery } = Astro.props;
+const { contact, locale, headingFallback, directory, actionQuery, videoPreload, videoPosterFallback } = Astro.props;
 const { heading, summary, action, media } = contact;
 const contactAction = action?.label && scopedPath(action.path, locale) ? action : undefined;
 const headingId = actionQuery ? "service-contact" : directory ? "directory-contact" : "home-contact";
@@ -28,7 +30,9 @@ const headingId = actionQuery ? "service-contact" : directory ? "directory-conta
         {summary && <p>{summary}</p>}
       </div>
       {contactAction && <a class:list={[styles.action, actionStyles.base, actionStyles.primary]} href={actionQuery ? `${contactAction.path}?${actionQuery}` : contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
-      {media && <div class={styles.contactMedia}><MediaFigure media={media} locale={locale} hideImageCaption /></div>}
+      {media && <div class={styles.contactMedia}>
+        <MediaFigure media={media} locale={locale} hideImageCaption videoPreload={videoPreload} videoPosterFallback={videoPosterFallback} />
+      </div>}
     </div>
   </section>
 )}

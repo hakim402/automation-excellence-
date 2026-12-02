@@ -9,11 +9,12 @@ interface Props {
   priority?: boolean;
   hideImageCaption?: boolean;
   videoPreload?: "metadata" | "none";
+  videoPosterFallback?: string;
 }
 
-const { media, locale, priority = false, hideImageCaption = false, videoPreload = "metadata" } = Astro.props;
+const { media, locale, priority = false, hideImageCaption = false, videoPreload = "metadata", videoPosterFallback } = Astro.props;
 const source = scopedMediaUrl(media.url, locale);
-const poster = scopedMediaUrl(media.posterUrl, locale);
+const poster = scopedMediaUrl(media.posterUrl, locale) ?? videoPosterFallback;
 ---
 {source && (
   <figure class={styles.figure}>

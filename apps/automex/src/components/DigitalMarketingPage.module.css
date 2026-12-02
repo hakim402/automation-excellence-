@@ -117,6 +117,8 @@ a.frame::after {
 }
 .wing:first-child { inset-inline-start: 3%; transform: rotate(-5deg); }
 .wing:nth-child(2) { inset-inline-end: 3%; transform: rotate(5deg); }
+.wing:first-child img { object-position: 28% center; }
+.wing:nth-child(2) img { object-position: 72% center; }
 .filmMeta {
   position: absolute;
   z-index: 1;
@@ -372,17 +374,6 @@ a.frame::after {
 }
 .example small { display: block; margin-block-start: 3px; color: var(--color-text); font-size: .82rem; }
 .example:hover strong { color: var(--color-action); }
-.contact {
-  --marketing-focus: var(--color-on-brand);
-  padding-block: clamp(48px, 6vw, 85px);
-  background: var(--color-brand);
-  color: var(--color-on-brand);
-}
-.contact .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; }
-.contact h2 { max-inline-size: 15ch; }
-.contact .button { background: var(--color-canvas); color: var(--color-brand); }
-.contact .button:hover { color: var(--color-action); }
-
 .dialog {
   inline-size: min(840px, 100% - 24px);
   max-block-size: 90dvh;
@@ -406,6 +397,7 @@ a.frame::after {
   font-size: 1.28rem;
 }
 .dialog :is(img, video) { max-block-size: 65dvh; border-radius: 9px; object-fit: contain; }
+.dialog .portrait video { inline-size: min(100%, 36.5625dvh); aspect-ratio: 9 / 16; margin-inline: auto; }
 
 @media (width <= 720px) {
   .hero h1 { max-inline-size: 12ch; margin-inline: auto; font-size: clamp(3rem, 10vw, 4.6rem); }
@@ -438,5 +430,4 @@ a.frame::after {
   .card[data-capability="analytics"] { display: block; }
   .showcase .card .visual, .showcase .card[data-capability="analytics"] .visual { block-size: 118px; min-block-size: 0; }
   .showcase .card .visual.photo { block-size: auto; aspect-ratio: 2.1; }
-  .contact .wrap { display: grid; justify-items: start; }
 }

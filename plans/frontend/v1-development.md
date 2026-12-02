@@ -284,6 +284,14 @@ Build the centered hero and filmstrip, split overview, filterable capability car
 
 **Acceptance checks** Compare desktop and mobile with the HTML design. Verify published copy and ordering, filter and scope controls, images and playable videos, dialog focus and dismissal, work and quote destinations, media-free states, and continued rendering on other routes. Run both workspace checks and builds and record the verification environment.
 
+### FE-05.6 — Improve Automex marketing video loading and reuse the Home quote section
+
+**Status** Implemented and verified in the local preview. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-056--automex-video-posters-and-home-quote-section). **Scope** Automex English Digital Marketing & SEO. **Requirements** [SVC-03, SVC-04 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-05.5, the shared Home quote section, and the published media contract.
+
+Create lightweight landscape and portrait fallback posters. Prefer the approved video’s Wagtail poster where available. Remove background video downloads and frame extraction. Start the selected video on the preview action through the existing media route. Reuse the actual Home quote section and shared footer, retain the compact page header, and preserve the service selection for the Contact link.
+
+**Acceptance checks** Verify both posters, optional Wagtail poster precedence and captions, no video requests before interaction, playback and byte ranges, the Home quote section with its Contact query, shared footer, and desktop and mobile layouts. Run both app checks and builds for the shared components.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

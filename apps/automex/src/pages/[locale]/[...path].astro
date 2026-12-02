@@ -1,7 +1,7 @@
 ---
 import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
-import { resolveRoute } from "@automation-excellence/ui/site-routing";
+import { getHomeQuote, resolveRoute } from "@automation-excellence/ui/site-routing";
 import "../../../../../brand-kit/automex/styles/fonts.css";
 import "../../../../../brand-kit/automex/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
@@ -13,13 +13,17 @@ const route = await resolveRoute(siteConfig, Astro.params.locale, Astro.url, get
 if (route instanceof Response) return route;
 Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
+
+const page = route.page;
+const marketingPage = page?.type === "service" && page.content.serviceKey === "digital-marketing" ? page : undefined;
+const homeQuote = marketingPage && await getHomeQuote(getBackend(), marketingPage.locale);
 ---
 {route.page?.type === "home" ? (
   <SiteLayout config={siteConfig} route={route}>
     <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
   </SiteLayout>
-) : route.page?.type === "service" && route.page.content.serviceKey === "digital-marketing" ? (
+) : marketingPage ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
-    <DigitalMarketingPage page={route.page} artwork={heroArtwork} />
+    <DigitalMarketingPage page={marketingPage} artwork={heroArtwork} homeQuote={homeQuote} />
   </SiteLayout>
 ) : <SiteLayout config={siteConfig} route={route} detailArtwork={heroArtwork} />}
