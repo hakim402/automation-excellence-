@@ -4,9 +4,10 @@ import type { Page } from "@automation-excellence/api-contract/content";
 import MediaFigure from "@automation-excellence/ui/media-figure";
 import QuotePanel from "@automation-excellence/ui/quote-panel";
 import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
-import { scopedPath } from "@automation-excellence/ui/site-routing";
+import { scopedMediaUrl, scopedPath } from "@automation-excellence/ui/site-routing";
 import type { QuoteContent } from "@automation-excellence/ui/site-types";
 import { fallbackPoster, isPortrait, mediaPreview as preview } from "./media-preview";
+import { marketingCardMedia } from "../server/marketing-card-media";
 import messages from "../i18n/messages/en.json";
 import MediaPreviewScript from "./MediaPreviewScript.astro";
 import styles from "./DigitalMarketingPage.module.css";
@@ -51,12 +52,15 @@ const illustrationPieces: Readonly<Record<string, number>> = {
 const featured = preview(content.featuredVideo, locale, "marketing-featured-media", "Campaign film");
 const hero = preview(content.heroMedia, locale, "marketing-hero-media", "Featured media") ?? featured;
 const still = hero?.still ?? artwork.src;
-const capabilities = content.capabilities.filter(item => scopedPath(item.path, locale)).map((item, index) => {
+const capabilities = await Promise.all(content.capabilities.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
   const slug = item.path.split("/").at(-2) ?? "";
   const { kind, topic } = Object.hasOwn(layouts, slug) ? layouts[slug] : { kind: "", topic: "" };
   const id = `marketing-capability-${index + 1}`;
-  return { ...item, id, kind, topic, preview: preview(item.previewMedia, locale, `${id}-media`, item.title) };
-});
+  const { image, video } = await marketingCardMedia(item, locale);
+  const placement = preview(item.previewMedia, locale, `${id}-media`, item.title);
+  const film = placement?.media.kind === "video" ? placement : preview(video, locale, `${id}-film`, item.title);
+  return { ...item, id, kind, topic, preview: placement, image: scopedMediaUrl(image?.url, locale), film };
+}));
 const activeTopics = topics.filter(({ key }) => capabilities.some(item => item.topic === key));
 const firstImage = capabilities.find(item => item.kind === "seo" && item.preview?.media.kind === "image")
   ?? capabilities.find(item => item.preview?.media.kind === "image");
@@ -66,7 +70,7 @@ const examples = [
   firstImage?.preview && { ...firstImage.preview, title: firstImage.title },
   campaignFilm && { ...campaignFilm, title: "Campaign film" },
 ].filter(example => example !== undefined);
-const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ? featured : undefined, ...capabilities.map(item => item.preview)]
+const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabilities.map(item => item.film)])]
   .filter(item => item !== undefined);
 ---
 <article class={styles.showcase} aria-labelledby="marketing-title" data-marketing-showcase data-media-gallery>
@@ -117,42 +121,27 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
           </div>
         )}
         <div class={styles.spread}>
-          {capabilities.map(item => {
-            const media = item.preview;
-            const featuredVisual = media && (media.media.kind === "image" || item.kind === "video");
-            const artworkPieces = illustrationPieces[item.kind] ?? 0;
-            const previewLabel = media?.media.kind === "video" ? "Play demo" : "View illustration";
+          {capabilities.map((item, index) => {
+            const arrangement = ["feature", "lead", "stack", "stack", "feature", "pair", "pair", "closing"][index] ?? "pair";
+            const illustration = illustrationPieces[item.kind] ? item.kind : "content";
             return (
-              <section class={styles.card} data-capability={item.kind} data-topic={item.topic} aria-labelledby={item.id}>
-                {featuredVisual ? (
-                  <a class:list={[styles.visual, styles.photo]} href={media.source} data-preview={media.id}
-                    aria-label={`${previewLabel} for ${item.title}`}>
-                    <img src={media.still} loading="lazy" decoding="async" alt="" />
-                    <span class={styles.mediaIcon} aria-hidden="true">
-                      {media.media.kind === "video" ? <i class={styles.triangle}></i> : "↗"}
+              <section class={styles.card} data-capability={item.kind} data-layout={arrangement} data-topic={item.topic} aria-labelledby={item.id}>
+                <div class={styles.visual} aria-hidden="true">
+                  {item.image ? <img src={item.image} loading="lazy" decoding="async" alt="" /> : (
+                    <span class={styles.illustration} data-art={illustration}>
+                      {Array.from({ length: illustrationPieces[illustration] }, () => <i></i>)}
                     </span>
-                  </a>
-                ) : artworkPieces > 0 && (
-                  <div class={styles.visual} aria-hidden="true">
-                    <span class={styles.illustration}>{Array.from({ length: artworkPieces }, () => <i></i>)}</span>
-                  </div>
-                )}
+                  )}
+                </div>
                 <div class={styles.cardText}>
                   <h3 id={item.id}>{item.title}</h3>
-                  {item.summary && <p class={styles.summary}>{item.summary}</p>}
+                  {arrangement !== "stack" && item.summary && <p class={styles.summary}>{item.summary}</p>}
                   <div class={styles.cardTools}>
-                    <details open={["seo", "content", "brand", "video"].includes(item.kind) || undefined}>
-                      <summary aria-label={`Service scope for ${item.title}`}>Service scope</summary>
-                      {item.bodyHtml && <div class:list={[styles.copy, styles.scope]} set:html={item.bodyHtml} />}
-                      <div class={styles.links}>
-                        <a href={item.path} aria-label={`Capability page for ${item.title}`}>Capability page <span aria-hidden="true">↗</span></a>
-                        {item.hasDemo && (
-                          <a href={`${item.path}#work-examples`} aria-label={`Full gallery for ${item.title}`}>Full gallery <span aria-hidden="true">↗</span></a>
-                        )}
-                      </div>
-                    </details>
-                    {media && <a class={styles.plain} href={media.source} data-preview={media.id}
-                      aria-label={`${previewLabel} for ${item.title}`}>{previewLabel} <span aria-hidden="true">{media.media.kind === "video" ? "▷" : "↗"}</span></a>}
+                    <a class={styles.readMore} href={item.path} aria-label={`Read more about ${item.title}`}>
+                      Read more <span aria-hidden="true">↗</span>
+                    </a>
+                    {item.film && <a class={styles.playVideo} href={item.film.source} data-preview={item.film.id}
+                      aria-label={`Play video for ${item.title}`}><i class={styles.triangle} aria-hidden="true"></i> Play video</a>}
                   </div>
                 </div>
               </section>
@@ -210,6 +199,7 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
       for (const choice of choices) {
         choice.addEventListener("click", () => {
           for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
+          showcase.toggleAttribute("data-filtered", choice.dataset.filter !== "all");
           for (const card of cards) {
             card.hidden = choice.dataset.filter !== "all" && card.dataset.topic !== choice.dataset.filter;
           }

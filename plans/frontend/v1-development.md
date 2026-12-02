@@ -316,6 +316,14 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 1. Reuse the existing Web Services and Digital Marketing service images. Create equivalent artwork for Software, Mobile, AI & Automation and Cybersecurity. Ship compressed WebP variants with the Automex app.
 2. Check all six keys and published media priority. Verify image requests, desktop and mobile framing, gallery playback and related routes in the local preview or isolated build.
 
+### FE-05.10 — Restructure Automex marketing capability cards
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-0510--marketing-capability-rows). Under [SVC-02](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages), adapt the Automex English marketing catalog using the existing service page’s imagery, illustration styles and media viewer.
+
+1. Lay out the eight published entries in five rows in CMS order. Use compact text for the stacked pair, published summaries on larger cards, and a single column on phones.
+2. Link every card to its detail page and show a play action only for a scoped published video. Use a static image or illustration on the card. Retain the topic filters, work examples and Home quote.
+3. Verify desktop placement, mobile order, image-only and video states, keyboard playback and focus return, and the existing closing sections.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
