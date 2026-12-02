@@ -309,6 +309,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 2. Honor published posters and captions. Use existing portrait and landscape fallbacks and start the selected video on interaction. Carry the service, capability and source to Contact.
 3. Compare the published SEO example to the approved design. Check other capability types, mixed and missing media, desktop and mobile navigation, keyboard focus, video requests and playback, the Home closing components and Infinity’s existing routes.
 
+### FE-05.9 — Use service artwork for Automex fallback heroes
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-059--automex-service-fallback-heroes). Under [SVC-03](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages), use one matching fallback image in each English Automex service family. Keep published hero priority and main service featured video support. Use service artwork on a capability without a published hero. Keep approved demos in the gallery.
+
+1. Reuse the existing Web Services and Digital Marketing service images. Create equivalent artwork for Software, Mobile, AI & Automation and Cybersecurity. Ship compressed WebP variants with the Automex app.
+2. Check all six keys and published media priority. Verify image requests, desktop and mobile framing, gallery playback and related routes in the local preview or isolated build.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

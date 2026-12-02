@@ -50,6 +50,7 @@ const illustrationPieces: Readonly<Record<string, number>> = {
 
 const featured = preview(content.featuredVideo, locale, "marketing-featured-media", "Campaign film");
 const hero = preview(content.heroMedia, locale, "marketing-hero-media", "Featured media") ?? featured;
+const still = hero?.still ?? artwork.src;
 const capabilities = content.capabilities.filter(item => scopedPath(item.path, locale)).map((item, index) => {
   const slug = item.path.split("/").at(-2) ?? "";
   const { kind, topic } = Object.hasOwn(layouts, slug) ? layouts[slug] : { kind: "", topic: "" };
@@ -81,12 +82,11 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
       </div>
     </div>
     <div class={styles.stage}>
+      <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
+      <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
       {hero ? (
-        <>
-          <div class={styles.wing} aria-hidden="true"><img src={hero.still} alt="" fetchpriority="low" decoding="async" /></div>
-          <div class={styles.wing} aria-hidden="true"><img src={hero.still} alt="" fetchpriority="low" decoding="async" /></div>
           <a class={styles.frame} href={hero.source} data-preview={hero.id}>
-            <img src={hero.still} alt="" fetchpriority="high" decoding="async" />
+            <img src={still} alt="" fetchpriority="high" decoding="async" />
             <span class={styles.filmMeta}>
               <span class={styles.watch}>
                 {hero.media.kind === "video"
@@ -95,8 +95,7 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
               </span>
             </span>
           </a>
-        </>
-      ) : <div class:list={[styles.frame, styles.fallback]}><img src={artwork.src} alt="" fetchpriority="high" decoding="async" /></div>}
+      ) : <div class={styles.frame}><img src={still} alt="" fetchpriority="high" decoding="async" /></div>}
     </div>
   </section>
 

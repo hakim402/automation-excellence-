@@ -6,6 +6,7 @@ import { getHomeQuote, resolveRoute, scopedMediaUrl } from "@automation-excellen
 import "../../../../../brand-kit/automex/styles/fonts.css";
 import "../../../../../brand-kit/automex/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
+import { serviceHeroes } from "../../assets/service-heroes";
 import CapabilityPage from "../../components/CapabilityPage.astro";
 import DigitalMarketingPage from "../../components/DigitalMarketingPage.astro";
 import { siteConfig } from "../../i18n/locales";
@@ -18,6 +19,9 @@ Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
 
 const page = route.page;
+const detailArtwork = page?.type === "service" || page?.type === "capability"
+  ? serviceHeroes[page.content.serviceKey] ?? heroArtwork
+  : undefined;
 const marketingPage = page?.type === "service" && page.content.serviceKey === "digital-marketing" ? page : undefined;
 const capability = page?.type === "capability" ? page : undefined;
 const homeQuote = marketingPage || capability ? await getHomeQuote(getBackend(), route.locale) : undefined;
@@ -35,10 +39,10 @@ const headerNavigation = [
   </SiteLayout>
 ) : marketingPage ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
-    <DigitalMarketingPage page={marketingPage} artwork={heroArtwork} homeQuote={homeQuote} />
+    <DigitalMarketingPage page={marketingPage} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
   </SiteLayout>
 ) : capability ? (
   <SiteLayout config={siteConfig} route={route} compactHeader headerNavigation={headerNavigation}>
-    <CapabilityPage page={capability} artwork={heroArtwork} homeQuote={homeQuote} />
+    <CapabilityPage page={capability} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
   </SiteLayout>
-) : <SiteLayout config={siteConfig} route={route} detailArtwork={heroArtwork} />}
+) : <SiteLayout config={siteConfig} route={route} detailArtwork={detailArtwork} />}

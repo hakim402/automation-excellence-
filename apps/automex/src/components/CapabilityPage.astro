@@ -37,10 +37,10 @@ const demos = content.demos.map((demo, index) => {
   ).filter(item => item !== undefined);
   return { caption: demo.caption, description: demo.description, previews };
 }).filter(demo => demo.previews.length > 0);
-const hero = mediaPreview(content.heroMedia, locale, "capability-hero", title) ?? demos[0]?.previews[0];
+const hero = mediaPreview(content.heroMedia, locale, "capability-hero", title);
 const still = hero?.still ?? artwork.src;
 const previews = [
-  ...(hero?.id === "capability-hero" ? [hero] : []),
+  ...(hero ? [hero] : []),
   ...demos.flatMap(demo => demo.previews),
 ];
 ---
@@ -64,7 +64,7 @@ const previews = [
           <div class:list={[styles.wing, styles.siteMap]} aria-hidden="true"><div class={styles.tree}><i></i><i></i><i></i></div></div>
           <div class:list={[styles.wing, styles.localMap]} aria-hidden="true"><i class={styles.pin}></i></div>
         </>
-      ) : hero && (
+      ) : (
         <>
           <div class={styles.wing} aria-hidden="true"><img src={still} alt="" decoding="async" fetchpriority="low" /></div>
           <div class={styles.wing} aria-hidden="true"><img src={still} alt="" decoding="async" fetchpriority="low" /></div>

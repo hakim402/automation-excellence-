@@ -105,7 +105,6 @@ a.frame::after {
   object-fit: cover;
   object-position: center 53%;
 }
-.fallback img { object-fit: contain; }
 .wing {
   position: absolute;
   z-index: -1;
