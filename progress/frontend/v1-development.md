@@ -217,6 +217,12 @@
 - Started the private SSH relay and both Astro dev processes in one local terminal session. Verified Home and Services returned HTTP 200 on port 4341 for Automex English and on port 4342 for all three Infinity locales. Checked locale direction and HTTP 206 from the published image route in each locale.
 - Updated the [local staging setup](../../apps/README.md#test-with-the-private-staging-api) to request the current relay directory and verify readiness using the relay certificate before Astro starts. Checked the shell snippet syntax and confirmed it stops when given the placeholder path.
 
+## 2026-12-02 · FE-10.3 · Marketing and capability layouts deployed
+
+- Both apps passed `npm run check` and `npm run build` on Node 24.20.0 using the local brand kit. Transferred the compiled output and tracked runtime inputs, installed the locked runtime dependencies on the VPS, and verified both candidates on private loopback ports. The raw brand kit stayed in the workspace.
+- Released both frontend services at `e4a2fed415f37b09256a69a1e45ceb16cb492c01`, switching them one at a time and checking the other site during each cutover. Both previous pointers retain `d1eb5ada1681b929f24dbd788f6c829609b002ce`. After both switches, public HTTPS passed on the apex and `www` hosts. Verified Home, Services, two service details and Contact in all four locales, with the expected document direction and published CSS, image and MP4 responses.
+- Confirmed the new [Automex Digital Marketing service](https://automex.tech/en/services/digital-marketing/) and [SEO capability](https://automex.tech/en/services/digital-marketing/seo/) layouts. Case study MP4 byte ranges returned 206 across all four locales. Each site rejected the other brand’s media URL. Browser playback and inquiry submission were outside this HTTP release check.
+
 ## 2026-12-02 · FE-06.1 · Case study gallery local verification
 
 - Reproduced the omitted gallery on the live Automex English and Infinity Dari IntelliCart pages. Added the localized Work Examples section to the [shared case study layout](../../packages/ui/src/site/SiteLayout.astro). Existing media figures render the images, video controls, captions and scoped supporting media. Empty galleries omit the section.

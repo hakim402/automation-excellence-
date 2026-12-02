@@ -390,6 +390,10 @@ Configure two staging services with separate build artifacts, environment settin
 
 **Acceptance checks** The startup instructions stop for a placeholder, missing or unhealthy relay. The active relay authenticates both brands, and both local previews render the corresponding pages over loopback.
 
+### FE-10.3 — Deploy the marketing and capability layouts
+
+**Status** Complete. Released both frontends under `automex` with [BE-11.10](../backend/v1-development.md#automex-vps-staging-deployment) for Automex English and Infinity Dari, Pashto, and English. Built in the workspace with the local brand kit and staged the compiled assets with Linux runtime dependencies. Verified the apps independently, switched the services one at a time, and retained the previous release for each. See the [hosted verification](../../progress/frontend/v1-development.md#2026-12-02--fe-103--marketing-and-capability-layouts-deployed).
+
 ## 11. FE-11 — Complete public staging acceptance
 
 **Status** Planned. **Requirements** §6–§7, OPS-01. **Depends on** FE-03–FE-10 and the BE-11 staging environment. Run the joint checks alongside BE-12.
