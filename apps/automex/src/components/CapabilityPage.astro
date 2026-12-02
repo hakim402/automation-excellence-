@@ -6,6 +6,7 @@ import QuotePanel from "@automation-excellence/ui/quote-panel";
 import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
 import type { QuoteContent } from "@automation-excellence/ui/site-types";
 import messages from "../i18n/messages/en.json";
+import SeoWorkGallery from "./SeoWorkGallery.astro";
 import MediaPreviewScript from "./MediaPreviewScript.astro";
 import { fallbackPoster, isPortrait, mediaPreview } from "./media-preview";
 import styles from "./CapabilityPage.module.css";
@@ -89,7 +90,9 @@ const previews = [
     </section>
   )}
 
-  {demos.length > 0 && (
+  {demos.length > 0 && (page.path === "/en/services/digital-marketing/seo/" ? (
+    <div id="capability-examples"><SeoWorkGallery demos={demos} /></div>
+  ) : (
     <section class={styles.examples} aria-labelledby="work-examples" id="capability-examples">
       <div class={styles.wrap}>
         <h2 id="work-examples" tabindex="-1">{messages.workExamples}</h2>
@@ -139,7 +142,7 @@ const previews = [
         </div>
       </div>
     </section>
-  )}
+  ))}
 
   {previews.length > 0 && (
     <dialog class={styles.dialog} aria-labelledby="capability-preview-title" data-media-dialog>

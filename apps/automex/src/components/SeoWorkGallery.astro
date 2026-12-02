@@ -1,0 +1,57 @@
+---
+import type { mediaPreview } from "./media-preview";
+import styles from "./SeoWorkGallery.module.css";
+
+interface Props {
+  demos: {
+    caption: string;
+    description: string | null;
+    previews: NonNullable<ReturnType<typeof mediaPreview>>[];
+  }[];
+}
+
+const { demos } = Astro.props;
+const sections = (["image", "video"] as const).map(kind => ({
+  kind,
+  groups: demos.map(demo => ({
+    ...demo,
+    previews: demo.previews.filter(item => item.media.kind === kind),
+  })).filter(group => group.previews.length),
+})).filter(section => section.groups.length);
+---
+<div id="work-examples" tabindex="-1">
+  {sections.map(({ kind, groups }) => {
+    const video = kind === "video";
+    const headingId = video ? "videos" : "image-gallery";
+    const action = video ? "Play video" : "View image";
+    return (
+      <section class:list={[styles.section, video && styles.video]} aria-labelledby={headingId}>
+        <div class={styles.inner}>
+          <h2 class={styles.heading} id={headingId}>{video ? "Videos" : "Image gallery"}</h2>
+          {groups.map(({ caption, description, previews }) => (
+            <div class={styles.group}>
+              {(caption || description) && <div class={styles.copy}>
+                {caption && <h3>{caption}</h3>}
+                {description && <p>{description}</p>}
+              </div>}
+              <div class={styles.tiles}>
+                {previews.map((item, index) => (
+                  <figure>
+                    <a class={styles.preview} href={item.source} data-preview={item.id}
+                      aria-label={`${action} · ${item.media.alt || item.media.caption || caption || "SEO example"}${previews.length > 1 ? ` (${index + 1} of ${previews.length})` : ""}`}>
+                      <img src={item.still} alt="" loading="lazy" decoding="async" />
+                      <span class={styles.action} aria-hidden="true">
+                        <span>{video ? "▶" : "↗"}</span>{action}
+                      </span>
+                    </a>
+                    {item.media.caption && item.media.caption !== caption && <figcaption>{item.media.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</div>

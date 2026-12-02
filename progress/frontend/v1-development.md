@@ -298,3 +298,9 @@
 - Removed the topic filters from the English Digital Marketing page. The heading now leads straight into the eight published capabilities. Increased row gaps and card padding, and placed the two compact cards side by side at tablet widths. [Plan](../../plans/frontend/v1-development.md#fe-0511--refine-the-automex-marketing-catalog-spacing)
 - The Automex workspace passed `npm run check` and `npm run build`. Chromium checked ten widths from 320 to 1920 px on the [local staging-backed preview](http://127.0.0.1:4341/en/services/digital-marketing/#capabilities). Verified card order, actions, responsive placement and horizontal fit, and visually reviewed desktop and phone captures.
 - Scrolling requested no videos. Playing the SEO video and closing it with Escape returned focus to its trigger. Work examples and the closing quote matched their pre-change content, images and links. Verification was local.
+
+## 2026-12-02 · FE-05.12 · SEO image gallery and videos
+
+- Split approved demos on the [Automex English SEO page](http://127.0.0.1:4341/en/services/digital-marketing/seo/#work-examples) into a light image gallery and navy video section. Each retains its published captions and descriptions and opens the existing media viewer. [Plan](../../plans/frontend/v1-development.md#fe-0512--separate-seo-images-and-videos)
+- Ran the Automex workspace’s `npm run check` and `npm run build`. Chromium checked six widths between 320 and 1440 px on the local staging-backed route. Reviewed phone and desktop captures, opened the published audit image and played its walkthrough by keyboard. Escape restored focus to each trigger. No video request preceded activation.
+- Exercised the compiled route with mixed, image-only, video-only and empty fixture galleries. Each item appeared once, and empty sections and work links were omitted as applicable.

@@ -331,6 +331,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 1. Remove the topic selector and its filtering logic. Set responsive spacing between the heading and cards, between rows, and around card content and actions.
 2. Check the five desktop rows, tablet layout, mobile reading order, keyboard playback and the existing Work examples and Home quote sections.
 
+### FE-05.12 — Separate SEO images and videos
+
+**Status** Implemented and verified locally. Adapted the [capability design](../../designs/public-website/README.md#automex-capability-detail-prototype) on the Automex English SEO detail route under [SVC-02 through SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages).
+
+1. Group approved work into an image gallery and a distinct video section. Preserve published captions, descriptions and order within each media type. Omit empty sections.
+2. Reuse the existing preview dialog, poster selection and work navigation. Verify responsive layout, keyboard focus and on-demand video playback through the SEO route.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
