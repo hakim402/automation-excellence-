@@ -79,3 +79,14 @@ Upload the existing [Automex](../../designs/public-website/automex/home/hero-art
 - Each brand library contains one copy of its hero artwork. Cover and SEO references point to the correct brand library images.
 - Verify 28 case study covers, four SEO demo placements, and four Home hero placements. Each placement resolves to a Work Demo draft in the same brand and language.
 - Keep all 36 page updates and Work Demo records as drafts for review.
+
+## 4. FE-MEDIA-03 — Attach the uploaded video production samples
+
+**Status** Complete for draft placement. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Media contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [backend media picker plan](../backend/v1-development.md), and [verification record](../../progress/frontend/website-media.md#2026-12-02--fe-media-03--video-draft-placements-verified).
+
+Identify the two already uploaded MP4 files by their SHA-256 hashes. Make both available in each brand library. Use the landscape clip first in the Work Demo assigned to the Featured video slot on all service pages. Add both clips to capability and case study galleries with an explicit video production sample caption. Preserve the existing hero art, covers, and SEO illustration. Save new revisions as drafts. The original audio needs review before publication because speech and caption requirements are unresolved.
+
+**Acceptance checks**
+
+- Verify 24 service drafts, 156 capability drafts, and 28 case study drafts against the scoped Work Demos. Check that prior live revisions and other media placements are retained.
+- Check both Astro applications, the backend, and MP4 decoding. Record any frontend rendering and publication gaps.
