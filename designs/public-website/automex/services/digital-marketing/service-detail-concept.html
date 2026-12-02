@@ -12,8 +12,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:82px}
 body{margin:0;background:var(--canvas);color:var(--ink);font:400 1rem/1.65 Inter,system-ui,sans-serif}
-h1,h2,h3,p,figure{margin:0}
-h1,h2,h3{font-family:var(--heading);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3,h4{font-family:var(--heading);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
 h2{font-size:clamp(2.1rem,1.46rem + 2.4vw,4rem)}
 h3{font-size:clamp(1.55rem,1.2rem + 1.5vw,2.6rem)}
 img,video{display:block;width:100%;height:auto}
@@ -84,24 +84,56 @@ header.site{position:relative;z-index:4;background:#fff;border-bottom:1px solid 
 .outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px;padding:22px 0 0;border-top:1px solid var(--line)}
 .outcome strong{font:700 1.22rem/1.15 var(--heading)}
 .outcome p{margin-top:6px;font-size:.92rem}
-.capabilities{background:var(--soft)}
 .editorial-head p{max-width:49ch}
-.cap-list{margin-top:clamp(25px,4vw,52px)}
-.capability{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(20px,5vw,76px);border-top:1px solid #ccd8e5;padding-block:clamp(26px,4vw,54px)}
-.capability.has-media{align-items:center}
-.capability:last-child{padding-bottom:0}
-.capability h3{margin-bottom:12px}
-.capability p{max-width:60ch;color:var(--slate)}
-.capability.about h3{max-width:16ch}
-.capability .description{display:grid;align-content:start;gap:13px}
-.deliverables{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;color:var(--ink);font-size:.9rem;font-weight:580}
+.capabilities{background:var(--soft)}
+.cap-intro{padding-block:clamp(42px,6vw,90px) 0;text-align:center}
+.cap-intro h2{margin-inline:auto}
+.cap-intro p{max-width:53ch;margin:15px auto 0}
+.cap-topics{margin-top:clamp(24px,4vw,42px)}
+.cap-topics ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;border-block:1px solid var(--line)}
+.cap-topics li + li{border-inline-start:1px solid var(--line)}
+.cap-topics a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:8px 12px;font-weight:650;line-height:1.3}
+.cap-topics a:hover{color:var(--red);background:#fff}
+.cap-topic{padding-block:clamp(38px,6vw,84px)}
+.cap-topic h3{font-size:clamp(1.25rem,1.08rem + .72vw,1.7rem);letter-spacing:-.03em}
+.topic-title{display:flex;align-items:center;gap:13px;padding-block-end:22px}
+.topic-title::before{content:"";width:26px;height:2px;background:var(--red)}
+.cap-layout{display:grid;gap:clamp(22px,3.6vw,48px)}
+.capability{min-width:0}
+.capability .copy{display:grid;align-content:start;gap:12px;min-width:0}
+.capability h4{max-width:19ch;font-size:clamp(1.72rem,1.25rem + 1.85vw,3rem)}
+.capability p{max-width:63ch;color:var(--slate)}
+.capability .cap-summary{color:var(--ink);font-size:1.035rem;font-weight:650;line-height:1.45}
+.deliverables{display:flex;flex-wrap:wrap;gap:4px 15px;margin:2px 0 0;padding:0;list-style:none;color:var(--ink);font-size:.9rem}
 .deliverables li::before{content:"";display:inline-block;vertical-align:middle;width:5px;height:5px;margin-inline-end:7px;background:var(--red)}
-.cap-media{overflow:hidden;border-radius:12px;background:var(--night)}
-.cap-media img{aspect-ratio:16 / 9;object-fit:cover}
-.cap-links{display:flex;flex-wrap:wrap;gap:6px 18px}
-.cap-links .text-link{padding:0;background:none;border:0}
-.media-first .cap-media{grid-column:1;grid-row:1}
-.media-first .description{grid-column:2;grid-row:1}
+.cap-details{justify-self:start;padding:0;background:none;border:0}
+.cap-feature{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,72px);align-items:center}
+.cap-feature .copy{grid-row:1;grid-column:2}
+.cap-feature .cap-media{grid-row:1;grid-column:1}
+.cap-media img{aspect-ratio:16 / 10;object-fit:cover}
+.cap-feature .cap-media{border-radius:16px}
+.cap-wide{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,4vw,58px);align-items:center;padding:clamp(22px,4vw,50px);border-radius:16px;background:#fff}
+.cap-wide .deliverables{display:grid;gap:0}
+.cap-wide .deliverables li{padding-block:9px;border-bottom:1px solid var(--line)}
+.cap-wide .deliverables li:first-child{border-top:1px solid var(--line)}
+.cap-wide .cap-details{margin-top:3px}
+.cap-wide .cap-offer{min-width:0}
+.campaigns{background:#fff}
+.campaigns .cap-wide{background:var(--soft)}
+.cap-duet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line)}
+.cap-duet .capability{padding-block:clamp(20px,3vw,37px);padding-inline-end:clamp(18px,4vw,57px)}
+.cap-duet .capability + .capability{padding-inline:clamp(18px,4vw,57px) 0;border-inline-start:1px solid var(--line)}
+.cap-duet h4{font-size:clamp(1.6rem,1.2rem + 1.25vw,2.45rem)}
+.cap-duet .cap-offer{margin-block-start:10px}
+.cap-duet .deliverables{margin-block:3px 0}
+.cap-video{background:var(--night);color:#fff;padding:clamp(23px,4vw,48px);border-radius:16px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.cap-video .copy{grid-row:1;grid-column:1}
+.cap-video .cap-media{grid-row:1;grid-column:2;border-radius:10px}
+.cap-video .cap-media img{aspect-ratio:16 / 9}
+.cap-video :is(p,.deliverables){color:#dbe6f3}
+.cap-video .cap-summary,.cap-video .cap-details{color:#fff}
+.cap-video .cap-details:hover{color:#ff907e}
+.cap-video :focus-visible{outline-color:#fff}
 .work-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px);margin-top:34px}
 .example{display:grid;align-content:start}
 .example-visual{position:relative;display:block;width:100%;padding:0;border:0;border-radius:13px;overflow:hidden;background:var(--night);text-align:start}
@@ -150,6 +182,7 @@ dialog::backdrop{background:#071320df}
  .hero-inner{gap:22px}
  .overview-grid,.editorial-head,.faq-grid{grid-template-columns:1fr;gap:18px}
  .overview-grid h2{max-width:18ch}
+ .cap-feature{align-items:start}
 }
 @media(max-width:650px){
  .hero{min-height:0}
@@ -162,10 +195,13 @@ dialog::backdrop{background:#071320df}
  .hero-actions{margin-top:16px}
  .reel{justify-self:start;margin-top:105px;margin-bottom:18px}
  .logo img{width:140px}
- .outcomes,.work-grid,.process ol,.capability,.quote-inner{grid-template-columns:1fr}
+ .outcomes,.work-grid,.process ol,.cap-feature,.cap-wide,.cap-duet,.quote-inner{grid-template-columns:1fr}
  .outcomes{gap:15px;margin-top:26px}
  .work-grid{gap:30px}
- .media-first :is(.cap-media,.description){grid-column:auto;grid-row:auto}
+ .cap-topics a{font-size:.8rem;min-height:60px;padding-inline:5px;gap:3px}
+ .cap-feature :is(.cap-media,.copy){grid-column:auto;grid-row:auto}
+ .cap-duet .capability{padding-inline:0}
+ .cap-duet .capability + .capability{padding-inline:0;border-inline-start:0;border-block-start:1px solid var(--line)}
  .quote-inner .action{justify-self:start}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -226,13 +262,36 @@ dialog::backdrop{background:#071320df}
     </div>
   </section>
 
-  <section class="capabilities band" id="capabilities" aria-labelledby="capabilities-title">
-    <div class="wrap">
-      <div class="editorial-head">
-        <h2 id="capabilities-title">What we can do</h2>
-        <p class="muted">Explore each capability and the deliverables you can request. The right combination depends on the audience, the offer, and where you want to grow.</p>
-      </div>
-      <div class="cap-list" id="capability-list"></div>
+  <section class="capabilities" id="capabilities" aria-labelledby="capabilities-title">
+    <div class="wrap cap-intro">
+      <h2 id="capabilities-title">Find the right marketing support.</h2>
+      <p class="muted intro">Start with what you need now, from getting found in search to launching a campaign or improving what you already run.</p>
+      <nav class="cap-topics" aria-label="Capability topics">
+        <ul>
+          <li><a href="#search-content">Search &amp; content <span aria-hidden="true">↓</span></a></li>
+          <li><a href="#campaigns">Campaigns <span aria-hidden="true">↓</span></a></li>
+          <li><a href="#creative-reporting">Creative &amp; reporting <span aria-hidden="true">↓</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <div id="capability-list">
+      <section class="cap-topic wrap" id="search-content" aria-labelledby="search-topic-title">
+        <h3 class="topic-title" id="search-topic-title">Search &amp; content</h3>
+        <div class="cap-layout" data-layout="search"></div>
+      </section>
+      <section class="cap-topic campaigns" id="campaigns" aria-labelledby="campaign-topic-title">
+        <div class="wrap">
+          <h3 class="topic-title" id="campaign-topic-title">Campaigns</h3>
+          <div class="cap-layout">
+            <div data-layout="paid"></div>
+            <div class="cap-duet" data-layout="channels"></div>
+          </div>
+        </div>
+      </section>
+      <section class="cap-topic wrap" id="creative-reporting" aria-labelledby="creative-topic-title">
+        <h3 class="topic-title" id="creative-topic-title">Creative &amp; reporting</h3>
+        <div class="cap-layout" data-layout="creative"></div>
+      </section>
     </div>
   </section>
 
@@ -324,11 +383,14 @@ dialog::backdrop{background:#071320df}
 </template>
 <template id="capability-template">
   <article class="capability">
-    <div class="lead stack"><h3></h3><p class="cap-summary"></p></div>
-    <div class="description">
+    <div class="copy">
+      <h4></h4>
+      <p class="cap-summary"></p>
       <p class="cap-description"></p>
+    </div>
+    <div class="cap-offer">
       <ul class="deliverables" aria-label="Example deliverables"></ul>
-      <div class="cap-links"><button class="text-link cap-details" type="button">View details <span class="arrow" aria-hidden="true">↗</span></button></div>
+      <button class="text-link cap-details" type="button">View details <span class="arrow" aria-hidden="true">↗</span></button>
     </div>
   </article>
 </template>
@@ -745,7 +807,16 @@ document.querySelector("[data-reel-still]").src=posters.reel;
 const dialog = document.querySelector("#preview");
 const dialogTitle = document.querySelector("#dialog-title");
 const dialogBody = document.querySelector("#dialog-body");
-const capabilityList = document.querySelector("#capability-list");
+const capabilityLayouts = {
+  seo:["search","cap-feature"],
+  content:["search","cap-wide"],
+  paid:["paid","cap-wide"],
+  social:["channels",""],
+  email:["channels",""],
+  brand:["creative","cap-wide"],
+  video:["creative","cap-feature cap-video"],
+  analytics:["creative","cap-wide"]
+};
 const menu = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#site-nav");
 let opener;
@@ -773,10 +844,13 @@ document.addEventListener("keydown",event=>{
 
 for (const capability of capabilities) {
   const row = document.querySelector("#capability-template").content.firstElementChild.cloneNode(true);
+  const [layout, classes] = capabilityLayouts[capability.key];
+  if (classes) row.classList.add(...classes.split(" "));
   const headingId = "capability-" + capability.key;
-  row.querySelector("h3").id = headingId;
+  const heading = row.querySelector("h4");
+  heading.id = headingId;
   row.setAttribute("aria-labelledby",headingId);
-  row.querySelector("h3").textContent=capability.title;
+  heading.textContent=capability.title;
   row.querySelector(".cap-summary").textContent=capability.summary;
   row.querySelector(".cap-description").textContent=capability.detail;
   row.querySelector(".deliverables").append(...capability.deliverables.map(label=>element("li",label)));
@@ -784,7 +858,6 @@ for (const capability of capabilities) {
   details.dataset.capability=capability.key;
   details.setAttribute("aria-label","View details for "+capability.title);
   if (capability.media) {
-    row.classList.add("has-media");
     const visual=element("button","","example-visual cap-media");
     visual.type="button";
     visual.dataset.open=capability.media;
@@ -801,11 +874,10 @@ for (const capability of capabilities) {
       play.setAttribute("aria-hidden","true");
       visual.append(play);
     }
-    row.querySelector(".description").prepend(row.querySelector(".lead"));
-    row.classList.toggle("media-first",capability.media==="reel");
+    row.querySelector(".copy").append(row.querySelector(".cap-offer"));
     row.append(visual);
   }
-  capabilityList.append(row);
+  document.querySelector(`[data-layout="${layout}"]`).append(row);
 }
 
 function openPreview(kind,trigger,selected){

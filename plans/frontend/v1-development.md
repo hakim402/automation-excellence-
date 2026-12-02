@@ -274,6 +274,8 @@ Render the service goal, sanitized rich text, approved featured video, and order
 
 **Acceptance checks** Open the file directly, verify desktop and mobile layout, and exercise capability navigation, video playback, gallery, FAQ, and quote interaction with the keyboard.
 
+**Review revision** Organize the eight capabilities into three navigable topics. Use a dedicated image composition for SEO, a paired layout for smaller campaign capabilities, and a separate video feature. Preserve the editorial order, full descriptions, deliverables, and detail actions. Compare desktop, tablet, and mobile reading order before returning the updated prototype for review.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

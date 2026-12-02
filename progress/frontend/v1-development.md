@@ -233,3 +233,8 @@
 - Created a [single HTML prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) with inline CSS and JavaScript. It uses Automex Digital Marketing & SEO to explore a poster-led hero, a player that opens on demand, a full service overview, all eight capability sections, work examples, process, FAQ, and a local quote interaction with sample copy.
 - Opened the file directly in Chromium and checked eight widths from 320 to 1920 px. Inspected desktop and mobile captures and verified the existing local showreel, seeking, gallery, mobile menu, FAQ, capability preselection, quote preview, and keyboard focus return.
 - Review the [FE-05.4 plan](../../plans/frontend/v1-development.md#fe-054--prototype-the-service-detail-redesign) before adapting the prototype to Astro or adding editorial fields.
+
+## 2026-12-02 · FE-05.4 · Capability layout revised after review
+
+- Updated the [Automex HTML prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) after Owner feedback on the one-sided capability layout. Grouped all eight capabilities by topic, using an image-left SEO feature, a two-column social and email section, and a dark video-right feature. Related text-only sections pair the full description with example deliverables.
+- Reviewed desktop, tablet, and mobile captures. The direct-file Chromium check verified topic anchors, capability order, mirrored desktop images, mobile stacking, gallery and showreel playback, focus return, FAQ, and the local quote preview across the eight test widths. See the [FE-05.4 plan](../../plans/frontend/v1-development.md#fe-054--prototype-the-service-detail-redesign).
