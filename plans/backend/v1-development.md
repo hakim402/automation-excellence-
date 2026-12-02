@@ -102,7 +102,7 @@ Show the brand’s uploaded videos in the service hero picker. Save the selectio
 
 ### BE-05.4 — Include case study covers in gallery media
 
-**Status** Locally verified. See the [regression results](../../progress/backend/v1-development.md#2026-12-02--be-054--case-study-gallery-local-verification). **Requirements** §1, ADM-03–ADM-05, API-01. **Depends on** BE-04. Supports [FE-06.1](../frontend/v1-development.md#fe-061--show-published-case-study-galleries) for Automex English and Infinity Dari, Pashto, and English.
+**Status** Verified and deployed to the shared VPS backend. See the [regression results](../../progress/backend/v1-development.md#2026-12-02--be-054--case-study-gallery-local-verification) and [hosted checks](../../progress/backend/v1-development.md#2026-12-02--be-054--case-study-gallery-api-deployed). **Requirements** §1, ADM-03–ADM-05, API-01. **Depends on** BE-04. Supports [FE-06.1](../frontend/v1-development.md#fe-061--show-published-case-study-galleries) for Automex English and Infinity Dari, Pashto, and English.
 
 Case study detail responses omit the published image in the Cover placement. Put the same image used by the Work card first in the case study’s existing `media` array, followed by the media in gallery order. Keep the established scoped asset URLs, captions, and publication checks. Verify mixed galleries, image and video delivery, and revocation when a cover is unpublished.
 

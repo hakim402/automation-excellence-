@@ -292,7 +292,7 @@ Build the Work directory and case study detail template, About page, Contact pag
 
 ### FE-06.1 — Show published case study galleries
 
-**Status** Local builds verified. Hosted case study checks pending. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-061--case-study-gallery-local-verification). **Requirements** §1, ADM-03–ADM-05, API-01. **Depends on** [BE-05.4](../backend/v1-development.md#be-054--include-case-study-covers-in-gallery-media).
+**Status** Deployed and verified on both public sites. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-061--case-study-galleries-live-on-both-sites). **Requirements** §1, ADM-03–ADM-05, API-01. **Depends on** [BE-05.4](../backend/v1-development.md#be-054--include-case-study-covers-in-gallery-media).
 
 The case study detail renders rich text and omits all published media. Add the gallery to the existing detail layout using the [shared media figure](../../packages/ui/src/media/MediaFigure.astro) and the Work Examples heading used on capability pages. Use the existing page inventory and media layout for Automex English and Infinity Dari, Pashto, and English.
 

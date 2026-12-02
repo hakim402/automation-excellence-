@@ -153,3 +153,8 @@
 
 - The [case study page API](../../packages/api-contract/FRONTEND-INTEGRATION.md#page-envelope-and-content-variants) now places the published cover before the ordered gallery media. The cover uses the same scoped URL as the Work card. The [change](../../plans/backend/v1-development.md#be-054--include-case-study-covers-in-gallery-media) preserves the existing payload shape and needs no migration.
 - `manage.py makemigrations --check --dry-run` and `manage.py test tests --noinput` passed with all 53 tests on disposable PostgreSQL 17. The gallery regression verified a visible cover, a video range, the video poster and caption track, and independent image revocation when the cover is unpublished.
+
+## 2026-12-02 · BE-05.4 · Case study gallery API deployed
+
+- Released `d1eb5ada1681b929f24dbd788f6c829609b002ce` to the shared VPS backend. Verified the pre-release PostgreSQL archive `automex_infinity_db-before-case-gallery-20261202T091154Z.dump` with `pg_restore --file=/dev/null` and SHA-256. `migrate --check` found no pending migrations. Collected 108 static files. Django reported two existing HSTS policy warnings.
+- The first two cutovers rolled back to `10856c6d164ee4d29a440f894e817ebd674b41c4` after the verification treated Django’s HTTPS redirect and Nginx media handoff as errors. The final cutover passed private HTTPS readiness, public Wagtail sign-in, and authenticated API checks for all eight live case study routes. Each returned a cover and two videos. The [public frontend checks](../frontend/v1-development.md#2026-12-02--fe-061--case-study-galleries-live-on-both-sites) verified byte-range delivery and cross-brand rejection through Nginx and Astro.

@@ -222,6 +222,12 @@
 - Reproduced the omitted gallery on the live Automex English and Infinity Dari IntelliCart pages. Added the localized Work Examples section to the [shared case study layout](../../packages/ui/src/site/SiteLayout.astro). Existing media figures render the images, video controls, captions and scoped supporting media. Empty galleries omit the section.
 - `npm run check` and `npm run build` passed for both apps on local Node 22.16. The [plan](../../plans/frontend/v1-development.md#fe-061--show-published-case-study-galleries) covers Automex English and Infinity Dari, Pashto, and English. Hosted Node 24 builds and media checks are pending.
 
+## 2026-12-02 · FE-06.1 · Case study galleries live on both sites
+
+- Built `d1eb5ada1681b929f24dbd788f6c829609b002ce` on the VPS with Node 24.20.0. `npm ci`, `npm run check`, and `npm run build` passed. Checked both builds on private listeners, then switched each public frontend separately. Preserved `54d52ad68125e4cd866a02b0cdf3041345b9989d` as the previous frontend release.
+- Verified both public IntelliCart and Job Prep pages for Automex English and Infinity Dari, Pashto, and English. All eight pages served one cover image and two playable videos. All 24 scoped media requests returned HTTP 206 with the expected image or MP4 content type. Both brands rejected the other brand’s cover reference. The Services directory and the Web Services detail returned HTTP 200 in each locale.
+- Chrome at 1280px and 390px loaded the covers and played both the 1920 × 1080 and 720 × 1280 clips on all eight pages. Checked localized gallery headings, focusable video controls, one-column mobile and three-column desktop layouts, and right-to-left order for Dari and Pashto. Reviewed Automex English and Infinity Dari gallery screenshots at both widths. The [shared backend release](../backend/v1-development.md#2026-12-02--be-054--case-study-gallery-api-deployed) supplies the published cover as the first gallery image.
+
 ## 2026-12-02 · FE-05.4 · Automex service detail prototype ready for review
 
 - Created a [single HTML prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) with inline CSS and JavaScript. It uses Automex Digital Marketing & SEO to explore a poster-led hero, a player that opens on demand, a full service overview, all eight capability sections, work examples, process, FAQ, and a local quote interaction with sample copy.
