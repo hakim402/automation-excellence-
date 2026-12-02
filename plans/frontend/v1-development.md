@@ -292,6 +292,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 
 **Acceptance checks** Verify both posters, optional Wagtail poster precedence and captions, no video requests before interaction, playback and byte ranges, the Home quote section with its Contact query, shared footer, and desktop and mobile layouts. Run both app checks and builds for the shared components.
 
+### FE-05.7 — Prototype an Automex capability detail page
+
+**Status** Ready for Owner design review. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-057--automex-seo-capability-mockup). Use [SEO under Digital Marketing](../../designs/public-website/automex/services/digital-marketing/seo/capability-detail-concept.html) as the English example of the existing capability route. [SVC-02–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages) govern the scope, approved media groups and contextual quote. Use the [service prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html), the Home quote and footer, and the published English SEO content as references.
+
+1. Produce one HTML review file with a compact header, parent link, capability scope, illustrated and video examples, and the shared Home closing treatment.
+2. Check the file directly on desktop and mobile, including keyboard navigation, on-demand media and the service and capability carried into Contact. Present the design for Owner review before any Astro implementation.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

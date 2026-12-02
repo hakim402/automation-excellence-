@@ -96,6 +96,10 @@ Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marke
 
 [FE-05.6](../../plans/frontend/v1-development.md#fe-056--improve-automex-marketing-video-loading-and-reuse-the-home-quote-section) uses the Home quote section and the shared footer with the compact marketing header. When a video has no published poster, the page uses the Automex [landscape](../../brand-kit/automex/assets/video-poster-landscape.webp) or [portrait](../../brand-kit/automex/assets/video-poster-portrait.webp) poster. The video is requested when a visitor opens its preview.
 
+### Automex capability detail prototype
+
+Open the [SEO capability HTML mockup](automex/services/digital-marketing/seo/capability-detail-concept.html) directly from the checkout. It represents the existing English SEO route under Digital Marketing. [FE-05.7](../../plans/frontend/v1-development.md#fe-057--prototype-an-automex-capability-detail-page) covers the design review.
+
 ## How to save mockups
 
 1. Create or reuse the page folder under `designs/public-website/automex/` or `designs/public-website/infinity/`. Follow the inventory paths for nested service, capability, and case study pages.
