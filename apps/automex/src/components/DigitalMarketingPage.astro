@@ -1,14 +1,14 @@
 ---
 import type { ImageMetadata } from "astro";
-import type { Media, Page } from "@automation-excellence/api-contract/content";
+import type { Page } from "@automation-excellence/api-contract/content";
 import MediaFigure from "@automation-excellence/ui/media-figure";
 import QuotePanel from "@automation-excellence/ui/quote-panel";
 import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
-import { scopedMediaUrl, scopedPath } from "@automation-excellence/ui/site-routing";
+import { scopedPath } from "@automation-excellence/ui/site-routing";
 import type { QuoteContent } from "@automation-excellence/ui/site-types";
-import landscapePoster from "../../../../brand-kit/automex/assets/video-poster-landscape.webp";
-import portraitPoster from "../../../../brand-kit/automex/assets/video-poster-portrait.webp";
+import { fallbackPoster, isPortrait, mediaPreview as preview } from "./media-preview";
 import messages from "../i18n/messages/en.json";
+import MediaPreviewScript from "./MediaPreviewScript.astro";
 import styles from "./DigitalMarketingPage.module.css";
 
 interface Props {
@@ -48,29 +48,13 @@ const illustrationPieces: Readonly<Record<string, number>> = {
   content: 1, paid: 3, social: 15, email: 3, brand: 3, analytics: 5,
 };
 
-function isPortrait(media: Media) {
-  return media.width !== null && media.height !== null && media.height > media.width;
-}
-
-function fallbackPoster(media: Media) {
-  return (isPortrait(media) ? portraitPoster : landscapePoster).src;
-}
-
-function preview(media: Media | null, id: string, title: string) {
-  const source = scopedMediaUrl(media?.url, locale);
-  if (!media || !source) return undefined;
-  const posterFallback = media.kind === "video" ? fallbackPoster(media) : undefined;
-  const still = media.kind === "image" ? source : scopedMediaUrl(media.posterUrl, locale) ?? posterFallback;
-  return { media, id, title, source, still, posterFallback };
-}
-
-const featured = preview(content.featuredVideo, "marketing-featured-media", "Campaign film");
-const hero = preview(content.heroMedia, "marketing-hero-media", "Featured media") ?? featured;
+const featured = preview(content.featuredVideo, locale, "marketing-featured-media", "Campaign film");
+const hero = preview(content.heroMedia, locale, "marketing-hero-media", "Featured media") ?? featured;
 const capabilities = content.capabilities.filter(item => scopedPath(item.path, locale)).map((item, index) => {
   const slug = item.path.split("/").at(-2) ?? "";
   const { kind, topic } = Object.hasOwn(layouts, slug) ? layouts[slug] : { kind: "", topic: "" };
   const id = `marketing-capability-${index + 1}`;
-  return { ...item, id, kind, topic, preview: preview(item.previewMedia, `${id}-media`, item.title) };
+  return { ...item, id, kind, topic, preview: preview(item.previewMedia, locale, `${id}-media`, item.title) };
 });
 const activeTopics = topics.filter(({ key }) => capabilities.some(item => item.topic === key));
 const firstImage = capabilities.find(item => item.kind === "seo" && item.preview?.media.kind === "image")
@@ -84,7 +68,7 @@ const examples = [
 const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ? featured : undefined, ...capabilities.map(item => item.preview)]
   .filter(item => item !== undefined);
 ---
-<article class={styles.showcase} aria-labelledby="marketing-title" data-marketing-showcase>
+<article class={styles.showcase} aria-labelledby="marketing-title" data-marketing-showcase data-media-gallery>
   <section class={styles.hero}>
     <div class={styles.wrap}>
       <h1 id="marketing-title">
@@ -198,7 +182,7 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
   )}
 
   {previews.length > 0 && (
-    <dialog class={styles.dialog} aria-labelledby="marketing-preview-title" data-marketing-dialog>
+    <dialog class={styles.dialog} aria-labelledby="marketing-preview-title" data-marketing-dialog data-media-dialog>
       <header>
         <h2 id="marketing-preview-title"></h2>
         <form method="dialog"><button type="submit" aria-label="Close preview" autofocus>×</button></form>
@@ -234,37 +218,6 @@ const previews = [hero, hero !== featured && featured?.id === campaignFilm?.id ?
       }
       filters.hidden = false;
     }
-
-    const dialog = showcase.querySelector<HTMLDialogElement>("[data-marketing-dialog]");
-    const title = dialog?.querySelector("h2");
-    const content = dialog?.querySelector("[data-preview-content]");
-    if (!dialog || !title || !content || typeof dialog.showModal !== "function") continue;
-
-    let trigger: HTMLAnchorElement | undefined;
-    for (const link of showcase.querySelectorAll<HTMLAnchorElement>("[data-preview]")) {
-      const template = document.getElementById(link.dataset.preview ?? "");
-      if (!(template instanceof HTMLTemplateElement)) continue;
-
-      link.setAttribute("aria-haspopup", "dialog");
-      link.addEventListener("click", event => {
-        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || dialog.open) return;
-        event.preventDefault();
-        trigger = link;
-        title.textContent = template.dataset.title ?? "";
-        content.replaceChildren(template.content.cloneNode(true));
-        dialog.showModal();
-        void content.querySelector("video")?.play().catch(() => {
-          // Leave the native controls available when the browser blocks playback.
-        });
-      });
-    }
-
-    dialog.addEventListener("click", event => {
-      if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener("close", () => {
-      content.replaceChildren();
-      trigger?.focus();
-    });
   }
 </script>
+<MediaPreviewScript />

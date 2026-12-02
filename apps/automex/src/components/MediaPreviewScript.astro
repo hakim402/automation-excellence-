@@ -1,0 +1,49 @@
+<script>
+  for (const gallery of document.querySelectorAll("[data-media-gallery]")) {
+    const dialog = gallery.querySelector<HTMLDialogElement>("[data-media-dialog]");
+    const title = dialog?.querySelector("h2");
+    const content = dialog?.querySelector("[data-preview-content]");
+    if (!dialog || !title || !content || typeof dialog.showModal !== "function") continue;
+
+    let trigger: HTMLAnchorElement | undefined;
+    for (const link of gallery.querySelectorAll<HTMLAnchorElement>("[data-preview]")) {
+      const template = document.getElementById(link.dataset.preview ?? "");
+      if (!(template instanceof HTMLTemplateElement)) continue;
+
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || dialog.open) return;
+        event.preventDefault();
+        trigger = link;
+        title.textContent = template.dataset.title ?? "";
+        content.replaceChildren(template.content.cloneNode(true));
+        dialog.showModal();
+        const video = content.querySelector("video");
+        if (video) {
+          video.addEventListener("loadedmetadata", () => {
+            if (video.videoWidth && video.videoHeight) {
+              video.style.setProperty("--preview-video-ratio", String(video.videoWidth / video.videoHeight));
+            }
+          }, { once: true });
+          void video.play().catch(() => {
+            // Leave the native controls available when the browser blocks playback.
+          });
+        }
+      });
+    }
+
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      const video = content.querySelector("video");
+      if (video) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      }
+      content.replaceChildren();
+      trigger?.focus();
+    });
+  }
+</script>

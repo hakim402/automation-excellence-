@@ -75,7 +75,7 @@ The directory uses the published Services introduction, Home service cards in pu
 
 ## Service and capability layouts
 
-Use the approved Services directory for the standard header, footer, accent dash, and gutters. Use the Home artwork and palette for the fallback hero. The layout applies to both brands and all four brand and language combinations.
+Use the approved Services directory for the standard header, footer, accent dash, and gutters. Use the Home artwork and palette for the fallback hero. This is the shared layout for service and capability pages. Automex English capabilities use the approved [capability detail design](#automex-capability-detail-prototype).
 
 | Order | Service detail | Capability detail |
 |---|---|---|
@@ -99,6 +99,8 @@ Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marke
 ### Automex capability detail prototype
 
 Open the [SEO capability HTML mockup](automex/services/digital-marketing/seo/capability-detail-concept.html) directly from the checkout. The English SEO example follows the service prototype’s inset navigation and centered, three-panel hero. The center opens the search illustration. A site diagram and local map flank it. The gallery pairs an illustrated review with a dark feature for the two automotive demos. [FE-05.7](../../plans/frontend/v1-development.md#fe-057--prototype-an-automex-capability-detail-page) covers the design review.
+
+[FE-05.8](../../plans/frontend/v1-development.md#fe-058--implement-the-approved-automex-capability-layout) adapts the concept to the [Automex capability renderer](../../apps/automex/src/components/CapabilityPage.astro). It uses Wagtail’s published title, scope and gallery groups, with the Home quote panel and shared footer. Published video posters take priority. Fallbacks follow the published dimensions when available. A missing media selection uses the Home artwork.
 
 ## How to save mockups
 

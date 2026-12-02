@@ -294,12 +294,20 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 
 ### FE-05.7 — Prototype an Automex capability detail page
 
-**Status** Ready for Owner design review. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-057--automex-seo-capability-mockup). Use [SEO under Digital Marketing](../../designs/public-website/automex/services/digital-marketing/seo/capability-detail-concept.html) as the English example of the existing capability route. [SVC-02–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages) govern the scope, approved media groups and contextual quote. Use the [service prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html), the Home quote and footer, and the published English SEO content as references.
+**Status** Approved by the Owner. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-057--automex-seo-capability-mockup). Use [SEO under Digital Marketing](../../designs/public-website/automex/services/digital-marketing/seo/capability-detail-concept.html) as the English example of the existing capability route. [SVC-02–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages) govern the scope, approved media groups and contextual quote. Use the [service prototype](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html), the Home quote and footer, and the published English SEO content as references.
 
 1. Produce one HTML review file with a compact header, parent link, capability scope, illustrated and video examples, and the shared Home closing treatment.
 2. Check the file directly on desktop and mobile, including keyboard navigation, on-demand media and the service and capability carried into Contact. Present the design for Owner review before any Astro implementation.
 
 **Owner review revision** Rework the same HTML file around the service detail mockup’s inset header, on-page navigation, centered two-color headline, pill actions and layered media. Carry its editorial layout into the scope and gallery. Verify the revised opening on desktop and mobile, its section links, keyboard controls and on-demand examples before returning the mockup for review.
+
+### FE-05.8 — Implement the approved Automex capability layout
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-058--implemented-the-automex-capability-layout). Apply the [approved SEO concept](../../designs/public-website/automex/services/digital-marketing/seo/capability-detail-concept.html) across published Automex English capabilities under [SVC-02–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). Use the existing scoped page and media contract, compact header, Home quote and site footer.
+
+1. Adapt the centered hero, section navigation, scope and alternating work examples to published capability content across service families. Use Home artwork for capabilities without eligible hero or demo media.
+2. Honor published posters and captions. Use existing portrait and landscape fallbacks and start the selected video on interaction. Carry the service, capability and source to Contact.
+3. Compare the published SEO example to the approved design. Check other capability types, mixed and missing media, desktop and mobile navigation, keyboard focus, video requests and playback, the Home closing components and Infinity’s existing routes.
 
 ### Remaining FE-05 acceptance checks
 

@@ -11,7 +11,7 @@ interface Props {
   labels: InterfaceMessages;
   siteName: string;
   logo: string;
-  links: Link[];
+  links: { label: string; path: Path | `#${string}` }[];
   quote?: Link;
   alternates: Alternate[];
   heroHeader?: boolean;
@@ -76,6 +76,13 @@ const canOpenMenu = links.length > 0 || (!compact && quote !== undefined);
     for (const button of controls) {
       button.addEventListener("click", () => setOpen(active === button ? undefined : button));
     }
+    header.querySelector("#site-mobile-panel")?.addEventListener("click", event => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('a[href^="#"]') &&
+          event instanceof MouseEvent && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        setOpen();
+      }
+    });
     function closeOutside(event: Event) {
       if (!active || !(event.target instanceof Node)) return;
       const panel = document.getElementById(active.getAttribute("aria-controls") ?? "");

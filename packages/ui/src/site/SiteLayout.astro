@@ -15,9 +15,10 @@ interface Props {
   route: ContentRoute;
   detailArtwork?: ImageMetadata;
   compactHeader?: boolean;
+  headerNavigation?: { label: string; path: Link["path"] | `#${string}` }[];
 }
 
-const { config, route, detailArtwork, compactHeader } = Astro.props;
+const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.props;
 const { locale, status, site, page } = route;
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
 const hasCustomContent = Astro.slots.has("default") || page?.type === "services" || detailPage !== undefined;
@@ -70,7 +71,7 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader} minimalLanguageSwitcher={hasCustomContent} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
       {Astro.slots.has("default") ? <slot /> : page?.type === "services" ? (
         <ServicesDirectory page={page} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
