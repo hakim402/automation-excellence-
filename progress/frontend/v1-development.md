@@ -337,3 +337,9 @@
 - Chromium checked all four Home previews at 320, 390, 600, 768, 860, 1024, 1440 and 1920 px. Reviewed desktop and phone captures, Dari and Pashto mirroring, phone menu and language controls, in-page focus, and two available videos per Home page. Video requests began on activation, and Escape returned focus. Compared published service links, Featured Work, quote content and footer with the original local pages.
 - A disposable fixture verified fallback hero artwork, one and zero services, valid service video, and missing or mismatched service media. [Automex](http://127.0.0.1:4341/en/) · [Infinity Dari](http://127.0.0.1:4342/prs/) · [Infinity Pashto](http://127.0.0.1:4342/ps/) · [Infinity English](http://127.0.0.1:4342/en/)
 - Both frontend checks and builds passed. Regression checks covered all six Automex service pages and confirmed that Digital Marketing’s catalog, work examples and quote content matched its earlier snapshot.
+
+## 2026-12-02 · FE-04.8 · Shared Home layout deployed
+
+- Verified the Home implementation was already on GitHub `main` at `41f6d4738260e08f49a6508e641b66ccb53d5118`. Built both pinned apps with the local brand kit on Node 24.20.0. Both workspace checks and builds passed. Staged the compiled artifacts and installed locked Linux runtime dependencies on the VPS.
+- The private candidate and public HTTPS checks passed for both brands. Verified the Home hero, in-page Services link, six cards in the expected layout, two preview videos with preloading disabled, and CSS, image and video responses in all four locales. Checked a linked capability for each of the 24 service routes and verified brand-scoped media delivery.
+- Switched the two frontend services independently under `automex`. Both prior artifacts at `0b7a96037a18ed858e2f3701a175e6683e79128b` remain available for rollback. The release used the existing backend at `0b7a96037a18ed858e2f3701a175e6683e79128b`.

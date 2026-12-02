@@ -244,7 +244,7 @@ Record which Home patterns to reuse, how the same Astro components and styles se
 
 ### FE-04.8 — Apply the service showcase design to both Home pages
 
-**Status** Implemented and verified locally. Used the [service detail design](../../designs/public-website/README.md#automex-service-detail-prototype) for Home in Automex English and Infinity Dari, Pashto, and English under [HOME-01](../../requirements/WEBSITE-REQUIREMENTS.md#1-purpose-and-markets).
+**Status** Verified and deployed to both public frontends. Used the [service detail design](../../designs/public-website/README.md#automex-service-detail-prototype) for Home in Automex English and Infinity Dari, Pashto, and English under [HOME-01](../../requirements/WEBSITE-REQUIREMENTS.md#1-purpose-and-markets). See the [release verification](../../progress/frontend/v1-development.md#2026-12-02--fe-048--shared-home-layout-deployed).
 
 1. Reuse the compact header and centered hero, with each brand’s Home copy, actions and artwork. Keep the Services directory and in-page Home service discovery available.
 2. Reuse the capability card structure and styling. Use service artwork or approved service media and a four-row desktop arrangement for six categories. Retain editorial order on smaller screens and mirror the layout for Dari and Pashto.
