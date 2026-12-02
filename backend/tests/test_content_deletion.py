@@ -132,7 +132,7 @@ class ContentDeletionTests(TestCase):
         Image.new("RGB", (12, 12), "#143970").save(data, format="PNG")
         return create_asset(self.owner, brand, title, SimpleUploadedFile("sample.png", data.getvalue()))
 
-    def test_demo_removal_revokes_placements_and_unused_media_files_are_removed(self):
+    def test_delete_in_use_media_unlinks_hero_poster_and_required_captions(self):
         self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
         photo = self.image(self.infinity, "Sample poster")
         video = create_asset(self.owner, self.infinity, "Sample video",
@@ -147,11 +147,14 @@ class ContentDeletionTests(TestCase):
             "tracks": [{"assetId": captions.pk, "locale": "en", "label": "English"}],
         }]})
         publish(demo, self.owner)
+        hero = Demo.objects.create(branch=branch, title="Sample hero", live=False)
+        save_draft(hero, self.owner, {"caption": "Hero", "media_items": [{"assetId": photo.pk, "alt": "Sample"}]})
+        publish(hero, self.owner)
         history_demo = Demo.objects.create(branch=branch, title="Previously used", live=False)
         older = save_draft(history_demo, self.owner, {"media_items": [{"assetId": photo.pk, "alt": "Sample"}]})
         save_draft(history_demo, self.owner, {"media_items": []})
         child = self.trees["ps"][-1]
-        page_revision = save_draft(child, self.owner, {"media_slots": {"demos": [demo.pk]}})
+        page_revision = save_draft(child, self.owner, {"media_slots": {"demos": [demo.pk], "hero": [hero.pk]}})
         publish(child, self.owner)
         page = self.client.get("/api/v1/page/", {"locale": "ps", "path": "/ps/services/marketing/seo/"},
                                headers={"Authorization": f"Bearer {TOKENS['infinity']}"})
@@ -161,25 +164,60 @@ class ContentDeletionTests(TestCase):
         self.client.force_login(self.owner)
         library = self.client.get(reverse("workspace_records", args=["media"]), {"brand": "infinity", "kind": "video"})
         self.assertContains(library, self.url("media", video))
-        for asset in (photo, video, captions):
-            blocked = self.confirm("media", asset, status=409)
-            self.assertContains(blocked, "used in a Work Demo", status_code=409)
-        self.confirm("demo", demo)
-        self.assertFalse(Demo.objects.filter(pk=demo.pk).exists())
+        self.delete_asset_and_check_files(photo)
+        self.assertEqual(self.api(asset_url).status_code, 200)
+        demo.refresh_from_db()
+        self.assertTrue(demo.live)
+        self.assertNotIn("posterId", demo.media_items[0])
+        hero.refresh_from_db()
+        self.assertFalse(hero.live)
+        self.assertEqual(hero.get_latest_revision_as_object().media_items, [])
+        page_revision.refresh_from_db()
+        self.assertEqual(page_revision.as_object().media_slots, {"demos": [demo.pk]})
+
+        self.delete_asset_and_check_files(captions)
+        demo.refresh_from_db()
+        self.assertFalse(demo.live)
         self.assertEqual(self.api(asset_url).status_code, 404)
         page_revision.refresh_from_db()
         self.assertEqual(page_revision.as_object().media_slots, {})
-        self.assertEqual(MediaAsset.objects.filter(pk__in=[photo.pk, video.pk, captions.pk]).count(), 3)
-
-        for asset in (photo, video, captions):
-            stored = [(field.storage, field.name) for field in (asset.original, asset.rendition) if field]
-            with self.captureOnCommitCallbacks(execute=True):
-                self.confirm("media", asset)
-            self.assertFalse(MediaAsset.objects.filter(pk=asset.pk).exists())
-            self.assertTrue(all(not storage.exists(name) for storage, name in stored))
+        self.assertTrue(MediaAsset.objects.filter(pk=video.pk).exists())
+        self.confirm("demo", demo)
+        self.assertFalse(Demo.objects.filter(pk=demo.pk).exists())
+        self.delete_asset_and_check_files(video)
         self.assertFalse(PendingMediaDeletion.objects.exists())
         self.assertTrue(other_photo.original.storage.exists(other_photo.original.name))
         self.assertEqual(restore(history_demo, self.owner, older.pk).as_object().media_items, [])
+
+    def delete_asset_and_check_files(self, asset):
+        stored = [(field.storage, field.name) for field in (asset.original, asset.rendition) if field]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.confirm("media", asset)
+        self.assertFalse(MediaAsset.objects.filter(pk=asset.pk).exists())
+        self.assertTrue(all(not storage.exists(name) for storage, name in stored))
+
+    def test_deleting_a_featured_video_keeps_other_media_in_the_demo(self):
+        self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
+        photo = self.image(self.infinity, "Remaining image")
+        video = create_asset(self.owner, self.infinity, "Linked video",
+                             SimpleUploadedFile("sample.mp4", DEMO_VIDEO.read_bytes()))
+        branch = self.infinity.branches.get(page__locale__language_code="ps")
+        demo = Demo.objects.create(branch=branch, title="Mixed demo", live=False)
+        save_draft(demo, self.owner, {"caption": "Mixed demo", "media_items": [
+            {"assetId": video.pk}, {"assetId": photo.pk, "alt": "Remaining image"},
+        ]})
+        publish(demo, self.owner)
+        service = self.trees["ps"][2]
+        save_draft(service, self.owner, {"media_slots": {"featuredVideo": [demo.pk], "hero": [demo.pk]}})
+        publish(service, self.owner)
+        self.client.force_login(self.owner)
+        self.delete_asset_and_check_files(video)
+        demo.refresh_from_db()
+        service.refresh_from_db()
+        self.assertTrue(demo.live)
+        self.assertEqual(demo.media_items, [{"assetId": photo.pk, "alt": "Remaining image"}])
+        self.assertEqual(service.media_slots, {"hero": [demo.pk]})
+        self.assertEqual(service.get_latest_revision_as_object().media_slots, service.media_slots)
 
     def test_logo_dependency_case_settings_and_retryable_storage_error(self):
         self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
@@ -193,9 +231,6 @@ class ContentDeletionTests(TestCase):
         self.client.force_login(self.owner)
         self.confirm("page", case)
         self.assertTrue(Page.objects.filter(pk=work.pk).exists())
-        self.assertContains(self.confirm("media", photo, status=409), "used as the site logo", status_code=409)
-        save_draft(settings, self.owner, {"logo_asset_id": None})
-        publish(settings, self.owner)
         with (
             patch.object(photo.original.storage, "delete", side_effect=OSError),
             self.assertLogs("content.deletion", level="WARNING"),
@@ -204,6 +239,9 @@ class ContentDeletionTests(TestCase):
             self.confirm("media", photo)
         self.assertEqual(PendingMediaDeletion.objects.count(), 1)
         self.assertFalse(MediaAsset.objects.filter(pk=photo.pk).exists())
+        settings.refresh_from_db()
+        self.assertTrue(settings.live)
+        self.assertIsNone(settings.logo_asset_id)
         historical.refresh_from_db()
         self.assertIsNone(historical.as_object().logo_asset_id)
         call_command("purge_deleted_media", stdout=StringIO())

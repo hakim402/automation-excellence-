@@ -81,7 +81,7 @@ Choose an **Uploaded video** directly from **Hero media** or **Featured video** 
 
 An Owner can choose **Delete permanently** in a page, work demo, or public settings editor, or on a Media Library card. Review the affected brand, language, and child pages before confirming. Deleting a page removes its same-language descendants and old routes. Deleting a work demo removes its placements and leaves the files in the Media Library for reuse.
 
-To delete an uploaded image, video, or caption track that is in use, remove it from the draft and published versions of its work demos or site logo first. Media deletion removes the record and then clears the original and rendition from private storage. If the admin reports pending file cleanup, see the [operations runbook](../operations/RUNBOOK.md#retry-media-file-cleanup).
+Deleting an uploaded image, video, or caption track also unlinks it from its work demos and site logo. Placements that lose their displayable media are cleared. An empty published demo returns to draft. A spoken clip that loses its final caption is removed from the affected demo and stays in the library. Media deletion removes the record and clears the original and rendition from private storage. If the admin reports pending file cleanup, see the [operations runbook](../operations/RUNBOOK.md#retry-media-file-cleanup).
 
 ### Draft previews and inquiry submissions
 

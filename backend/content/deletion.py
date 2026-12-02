@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from functools import partial
 
 from bs4 import BeautifulSoup
@@ -12,8 +13,9 @@ from wagtail.models import Revision
 
 from brands.permissions import is_owner
 
+from .media import TYPED_MEDIA_SLOTS
 from .models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PathAlias, PendingMediaDeletion
-from .publishing import Action, history, locked_for, record
+from .publishing import Action, history, locked_for, record, unpublish
 from .storage import MEDIA_BACKUP_LOCK, private_media_storage
 
 logger = logging.getLogger(__name__)
@@ -100,19 +102,25 @@ def remove_page_references(obj, records):
     PathAlias.objects.filter(page_id__in=removed).delete()
 
 
-def remove_demo_references(obj):
+def remove_demo_placements(brand_id, locale_id, unavailable):
+    all_slots = unavailable.get(None, set())
+
     def clean_placements(_record_id, values):
         slots = values.get("media_slots", {})
-        if any(obj.pk in ids for ids in slots.values()):
-            remaining = {slot: [pk for pk in ids if pk != obj.pk] for slot, ids in slots.items()}
-            return {"media_slots": {slot: ids for slot, ids in remaining.items() if ids}}
-        return {}
+        remaining = dict(slots)
+        for slot, ids in slots.items():
+            blocked = all_slots | unavailable.get(slot, set())
+            if blocked.intersection(ids):
+                remaining[slot] = [pk for pk in ids if pk not in blocked]
+                if not remaining[slot]:
+                    del remaining[slot]
+        return {"media_slots": remaining} if remaining != slots else {}
 
-    pages = ContentPage.objects.filter(brand_id=obj.brand_id, locale_id=obj.branch.page.locale_id)
+    pages = ContentPage.objects.filter(brand_id=brand_id, locale_id=locale_id)
     update_references(pages, ("media_slots",), clean_placements)
 
 
-def remove_asset_references(obj):
+def remove_asset_references(obj, actor):
     def clean_items(items):
         remaining = []
         for item in items:
@@ -121,8 +129,11 @@ def remove_asset_references(obj):
             cleaned = dict(item)
             if cleaned.get("posterId") == obj.pk:
                 cleaned.pop("posterId")
-            if "tracks" in cleaned:
-                cleaned["tracks"] = [track for track in cleaned["tracks"] if track.get("assetId") != obj.pk]
+            tracks = item.get("tracks", [])
+            if any(track.get("assetId") == obj.pk for track in tracks):
+                cleaned["tracks"] = [track for track in tracks if track.get("assetId") != obj.pk]
+                if item.get("speech") and not cleaned["tracks"]:
+                    continue
             remaining.append(cleaned)
         return remaining
 
@@ -134,17 +145,37 @@ def remove_asset_references(obj):
     def clean_logo(_record_id, values):
         return {"logo_asset_id": None} if values.get("logo_asset_id", values.get("logo_asset")) == obj.pk else {}
 
-    demos = Demo.objects.filter(branch__brand_id=obj.brand_id).select_related("latest_revision")
-    for demo in demos.iterator():
-        latest = demo.latest_revision.content.get("media_items", []) if demo.latest_revision else []
-        if (demo.live and clean_items(demo.media_items) != demo.media_items) or clean_items(latest) != latest:
-            raise ValidationError("This file is used in a Work Demo. Remove it from the draft and any live version first.")
-    settings = BrandSettings.objects.filter(brand_id=obj.brand_id).select_related("latest_revision")
-    for setting in settings:
-        latest = setting.latest_revision.content if setting.latest_revision else {}
-        if (setting.live and setting.logo_asset_id == obj.pk) or clean_logo(setting.pk, latest):
-            raise ValidationError("This file is used as the site logo. Remove it from the draft and any live version first.")
+    demos = Demo.objects.filter(branch__brand_id=obj.brand_id)
+    affected = []
+    for demo in demos.select_related("latest_revision", "branch__page").iterator():
+        current = demo.media_items
+        latest = demo.latest_revision.content.get("media_items", []) if demo.latest_revision else current
+        before = current if demo.live else latest
+        remaining = clean_items(before)
+        if remaining != before:
+            affected.append((demo, remaining))
+
     update_references(demos, ("media_items",), clean_demo)
+    remaining_asset_ids = {item["assetId"] for _, items in affected for item in items}
+    asset_kinds = dict(MediaAsset.objects.filter(brand_id=obj.brand_id, pk__in=remaining_asset_ids)
+                       .values_list("pk", "kind"))
+    unavailable = defaultdict(lambda: defaultdict(set))
+    for demo, items in affected:
+        by_slot = unavailable[demo.branch.page.locale_id]
+        if not items:
+            by_slot[None].add(demo.pk)
+            if demo.live:
+                unpublish(demo, actor)
+        else:
+            kinds = {asset_kinds.get(item["assetId"]) for item in items}
+            for slot, kind in TYPED_MEDIA_SLOTS.items():
+                if kind not in kinds:
+                    by_slot[slot].add(demo.pk)
+    for locale_id, by_slot in unavailable.items():
+        if by_slot:
+            remove_demo_placements(obj.brand_id, locale_id, by_slot)
+
+    settings = BrandSettings.objects.filter(brand_id=obj.brand_id)
     update_references(settings, ("logo_asset_id",), clean_logo, revision_fields={"logo_asset_id": "logo_asset"})
 
 
@@ -179,9 +210,9 @@ def delete_record(obj, actor, confirmation):
     if isinstance(obj, ContentPage):
         remove_page_references(obj, records)
     elif isinstance(obj, Demo):
-        remove_demo_references(obj)
+        remove_demo_placements(obj.brand_id, obj.branch.page.locale_id, {None: {obj.pk}})
     elif isinstance(obj, MediaAsset):
-        remove_asset_references(obj)
+        remove_asset_references(obj, actor)
         pending = PendingMediaDeletion.objects.create(original=obj.original.name, rendition=obj.rendition.name or "")
 
     for item in records:

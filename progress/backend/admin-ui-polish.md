@@ -213,3 +213,9 @@ The [plan](../../plans/backend/admin-ui-polish.md#editorial-and-workspace-follow
 - Media deletion protects files still referenced by a draft or live record. The new migration records pending cleanup so the original and rendition can be removed after commit and retried after storage failures or a paired backup. Documented `manage.py purge_deleted_media` in the [runbook](../../operations/RUNBOOK.md#retry-media-file-cleanup).
 - All 56 Django tests passed on disposable PostgreSQL 14. The deletion tests covered Owner and Publisher access, CSRF, a changed confirmation scope, separate translations and brands, routes and previews, demo placement cleanup, image/video/caption removal, protected logos, and a retried storage failure. Applied the migration to a separate temporary database and confirmed `makemigrations --check --dry-run` found no changes.
 - Chromium completed confirmed deletion on the Automex desktop and Infinity mobile editors and checked that reopening the editor returned 404. Hosted deployment and migration remain pending.
+
+### 2026-12-02 · AUI-28 · Complete
+
+- Media Library deletion now automatically unlinks the file from live, draft, and historical demo and logo records in the same brand. It keeps remaining media, clears unusable placements, and unpublishes demos that become empty. Spoken clips that lose their final caption leave the affected demo and remain in the library.
+- Added a red trash control on media cards and editor actions, a clearer confirmation panel, and initial focus on Cancel. The dialog explains automatic unlinking before confirmation.
+- All 21 focused Django tests passed on disposable PostgreSQL, including linked heroes, posters, captions, logos, mixed demos, history and file cleanup. Chromium verified the 44 px control, confirmation focus, public hero unlinking, and asset revocation at 1440 px for Automex English and 390 px for Infinity Pashto. The migration check reported no changes.

@@ -22,6 +22,7 @@ MEDIA_SLOTS = {
     PageKind.CASE_STUDY: ("cover", "media"),
 }
 GALLERY_SLOTS = {"demos", "media"}
+TYPED_MEDIA_SLOTS = {"featuredVideo": MediaAsset.Kind.VIDEO, "cover": MediaAsset.Kind.IMAGE}
 SAMPLE_LABELS = {"en": "Demo", "prs": "نمونه", "ps": "بېلګه"}
 IMAGE_FORMATS = {"JPEG": ("jpg", "image/jpeg"), "PNG": ("png", "image/png"), "WEBP": ("webp", "image/webp")}
 RECORD_REF = re.compile(r"([pb])([1-9][0-9]{0,18})\.([a-f0-9]{48})\Z")
@@ -252,8 +253,7 @@ def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
                            else f"{slot}:{demo.pk}:{index}", item, assets, delivery, caption)
                 for index, item in enumerate(selected_items)
                 if item["assetId"] in assets and (
-                    slot not in {"featuredVideo", "cover"} or assets[item["assetId"]].kind
-                    == (MediaAsset.Kind.VIDEO if slot == "featuredVideo" else MediaAsset.Kind.IMAGE)
+                    slot not in TYPED_MEDIA_SLOTS or assets[item["assetId"]].kind == TYPED_MEDIA_SLOTS[slot]
                 )
             ]
             if items:

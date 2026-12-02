@@ -49,7 +49,7 @@
     </div>
     {% if is_owner and obj.pk %}
         <div class="workspace-publishing-section">
-            <a class="workspace-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">Delete permanently</a>
+            <a class="workspace-delete-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">{% include 'workspace/icon.html' with icon='trash' only %} Delete permanently</a>
         </div>
     {% endif %}
 </section>

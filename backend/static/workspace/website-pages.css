@@ -146,8 +146,9 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 .workspace-media-grid .workspace-media-cover { color: white; }
 .workspace-media-cover img { inline-size: 100%; block-size: 100%; object-fit: contain; background: #e2eef8; }
 .workspace-media-cover .workspace-icon { font-size: 1.875rem; }
-.workspace-media-label { padding: .6875rem; overflow-wrap: anywhere; }
-.workspace-media-label a { color: var(--workspace-heading); font: 700 .9375rem var(--display-font); text-decoration: none; }
+.workspace-media-label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6875rem; }
+.workspace-media-caption { min-inline-size: 0; overflow-wrap: anywhere; }
+.workspace-media-caption > a { color: var(--workspace-heading); font: 700 .9375rem var(--display-font); text-decoration: none; }
 .workspace-list-check { display: flex; align-items: center; gap: .25rem; font-size: .75rem; }
 
 @media (max-width: 48rem) {

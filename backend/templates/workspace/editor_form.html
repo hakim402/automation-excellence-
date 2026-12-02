@@ -1,7 +1,7 @@
 {% extends 'workspace/base.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endif %}<script defer src="{% static 'workspace/media-picker.js' %}?v=play-on-demand"></script>{% if form.body %}{% include 'workspace/rich_text_assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=delete-control">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endif %}<script defer src="{% static 'workspace/media-picker.js' %}?v=play-on-demand"></script>{% if form.body %}{% include 'workspace/rich_text_assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
