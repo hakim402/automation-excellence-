@@ -16,7 +16,7 @@ SLOTS = {
 }
 PLACEMENT_HELP = {
     (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
-    (PageKind.SERVICE, "featuredVideo"): "Existing featured video for this service. It supplies the hero when no separate hero media is available.",
+    (PageKind.SERVICE, "featuredVideo"): "Supplies the hero when Hero media is empty.",
     (PageKind.CAPABILITY, "hero"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset.",
     (PageKind.CAPABILITY, "servicePreview"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset or the capability hero.",
     (PageKind.CAPABILITY, "demos"): "Choose the examples to show in the gallery on the capability detail page.",
@@ -303,14 +303,15 @@ class PageEditorForm(EditorialForm):
                     first_media[pk] = items[0].get("assetId")
         assets = MediaAsset.objects.filter(brand_id=draft.brand_id).in_bulk(set(first_media.values())) if first_media else {}
         previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
+        videos = MediaAsset.objects.filter(brand_id=draft.brand_id, kind=MediaAsset.Kind.VIDEO).order_by("title", "pk")
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
             initial = draft.media_slots.get(slot, [])
             widget = DemoChoiceSelect if multiple else MediaChoiceSelect
             label = "Hero media" if slot == "hero" and draft.kind != PageKind.HOME else SLOTS[slot]
-            if draft.kind == PageKind.SERVICE and slot == "hero":
-                placement = self.service_hero_field(choices, previews, label)
+            if draft.kind == PageKind.SERVICE and slot in ("hero", "featuredVideo"):
+                placement = self.service_media_field(slot, choices, videos, previews, label)
             else:
                 placement = field_type(queryset=choices, required=False, label=label,
                                        help_text=PLACEMENT_HELP.get((draft.kind, slot), ""),
@@ -336,18 +337,27 @@ class PageEditorForm(EditorialForm):
                             [self["seo_title"], self["search_description"]]))
         self.set_copy_direction(draft.locale_code)
 
-    def service_hero_field(self, demos, previews, label):
-        videos = MediaAsset.objects.filter(brand_id=self.draft.brand_id, kind=MediaAsset.Kind.VIDEO).order_by("title", "pk")
+    def service_media_field(self, slot, demos, videos, previews, label):
         demo_choices = {str(demo.pk): demo for demo in demos}
         video_choices = {f"video:{video.pk}": video for video in videos}
-        records = {**demo_choices, **video_choices}
+        records = {**video_choices, **demo_choices}
+        choices = [("", "---------")]
+        if video_choices:
+            choices.append(("Uploaded videos", [(key, f"{video.title} (uploaded video)") for key, video in video_choices.items()]))
+        choices.append(("Work demos", [(key, demo.title) for key, demo in demo_choices.items()]))
         return forms.TypedChoiceField(
-            choices=[("", "---------"), ("Work demos", [(key, demo.title) for key, demo in demo_choices.items()]),
-                     ("Uploaded videos", [(key, f"{video.title} (uploaded video)") for key, video in video_choices.items()])],
+            choices=choices,
             coerce=records.__getitem__, empty_value=None, required=False, label=label,
-            help_text="Saving an uploaded video creates a Work Demo draft in this language. Add a caption and publish the demo before publishing the service.",
+            help_text=f"{PLACEMENT_HELP[(PageKind.SERVICE, slot)]} Saving an uploaded video creates a Work Demo draft. "
+                      "Add a caption and publish the demo before publishing the service.",
             widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos"}, previews=previews, records=records),
         )
+
+    def video_uploads(self):
+        for slot in self.slot_keys:
+            choice = self.cleaned_data[f"media_{slot}"]
+            if isinstance(choice, MediaAsset):
+                yield slot, choice
 
     def clean_body(self):
         body = self.cleaned_data["body"]

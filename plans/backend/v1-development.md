@@ -94,6 +94,12 @@ Show the brand’s uploaded videos in the service hero picker. Save the selectio
 
 **Acceptance checks** Select an uploaded video from the service editor, verify that the new draft belongs to the service locale, and check that a foreign brand’s asset cannot be selected. Confirm that the prior live hero stays available during review, the video serves after approval, and the picker does not start a video download before playback.
 
+### BE-05.3 — Show uploads in both service hero video fields
+
+**Status** Locally verified. See the [verification record](../../progress/backend/v1-development.md#2026-12-02--be-053--featured-video-upload-fix-ready-for-deployment). The hosted Website & Web Services editor has two fields that supply its hero. The first fix added uploads to **Hero media**. The adjacent **Featured video** field still offered only Work Demos, and the **Hero media** picker listed older demos ahead of uploads. Under [SVC-03, ADM-01, and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md), reuse the existing picker and publication workflow to show uploaded videos first in both fields on Automex English and Infinity Dari, Pashto, and English service pages.
+
+**Acceptance checks** Both fields show and accept same-brand uploads, and a video chosen in both fields creates one locale-scoped Work Demo draft. Confirm that foreign-brand uploads remain unavailable and an approved featured upload supplies the hero when Hero media is empty. Verify both fields in the exact hosted service editor.
+
 ## 6. BE-06 — Issue scoped draft previews
 
 **Status** Complete for backend fixture acceptance. **Requirements** ADM-01–ADM-02, ADM-08, API-01. **Depends on** BE-02, BE-04, and BE-05.
@@ -184,6 +190,7 @@ Prepare configurable reverse proxy and systemd deployment files, structured read
 6. **BE-11.6 — Deploy the circular admin favicons from `main`.** Verify and back up the existing staging release, build the reviewed backend, and collect static assets before switching. Check the HTTPS sign-in and recovery routes, the signed-in Automex and Infinity workspace icons, private API readiness, and the configured SMTP transport. Retain the active release and settings for rollback. [Admin favicon plan](admin-ui-polish.md) **Status** Complete.
 7. **BE-11.7 — Deploy the service and capability media backend.** Verify the [BE-05.1](#be-051--prepare-content-and-media-for-the-service-redesign) release, back up staging PostgreSQL and retain the preceding image. Switch the Django/Wagtail service and verify the editor fields, additive private API fields and legacy media behavior for both brands. Check private readiness, HTTPS admin access, and SMTP authentication. **Status** Complete.
 8. **BE-11.8 — Deploy the service hero video picker fix.** Back up PostgreSQL and deploy the verified [BE-05.2](#be-052--select-uploaded-videos-for-service-heroes) backend. Check HTTPS admin, private readiness, and the uploaded-video choices and private byte ranges in the hosted service editor. **Status** Complete.
+9. **BE-11.9 — Deploy support for featured video uploads.** Back up PostgreSQL and deploy the verified [BE-05.3](#be-053--show-uploads-in-both-service-hero-video-fields) backend. Verify the two pickers on the affected service page, HTTPS admin access, and scoped API readiness. **Status** Pending.
 
 ## 12. BE-12 — Complete joint staging and launch acceptance
 
