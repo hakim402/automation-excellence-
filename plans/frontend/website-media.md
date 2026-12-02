@@ -26,6 +26,8 @@ Copy the selected Automex originals into Infinity’s brand library once. Reuse 
 
 Verify file hashes, page and brand boundaries, all 48 draft previews, and delivery of images, posters, videos, and caption tracks through the private preview API.
 
+**Step FE-MEDIA-10. Status** Published and verified. Publish the 69 Infinity Work Demos from FE-MEDIA-09, then their 48 service and capability revisions in English, Dari, and Pashto. Verify the exact records, localized galleries, and public delivery for all three languages. [Live verification](../../progress/frontend/website-media.md#2026-12-02--fe-media-10--infinity-marketing-and-web-media-published)
+
 ## 1. FE-MEDIA-01 — Prepare and upload the images
 
 **Status** Complete for image preparation and Wagtail upload. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Public page inventory](../../designs/public-website/README.md), [media delivery contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [frontend v1 plan](v1-development.md), [verification record](../../progress/frontend/website-media.md).
