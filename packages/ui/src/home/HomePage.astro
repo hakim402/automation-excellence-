@@ -1,70 +1,116 @@
 ---
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import type { Link, Page } from "@automation-excellence/api-contract/content";
+import type { Link, Page, ServiceKey } from "@automation-excellence/api-contract/content";
+import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
 import cardStyles from "../cards/Card.module.css";
 import actionStyles from "../contact/Action.module.css";
 import QuotePanel from "../contact/QuotePanel.astro";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
-import ServiceGrid from "../services/ServiceGrid.astro";
+import ShowcaseCard from "../services/ShowcaseCard.astro";
+import ShowcasePreview from "../services/ShowcasePreview.astro";
+import ShowcaseStage from "../services/ShowcaseStage.astro";
+import { fallbackPoster, mediaPreview, type VideoPosters } from "../services/media-preview";
+import { showcaseLayout } from "../services/showcase-layout";
+import showcase from "../services/ServiceShowcase.module.css";
 import { scopedMediaUrl, scopedPath } from "../site/routing";
-import type { InterfaceMessages } from "../site/types";
+import type { DetailMessages } from "../site/types";
 import styles from "./HomePage.module.css";
 
 interface Props {
   page: Extract<Page, { type: "home" }>;
   artwork: ImageMetadata;
-  labels: InterfaceMessages;
+  labels: DetailMessages;
+  serviceArtwork: Record<ServiceKey, ImageMetadata>;
+  posters: VideoPosters;
+  getPage: ReturnType<typeof createBackendClient>["getPage"];
 }
 
-const { page, artwork, labels } = Astro.props;
+const { page, artwork, labels, serviceArtwork, posters, getPage } = Astro.props;
 const { locale } = page;
 const { hero, services, featuredWork, contact } = page.content;
 const validAction = (link: Link | null) => link?.label && scopedPath(link.path, locale) ? link : undefined;
 const heroAction = validAction(hero.action);
 const servicesAction = validAction(services.action);
 const workAction = validAction(featuredWork.action);
-const heroMedia = hero.media && scopedMediaUrl(hero.media.url, locale) ? hero.media : null;
-const serviceCards = services.items.filter(item => scopedPath(item.path, locale));
+const heading = hero.heading || page.title;
+const words = heading.trim().split(/\s+/);
+const accentStart = Math.floor(words.length / 2);
+const heroPreview = mediaPreview(hero.media, locale, "home-hero-media", heading, posters);
+const still = heroPreview?.still ?? (await getImage({ src: artwork, width: 968, format: "webp" })).src;
+const heroImage = heroPreview?.media.kind === "image" ? heroPreview.media : null;
+const containArtwork = !heroPreview || !!heroImage && (!heroImage.height || (heroImage.width ?? 0) / heroImage.height < 1.5);
+const serviceCards = await Promise.all(
+  services.items.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
+    const id = `home-service-${index + 1}`;
+    const art = serviceArtwork[item.serviceKey]?.src ?? artwork.src;
+    const cardPosters = { ...posters, landscape: art };
+    try {
+      const result = await getPage(locale, item.path);
+      if (result.kind === "page" && result.page.type === "service" &&
+          result.page.locale === locale && result.page.path === item.path &&
+          result.page.content.serviceKey === item.serviceKey) {
+        const { heroMedia, featuredVideo } = result.page.content;
+        const image = mediaPreview(heroMedia, locale, `${id}-hero`, item.title, cardPosters);
+        const featured = mediaPreview(featuredVideo, locale, `${id}-video`, item.title, cardPosters);
+        const video = [image, featured].find(asset => asset?.media.kind === "video");
+        return { ...item, id, image: image?.still ?? video?.still ?? art, video };
+      }
+    } catch (error) {
+      if (!(error instanceof BackendApiError)) throw error;
+    }
+    return { ...item, id, image: art, video: undefined };
+  }),
+);
+const previews = [heroPreview, ...serviceCards.map(item => item.video)].filter(item => item !== undefined);
 const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale));
 ---
 <div class={styles.home}>
-  <section class={styles.hero} aria-labelledby="home-heading">
-    <div class={styles.heroInner}>
-      <div class={styles.heroText}>
-        <h1 id="home-heading">{hero.heading || page.title}</h1>
-        {hero.summary && <p class={styles.heroSummary}>{hero.summary}</p>}
-        {(heroAction || servicesAction) && (
-          <div class={styles.heroActions}>
-            {heroAction && <a class:list={[actionStyles.base, actionStyles.primary, styles.primary]} href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
-            {servicesAction && servicesAction.path !== heroAction?.path && <a class:list={[actionStyles.base, styles.secondary]} href={servicesAction.path}>{servicesAction.label}</a>}
+  <div class={showcase.showcase} data-home-showcase data-media-gallery>
+    <section class={showcase.hero} aria-labelledby="home-heading">
+      <div class={showcase.wrap}>
+        <h1 id="home-heading" class={styles.heroHeading}>
+          {accentStart ? <>{words.slice(0, accentStart).join(" ")}{" "}<span class={showcase.accent}>{words.slice(accentStart).join(" ")}</span></> : heading}
+        </h1>
+        {hero.summary && <p class={showcase.lead}>{hero.summary}</p>}
+        {(heroAction || serviceCards.length > 0 || servicesAction) && (
+          <div class={showcase.actions}>
+            {serviceCards.length > 0
+              ? <a class={showcase.button} href="#home-services">{labels.exploreServices}<span aria-hidden="true">↓</span></a>
+              : servicesAction && <a class={showcase.button} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
+            {heroAction && (serviceCards.length > 0 || servicesAction?.path !== heroAction.path) &&
+              <a class={serviceCards.length > 0 || servicesAction ? showcase.plain : showcase.button}
+                href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
           </div>
         )}
       </div>
-      <div class:list={[styles.heroVisual, { [styles.imageArt]: heroMedia?.kind !== "video" }]}>
-        {heroMedia ? <MediaFigure media={heroMedia} locale={locale} priority hideImageCaption /> : (
-          <Image src={artwork} alt="" widths={[480, 768, 1254]} sizes="(width < 768px) min(100vw, 480px), min(50vw, 608px)" format="webp" loading="eager" fetchpriority="high" />
-        )}
-      </div>
-    </div>
-  </section>
-
-  {(services.heading || services.summary || servicesAction || services.media || serviceCards.length > 0) && (
-    <section class:list={[styles.section, styles.services]} aria-labelledby="home-services">
-      <div class={styles.wrap}>
-        <div class={styles.headingRow}>
-          <div>
-            <h2 id="home-services">{services.heading || labels.homeServices}</h2>
-            {services.summary && <p>{services.summary}</p>}
-          </div>
-          {servicesAction && <a class:list={[actionStyles.base, styles.outline]} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
-        </div>
-        {services.media && <div class={styles.sectionMedia}><MediaFigure media={services.media} locale={locale} hideImageCaption /></div>}
-        <ServiceGrid items={serviceCards} headingLevel={3} />
-      </div>
+      <ShowcaseStage still={still} hero={heroPreview} messages={labels} contain={containArtwork} />
     </section>
-  )}
+
+    {(services.heading || services.summary || servicesAction || services.media || serviceCards.length > 0) && (
+      <section class={showcase.catalog} aria-labelledby="home-services">
+        <div class={showcase.wrap}>
+          <h2 id="home-services" tabindex="-1">{services.heading || labels.homeServices}</h2>
+          {services.summary && <p class={styles.servicesSummary}>{services.summary}</p>}
+          {services.media && <div class={styles.sectionMedia}>
+            <MediaFigure media={services.media} locale={locale} hideImageCaption videoPreload="none"
+              videoPosterFallback={services.media.kind === "video" ? fallbackPoster(services.media, posters) : undefined} />
+          </div>}
+          {serviceCards.length > 0 && <div class={showcase.spread}>
+            {serviceCards.map((item, index) => (
+              <ShowcaseCard id={item.id} title={item.title} summary={item.summary} path={item.path}
+                layout={showcaseLayout(index, serviceCards.length)} messages={labels} image={item.image} video={item.video} />
+            ))}
+          </div>}
+          {servicesAction && <div class={styles.servicesAction}>
+            <a class={showcase.plain} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>
+          </div>}
+        </div>
+      </section>
+    )}
+    <ShowcasePreview locale={locale} titleId="home-preview-title" closeLabel={labels.closePreview} previews={previews} />
+  </div>
 
   {workCards.length > 0 && (
     <section class:list={[styles.section, styles.work]} aria-labelledby="home-work">

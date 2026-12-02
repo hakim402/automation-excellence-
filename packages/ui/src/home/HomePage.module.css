@@ -1,91 +1,16 @@
 .home { overflow-wrap: anywhere; }
-.hero h1, .hero p, .headingRow h2, .headingRow p, .workCopy h3, .workCopy p { margin: 0; }
-.hero h1, .headingRow h2, .workCopy h3 {
+.home .heroHeading { max-inline-size: 19ch; margin-inline: auto; }
+.home .heroHeading:dir(rtl) { max-inline-size: 16em; }
+.home .servicesSummary { margin: 12px auto 0; max-inline-size: 63ch; text-align: center; }
+.servicesAction { display: flex; justify-content: center; margin-block-start: clamp(20px, 3vw, 38px); }
+.headingRow h2, .headingRow p, .workCopy h3, .workCopy p { margin: 0; }
+.headingRow h2, .workCopy h3 {
   color: var(--color-heading);
   font-family: var(--font-heading);
   font-weight: var(--font-weight-heading);
 }
 .wrap { inline-size: var(--site-container); margin-inline: auto; }
-.hero {
-  --hero-glow-position: 75% 43%;
-  --hero-glow: #cce7fa;
-  --hero-background: var(--color-surface);
-  background: radial-gradient(ellipse at var(--hero-glow-position), var(--hero-glow), transparent 56%), var(--hero-background);
-}
-.hero:dir(rtl) { --hero-glow-position: 25% 43%; }
-.heroInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 64px);
-  inline-size: var(--site-container);
-  min-block-size: 100svh;
-  margin-inline: auto;
-  padding-block: calc(var(--site-header-height) + clamp(24px, 5svh, 56px)) clamp(24px, 5svh, 56px);
-}
-.heroText { position: relative; z-index: 1; min-inline-size: 0; }
-.hero h1 {
-  max-inline-size: 19ch;
-  color: var(--color-heading);
-  font-size: clamp(2.1rem, 1.4rem + 2.5vw, 3.75rem);
-  letter-spacing: -.045em;
-  line-height: 1.08;
-  text-wrap: balance;
-}
-.hero h1:dir(rtl) {
-  max-inline-size: 34rem;
-  font-size: clamp(2.3rem, 1.5rem + 2.5vw, 3.75rem);
-  line-height: 1.25;
-  letter-spacing: normal;
-}
-.heroText .heroSummary {
-  max-inline-size: 42ch;
-  margin-block-start: clamp(16px, 2.5svh, 24px);
-  color: var(--color-text-muted);
-}
-.heroText .heroSummary:dir(rtl) { max-inline-size: 28rem; }
-.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-block-start: clamp(20px, 3svh, 32px); }
-.secondary, .outline { --action-border: var(--color-control-border); background: var(--color-canvas); color: var(--color-link); }
-:is(.secondary, .outline):hover { color: var(--color-on-brand); background: var(--color-brand); }
-.heroVisual {
-  min-inline-size: 0;
-  inline-size: min(100%, clamp(19rem, 65svh, 34rem));
-  justify-self: center;
-  color: var(--color-text-muted);
-}
-.heroVisual img { display: block; inline-size: 100%; block-size: auto; }
-.imageArt img {
-  aspect-ratio: 1;
-  object-fit: contain;
-  mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent),
-    linear-gradient(to bottom, transparent, black 10% 84%, transparent);
-  mask-composite: intersect;
-}
-
-:global([data-brand="automex"]) .hero {
-  --hero-glow: #11263e;
-  --hero-background: #07121f;
-}
-:global([data-brand="automex"]) .hero h1 {
-  max-inline-size: 16ch;
-  color: white;
-  font-size: clamp(2.25rem, 1.35rem + 3.1vw, 4.35rem);
-  line-height: 1.06;
-}
-:global([data-brand="automex"]) .heroText .heroSummary {
-  color: #cbd8e8;
-  font-size: clamp(1rem, .93rem + .28vw, 1.1875rem);
-}
-:global([data-brand="automex"]) .hero .secondary { border-color: #66778d; color: #f2f6fc; background: #ffffff0d; }
-:global([data-brand="automex"]) .hero .secondary:hover { background: #ffffff24; }
-:global([data-brand="automex"]) .hero .primary:hover { background: #a33021; }
-:global([data-brand="automex"]) .hero a:focus-visible { outline-color: white; }
-:global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(18rem, 68svh, 36rem)); color: #cbd8e8; }
 .section { padding-block: clamp(32px, 4.2vw, 58px); }
-.services {
-  padding-block: clamp(36px, 4.8vw, 72px);
-  background: var(--color-surface);
-}
 .work { background: var(--color-surface); }
 :global([data-brand="automex"]) .work { background: var(--color-canvas); }
 .headingRow { display: flex; align-items: end; justify-content: space-between; gap: 14px 24px; margin-block-end: clamp(18px, 2vw, 26px); }
@@ -94,6 +19,7 @@
 .headingRow h2::before { content: ""; display: block; inline-size: 26px; block-size: 2px; margin-block-end: 13px; background: var(--color-accent); }
 .headingRow p { max-inline-size: 62ch; margin-block-start: 10px; color: var(--color-text-muted); }
 .headingRow > a { flex-shrink: 0; }
+.outline { --action-border: var(--color-control-border); background: var(--color-canvas); color: var(--color-link); }
 .sectionMedia { max-inline-size: 760px; margin-block-end: 20px; color: var(--color-text-muted); }
 .sectionMedia :is(img, video) { border-radius: 12px; }
 .workGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
@@ -102,13 +28,13 @@
 .workCopy h3 { font-size: clamp(1.125rem, .96rem + .55vw, 1.425rem); line-height: 1.25; letter-spacing: -.025em; }
 .workCopy h3:dir(rtl) { line-height: 1.42; letter-spacing: normal; }
 .workCopy p { margin-block-start: 7px; color: var(--color-text-muted); font-size: max(15px, .9em); }
-:is(.services, .work) .headingRow > a {
+.work .headingRow > a {
   padding-inline: 0;
   border: 0;
   background: none;
   color: var(--color-heading);
 }
-:is(.services, .work) .headingRow > a:hover {
+.work .headingRow > a:hover {
   color: var(--color-action);
 }
 .workCopy a:hover { color: var(--color-action); }
@@ -118,39 +44,6 @@
 .workCopy a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 44px; }
 
 @media (width < 768px) {
-  .hero, .hero:dir(rtl) { --hero-glow-position: 50% 74%; }
-  .heroInner { grid-template-columns: minmax(0, 1fr); align-content: center; gap: clamp(14px, 4vw, 28px); }
-  .heroText { padding-inline: clamp(8px, 2.5vw, 16px); text-align: center; }
-  .hero h1, :global([data-brand="automex"]) .hero h1 {
-    max-inline-size: 20ch;
-    margin-inline: auto;
-    font-size: clamp(2rem, 1.15rem + 4.8vw, 2.85rem);
-    line-height: 1.12;
-  }
-  :global([data-brand="automex"]) .hero h1 { font-size: clamp(1.9rem, 1.1rem + 4.6vw, 2.7rem); }
-  .hero h1:dir(rtl) { max-inline-size: 30rem; font-size: clamp(2.1rem, 1.4rem + 3.15vw, 2.8rem); line-height: 1.28; }
-  .heroText .heroSummary {
-    max-inline-size: 38ch;
-    margin-inline: auto;
-    line-height: 1.6;
-    text-wrap: pretty;
-  }
-  .heroText .heroSummary:dir(rtl) { max-inline-size: 26rem; line-height: var(--line-height-body); }
-  .heroActions {
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: center;
-    gap: 8px;
-  }
-  .heroActions a {
-    min-inline-size: 0;
-    gap: 6px;
-    padding-inline: clamp(8px, 2.5vw, 12px);
-    font-size: clamp(.8125rem, 3.5vw, .875rem);
-  }
-  .heroActions a:dir(rtl) { font-size: clamp(1rem, 4vw, 1.125rem); }
-  .heroVisual { inline-size: min(100%, 79vw, clamp(13.5rem, 44svh, 26rem)); }
-  :global([data-brand="automex"]) .heroVisual { inline-size: min(100%, clamp(13rem, 42svh, 27rem)); }
   .headingRow { align-items: start; flex-direction: column; margin-block-end: 22px; }
 }
 @media (width < 600px) {

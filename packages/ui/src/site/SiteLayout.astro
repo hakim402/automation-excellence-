@@ -29,7 +29,7 @@ const gallery = page?.type === "caseStudy"
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
 const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
-const heroHeader = status === 200 && page?.type === "home" && Astro.slots.has("default");
+const heroHeader = !compactHeader && status === 200 && page?.type === "home" && Astro.slots.has("default");
 const headerLogo = heroHeader && config.brand === "automex" ? config.logo : logo;
 const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];

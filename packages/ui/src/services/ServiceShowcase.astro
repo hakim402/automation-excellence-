@@ -1,14 +1,16 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { Brand, Page } from "@automation-excellence/api-contract/content";
-import MediaFigure from "../media/MediaFigure.astro";
 import QuotePanel from "../contact/QuotePanel.astro";
 import { serviceQuoteQuery } from "./service-routing";
 import { scopedPath } from "../site/routing";
 import type { DetailMessages, QuoteContent } from "../site/types";
-import { fallbackPoster, isPortrait, mediaPreview, type VideoPosters } from "./media-preview";
+import { fallbackPoster, mediaPreview, type VideoPosters } from "./media-preview";
 import { serviceCardMedia } from "./service-card-media";
-import MediaPreviewScript from "./MediaPreviewScript.astro";
+import ShowcaseCard from "./ShowcaseCard.astro";
+import ShowcasePreview from "./ShowcasePreview.astro";
+import ShowcaseStage from "./ShowcaseStage.astro";
+import { showcaseLayout } from "./showcase-layout";
 import styles from "./ServiceShowcase.module.css";
 
 interface Props {
@@ -82,9 +84,6 @@ const previews = Array.from(new Map(
     .map(item => [item.id, item]),
 ).values());
 
-const catalogStart = capabilities.length >= 4
-  ? ["feature", "lead", "stack", "stack", "feature"]
-  : ["feature"];
 ---
 <article class={styles.showcase} aria-labelledby="service-title" data-service-showcase data-media-gallery>
   <section class={styles.hero}>
@@ -98,22 +97,7 @@ const catalogStart = capabilities.length >= 4
         <a class={styles.plain} href={quotePath}>{brand === "automex" ? "Discuss a project" : messages.discussProject} <span class={styles.directionalArrow} aria-hidden="true">↗</span></a>
       </div>
     </div>
-    <div class={styles.stage}>
-      <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
-      <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
-      {hero ? (
-          <a class={styles.frame} href={hero.source} data-preview={hero.id}>
-            <img src={still} alt={hero.media.kind === "image" ? hero.media.alt ?? "" : ""} fetchpriority="high" decoding="async" />
-            <span class={styles.filmMeta}>
-              <span class={styles.watch}>
-                {hero.media.kind === "video"
-                  ? <><i class={styles.triangle} aria-hidden="true"></i> {marketing ? "Play campaign film" : messages.playFeaturedVideo}</>
-                  : <>{messages.viewFeaturedImage} <span class={styles.directionalArrow} aria-hidden="true">↗</span></>}
-              </span>
-            </span>
-          </a>
-      ) : <div class={styles.frame}><img src={still} alt="" fetchpriority="high" decoding="async" /></div>}
-    </div>
+    <ShowcaseStage still={still} hero={hero} messages={messages} videoLabel={marketing ? "Play campaign film" : undefined} />
   </section>
 
   {content.bodyHtml && (
@@ -129,31 +113,10 @@ const catalogStart = capabilities.length >= 4
         <h2 id="service-capabilities">{marketing ? "Marketing capabilities" : messages.capabilities}</h2>
         <div class={styles.spread}>
           {capabilities.map((item, index) => {
-            const lastUnpaired = index === capabilities.length - 1 && capabilities.length % 2 === 0;
-            const arrangement = catalogStart[index] ?? (lastUnpaired ? "closing" : "pair");
             const illustration = illustrationPieces[item.kind] ? item.kind : "content";
-            return (
-              <section class={styles.card} data-capability={item.kind} data-layout={arrangement} aria-labelledby={item.id}>
-                <div class={styles.visual} aria-hidden="true">
-                  {item.image ? <img src={item.image.still} loading="lazy" decoding="async" alt="" /> : (
-                    <span class={styles.illustration} data-art={illustration}>
-                      {Array.from({ length: illustrationPieces[illustration] }, () => <i></i>)}
-                    </span>
-                  )}
-                </div>
-                <div class={styles.cardText}>
-                  <h3 id={item.id}>{item.title}</h3>
-                  {arrangement !== "stack" && item.summary && <p class={styles.summary}>{item.summary}</p>}
-                  <div class={styles.cardTools}>
-                    <a class={styles.readMore} href={item.path} aria-label={`${messages.readMore} · ${item.title}`}>
-                      {messages.readMore} <span class={styles.directionalArrow} aria-hidden="true">↗</span>
-                    </a>
-                    {item.film && <a class={styles.playVideo} href={item.film.source} data-preview={item.film.id}
-                      aria-label={`${messages.playVideo} · ${item.title}`}><i class={styles.triangle} aria-hidden="true"></i> {messages.playVideo}</a>}
-                  </div>
-                </div>
-              </section>
-            );
+            return <ShowcaseCard id={item.id} path={item.path} title={item.title} summary={item.summary}
+              layout={showcaseLayout(index, capabilities.length)} kind={item.kind} messages={messages}
+              image={item.image?.still} video={item.film} illustration={{ name: illustration, pieces: illustrationPieces[illustration] }} />;
           })}
         </div>
       </div>
@@ -177,25 +140,8 @@ const catalogStart = capabilities.length >= 4
     </section>
   )}
 
-  {previews.length > 0 && (
-    <dialog class={styles.dialog} aria-labelledby="service-preview-title" data-media-dialog>
-      <header>
-        <h2 id="service-preview-title"></h2>
-        <form method="dialog"><button type="submit" aria-label={messages.closePreview} autofocus>×</button></form>
-      </header>
-      <div data-preview-content></div>
-    </dialog>
-  )}
-  {previews.map(item => (
-    <template id={item.id} data-title={item.title}>
-      <div class:list={[{ [styles.portrait]: item.media.kind === "video" && isPortrait(item.media) }]}>
-        <MediaFigure media={item.media} locale={locale} priority videoPreload="none" videoPosterFallback={item.posterFallback} />
-      </div>
-    </template>
-  ))}
+  <ShowcasePreview locale={locale} titleId="service-preview-title" closeLabel={messages.closePreview} previews={previews} />
 </article>
 <QuotePanel contact={quote} locale={locale} headingFallback={messages.homeContact}
   actionQuery={quote.action?.path === contactPath ? quoteQuery : undefined}
   videoPreload="none" videoPosterFallback={quote.media?.kind === "video" ? fallbackPoster(quote.media, posters) : undefined} />
-
-<MediaPreviewScript />

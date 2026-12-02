@@ -10,6 +10,8 @@ Each brand shall have its own Home, Services, Work, About, Contact and Request a
 
 Pages and forms shall be usable on mobile and desktop and support keyboard navigation. Each site's sitemap shall include its own published pages and languages. The Work directory and its navigation entry shall appear for a brand and language when it has at least one approved, live case study and shall disappear when the last one is unpublished.
 
+**HOME-01.** Automex English and Infinity Dari, Pashto, and English shall use the detail-page compact header and centered three-panel hero on Home. Home shall use each brand’s published hero media or its own fallback artwork. The Home Services section shall show published services in editorial order with the same cards as the capability catalog. With six services, desktop shows one wide card, a lead beside two stacked compact cards, another wide card, and a final wide card. Cards stack in reading order on phones. Each card opens its service page and offers on-demand playback when a published service video is available.
+
 ## 2. Dynamic service pages
 
 **SVC-01.** The Services directory shall link to one main page for each of the six service categories published for the current brand. A service page shall explain the main goal of the service, the problems it addresses, and what clients can request. Its content, capability list, featured media, and publication status shall be editable in the admin.
@@ -98,6 +100,7 @@ Enforce these permissions on direct links, API requests, media, and admin action
 ## 6. Acceptance criteria for v1
 
 - A frontend release for either domain can be deployed independently. Both websites use the same backend, and staff manage both through the shared admin.
+- Home uses the compact header, three-panel hero and six-service catalog. Verify phone and desktop layouts in all four brand and locale combinations, including RTL navigation for Infinity Dari and Pashto.
 - Publishing an eligible service displays its main page and directory entry for the selected brand. Its published capability entries open their own detail pages.
 - The marketing main page plays an approved featured video. Its SEO work link opens a separate page that can show photos and videos, and its Video Marketing link opens a page with a playable demo.
 - Every service detail page shows all of its published capabilities in editorial order without a topic filter. Card actions work by keyboard, and closing an approved media preview returns focus to its trigger.

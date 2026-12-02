@@ -35,8 +35,9 @@ const headerNavigation = [
 ].filter(link => link !== undefined);
 ---
 {route.page?.type === "home" ? (
-  <SiteLayout config={siteConfig} route={route}>
-    <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <HomePage page={route.page} artwork={heroArtwork} labels={labels}
+      serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
   </SiteLayout>
 ) : service ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>

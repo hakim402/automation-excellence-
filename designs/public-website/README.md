@@ -124,6 +124,10 @@ Infinity uses the service and capability layouts above with its ice and blue pal
 
 If a requested feature needs a new public page, add a row to **Page inventory** in this file first. Record the brand or brands, page title, route, design folder, purpose, and the main action or states to show. For a new capability or case study, add the specific page and slug even if it uses an existing template. Create its folder and mockups after that entry is in place, then link the saved review files here. For a new state within an existing page, record it under that page or in the companion states before designing it.
 
+## Home showcase layout
+
+The [Home revision](../../plans/frontend/v1-development.md#fe-048--apply-the-service-showcase-design-to-both-home-pages) uses the detail-page compact header and three-panel hero on both brands. The six services use one wide card, a lead with two stacked compact cards, another wide card, and a final wide card. The layout follows the published order, mirrors in Dari and Pashto, and stacks on phones. The hero links directly to these cards, with the directory link below them.
+
 ## Current Home assets
 
 | Brand | Desktop | Mobile | Artwork |

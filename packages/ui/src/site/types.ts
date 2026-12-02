@@ -29,6 +29,7 @@ export interface InterfaceMessages {
 }
 
 export interface DetailMessages extends InterfaceMessages {
+  exploreServices: string;
   exploreCapabilities: string;
   exploreExamples: string;
   discussCapability: string;

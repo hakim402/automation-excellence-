@@ -438,3 +438,14 @@ a.frame::after {
 :is(.button, .plain, .watch, .cardTools a):dir(rtl) { font-size: 1rem; line-height: var(--line-height-control); }
 .example small:dir(rtl) { font-size: 1rem; }
 .triangle:dir(rtl) { transform: scaleX(-1); }
+
+.containArtwork { background: var(--showcase-art-backdrop, #07121f); }
+.containArtwork img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center;
+  mask-image: linear-gradient(to right, transparent, #000 12% 88%, transparent);
+}
+:global([data-brand="infinity"]) .containArtwork { --showcase-art-backdrop: #d6e9fa; }
