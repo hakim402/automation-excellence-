@@ -98,7 +98,7 @@ Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marke
 
 ### Automex capability detail prototype
 
-Open the [SEO capability HTML mockup](automex/services/digital-marketing/seo/capability-detail-concept.html) directly from the checkout. It represents the existing English SEO route under Digital Marketing. [FE-05.7](../../plans/frontend/v1-development.md#fe-057--prototype-an-automex-capability-detail-page) covers the design review.
+Open the [SEO capability HTML mockup](automex/services/digital-marketing/seo/capability-detail-concept.html) directly from the checkout. The English SEO example follows the service prototype’s inset navigation and centered, three-panel hero. The center opens the search illustration. A site diagram and local map flank it. The gallery pairs an illustrated review with a dark feature for the two automotive demos. [FE-05.7](../../plans/frontend/v1-development.md#fe-057--prototype-an-automex-capability-detail-page) covers the design review.
 
 ## How to save mockups
 

@@ -299,6 +299,8 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 1. Produce one HTML review file with a compact header, parent link, capability scope, illustrated and video examples, and the shared Home closing treatment.
 2. Check the file directly on desktop and mobile, including keyboard navigation, on-demand media and the service and capability carried into Contact. Present the design for Owner review before any Astro implementation.
 
+**Owner review revision** Rework the same HTML file around the service detail mockup’s inset header, on-page navigation, centered two-color headline, pill actions and layered media. Carry its editorial layout into the scope and gallery. Verify the revised opening on desktop and mobile, its section links, keyboard controls and on-demand examples before returning the mockup for review.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
