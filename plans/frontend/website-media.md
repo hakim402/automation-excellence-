@@ -8,6 +8,14 @@ Review the supplied Google Flow exports. Keep the featured reel and its poster u
 
 Verify media readability, capability coverage, source hashes after moving, ignored paths, and the exact assets staged for Git. Wagtail placement and publication are separate editorial steps.
 
+## Automex marketing and website media drafts
+
+**Step FE-MEDIA-07. Status** Drafts saved and verified on the VPS. **Scope** Automex English Digital Marketing & SEO and Website & Web Services. **Requirements** [SVC-02–SVC-04 and ADM-02–ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **Layout** [FE-05.8](v1-development.md#fe-058--implement-the-approved-automex-capability-layout). [Verification record](../../progress/frontend/website-media.md#2026-12-02--fe-media-07--automex-marketing-and-website-media-drafts-verified)
+
+Upload the selected local media through the Wagtail media service, using short searchable titles with spaces. Create demo drafts with alt text, captions, and matching posters. Link each service reel to its service hero and featured video, and link each capability’s own preview, hero, and detail gallery. Retain the current live revisions and keep local originals out of Git. Add English WebVTT for the reporting clip’s narration.
+
+Verify hosted original hashes, draft previews and delivery, placement and locale boundaries, and the live revision IDs after saving.
+
 ## 1. FE-MEDIA-01 — Prepare and upload the images
 
 **Status** Complete for image preparation and Wagtail upload. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [SVC-02–SVC-04 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md). **References** [Public page inventory](../../designs/public-website/README.md), [media delivery contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#5-deliver-images-video-posters-and-captions), [frontend v1 plan](v1-development.md), [verification record](../../progress/frontend/website-media.md).
