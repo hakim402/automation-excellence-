@@ -117,34 +117,7 @@ a.frame::after { content: ""; position: absolute; inset: 55% 0 0; background: li
 .body > p + p { margin-block-start: 20px; padding-block-start: 20px; border-block-start: 1px solid var(--color-border); }
 .body a { text-decoration: underline; }
 .body :is(img, iframe, table) { max-inline-size: 100%; }
-.examples { padding-block: clamp(42px, 5vw, 74px) clamp(24px, 3vw, 48px); background: var(--color-surface); }
-.examples h2 { text-align: center; margin-block-end: clamp(26px, 3vw, 42px); }
-.examplesGrid { display: grid; gap: 18px; }
-.example { display: grid; align-items: center; overflow: hidden; border-radius: 20px; background: white; }
-.withCopy { grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); }
-.dark { background: #102b48; color: white; }
-.reversed { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.reversed .cardCopy { grid-column: 1; grid-row: 1; }
-.reversed .mediaGrid { grid-column: 2; grid-row: 1; }
-.cardCopy { padding: clamp(22px, 4vw, 56px); overflow-wrap: anywhere; }
-.cardCopy h3 { max-inline-size: 22ch; font-size: clamp(1.65rem, 3vw, 2.8rem); }
-.cardCopy p { color: var(--color-text); }
-.cardCopy h3 + p { margin-block-start: 12px; }
-.dark :is(.cardCopy p, figcaption) { color: #d4e1ed; }
-.mediaGrid { display: grid; align-self: stretch; gap: 3px; }
-.multiple { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); }
-.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.firstPortrait { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
-.secondPortrait { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
-.sample { display: flex; min-inline-size: 0; flex-direction: column; }
-.thumbnail { position: relative; flex: 1; display: block; overflow: hidden; min-block-size: clamp(210px, 24vw, 325px); background: var(--color-brand); }
-.thumbnail img { position: absolute; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.sample figcaption { padding: 6px 12px 9px; color: var(--color-text); font-size: .8rem; overflow-wrap: anywhere; }
-.symbol, .format { position: absolute; inset-block-end: 12px; }
-.symbol { inset-inline-end: 12px; display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 50%; background: white; color: var(--color-brand); font-size: 1.1rem; }
-.thumbnail:hover .symbol { color: var(--color-action); }
-.format { inset-inline-start: 10px; padding: 3px 8px; background: #081c32e8; color: white; border-radius: 5px; font-size: .75rem; font-weight: 600; }
-.page :is(.frame,.thumbnail):focus-visible { outline: 3px solid #1764a7; outline-offset: -5px; z-index: 1; }
+.page .frame:focus-visible { outline: 3px solid #1764a7; outline-offset: -5px; z-index: 1; }
 .dialog {
   inline-size: min(940px, 94vw);
   max-block-size: 92dvh;
@@ -176,12 +149,8 @@ a.frame::after { content: ""; position: absolute; inset: 55% 0 0; background: li
   .pin { inset-inline-start: 71%; }
   .overview { grid-template-columns: 1fr; gap: 22px; }
   .overview h2 { max-inline-size: none; }
-  .example { grid-template-columns: minmax(0, 1fr); }
-  .reversed :is(.cardCopy,.mediaGrid) { grid-column: auto; grid-row: auto; }
-  .thumbnail { min-block-size: clamp(160px, 43vw, 280px); }
 }
 @media (width <= 450px) {
   .meta { inset: auto 8px 8px; font-size: .69rem; }
   .watch { padding: 5px 9px; }
-  .pair .symbol { inset-block: 10px auto; }
 }

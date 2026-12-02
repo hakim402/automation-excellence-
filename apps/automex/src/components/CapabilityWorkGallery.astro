@@ -1,6 +1,6 @@
 ---
 import type { mediaPreview } from "./media-preview";
-import styles from "./SeoWorkGallery.module.css";
+import styles from "./CapabilityWorkGallery.module.css";
 
 interface Props {
   demos: {
@@ -38,7 +38,7 @@ const sections = (["image", "video"] as const).map(kind => ({
                 {previews.map((item, index) => (
                   <figure>
                     <a class={styles.preview} href={item.source} data-preview={item.id}
-                      aria-label={`${action} · ${item.media.alt || item.media.caption || caption || "SEO example"}${previews.length > 1 ? ` (${index + 1} of ${previews.length})` : ""}`}>
+                      aria-label={`${action} · ${item.media.alt || item.media.caption || caption || item.title}${previews.length > 1 ? ` (${index + 1} of ${previews.length})` : ""}`}>
                       <img src={item.still} alt="" loading="lazy" decoding="async" />
                       <span class={styles.action} aria-hidden="true">
                         <span>{video ? "▶" : "↗"}</span>{action}

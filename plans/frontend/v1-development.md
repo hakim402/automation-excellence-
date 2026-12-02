@@ -338,6 +338,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 1. Group approved work into an image gallery and a distinct video section. Preserve published captions, descriptions and order within each media type. Omit empty sections.
 2. Reuse the existing preview dialog, poster selection and work navigation. Verify responsive layout, keyboard focus and on-demand video playback through the SEO route.
 
+### FE-05.13 — Use the SEO gallery on all Automex capabilities
+
+**Status** Implemented and verified locally. Applied the [SEO gallery design](#fe-0512--separate-seo-images-and-videos) across all six Automex English service families under [SVC-02 and SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages).
+
+1. Render the same image and video sections through the common capability template for current and newly published pages. Keep each page’s own media, descriptions, service hero and contextual quote.
+2. Verify capability routes across the service families, responsive placement, keyboard previews, deferred video loading and gallery behavior with missing media.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

@@ -304,3 +304,9 @@
 - Split approved demos on the [Automex English SEO page](http://127.0.0.1:4341/en/services/digital-marketing/seo/#work-examples) into a light image gallery and navy video section. Each retains its published captions and descriptions and opens the existing media viewer. [Plan](../../plans/frontend/v1-development.md#fe-0512--separate-seo-images-and-videos)
 - Ran the Automex workspace’s `npm run check` and `npm run build`. Chromium checked six widths between 320 and 1440 px on the local staging-backed route. Reviewed phone and desktop captures, opened the published audit image and played its walkthrough by keyboard. Escape restored focus to each trigger. No video request preceded activation.
 - Exercised the compiled route with mixed, image-only, video-only and empty fixture galleries. Each item appeared once, and empty sections and work links were omitted as applicable.
+
+## 2026-12-02 · FE-05.13 · Shared Automex capability gallery
+
+- All Automex English capability routes now render the same Image gallery and Videos sections as SEO. The common renderer uses each capability’s published media and accessible labels. [Plan](../../plans/frontend/v1-development.md#fe-0513--use-the-seo-gallery-on-all-automex-capabilities)
+- The Automex workspace passed `npm run check` and `npm run build`. Followed the six service directory links on the staging-backed local preview and checked every one of the 39 linked capability pages. Fourteen showed both sections, and 25 had no demo media. Each eligible item appeared once, in order within its section. Empty galleries had no work link.
+- On [Business Websites](http://127.0.0.1:4341/en/services/web-services/business-websites/#work-examples), Chromium verified placement at 320, 390, 800 and 1440 pixels, keyboard previews, video playback and focus return. Scrolling downloaded no video. A disposable fixture on a non-SEO route in the compiled app verified image-only, video-only, mixed and empty galleries.

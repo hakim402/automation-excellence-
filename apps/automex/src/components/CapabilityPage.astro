@@ -6,7 +6,7 @@ import QuotePanel from "@automation-excellence/ui/quote-panel";
 import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
 import type { QuoteContent } from "@automation-excellence/ui/site-types";
 import messages from "../i18n/messages/en.json";
-import SeoWorkGallery from "./SeoWorkGallery.astro";
+import CapabilityWorkGallery from "./CapabilityWorkGallery.astro";
 import MediaPreviewScript from "./MediaPreviewScript.astro";
 import { fallbackPoster, isPortrait, mediaPreview } from "./media-preview";
 import styles from "./CapabilityPage.module.css";
@@ -90,59 +90,9 @@ const previews = [
     </section>
   )}
 
-  {demos.length > 0 && (page.path === "/en/services/digital-marketing/seo/" ? (
-    <div id="capability-examples"><SeoWorkGallery demos={demos} /></div>
-  ) : (
-    <section class={styles.examples} aria-labelledby="work-examples" id="capability-examples">
-      <div class={styles.wrap}>
-        <h2 id="work-examples" tabindex="-1">{messages.workExamples}</h2>
-        <div class={styles.examplesGrid}>
-          {demos.map(({ caption, description, previews }, index) => {
-            const hasVideo = previews.some(item => item.media.kind === "video");
-            const pair = previews.length === 2;
-            const showCopy = caption || description;
-            return (
-              <article class:list={[styles.example, {
-                [styles.withCopy]: showCopy,
-                [styles.dark]: hasVideo,
-                [styles.reversed]: showCopy && (hasVideo || index % 2 === 1),
-              }]}>
-                <div class:list={[styles.mediaGrid, {
-                  [styles.multiple]: previews.length > 1,
-                  [styles.pair]: pair,
-                  [styles.firstPortrait]: pair && isPortrait(previews[0].media) && !isPortrait(previews[1].media),
-                  [styles.secondPortrait]: pair && !isPortrait(previews[0].media) && isPortrait(previews[1].media),
-                }]}>
-                  {previews.map((item, position) => {
-                    const video = item.media.kind === "video";
-                    const orientation = item.media.width && item.media.height
-                      ? isPortrait(item.media) ? "Portrait" : item.media.width > item.media.height ? "Landscape" : ""
-                      : "";
-                    const mediaLabel = item.media.caption || caption || title;
-                    const label = `${video ? "Play video" : "View image"}: ${mediaLabel}${orientation && video ? ` · ${orientation}` : ""}${previews.length > 1 ? ` (${position + 1} of ${previews.length})` : ""}`;
-                    return (
-                      <figure class={styles.sample}>
-                        <a class={styles.thumbnail} href={item.source} data-preview={item.id} aria-label={label}>
-                          <img src={item.still} loading="lazy" decoding="async" alt="" />
-                          <span class={styles.symbol} aria-hidden="true">{video ? "▷" : "↗"}</span>
-                          {video && orientation && previews.length > 1 && <span class={styles.format} aria-hidden="true">{orientation}</span>}
-                        </a>
-                        {item.media.caption && item.media.caption !== caption && <figcaption>{item.media.caption}</figcaption>}
-                      </figure>
-                    );
-                  })}
-                </div>
-                {showCopy && <div class={styles.cardCopy}>
-                  {caption && <h3>{caption}</h3>}
-                  {description && <p>{description}</p>}
-                </div>}
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  ))}
+  {demos.length > 0 && (
+    <div id="capability-examples"><CapabilityWorkGallery demos={demos} /></div>
+  )}
 
   {previews.length > 0 && (
     <dialog class={styles.dialog} aria-labelledby="capability-preview-title" data-media-dialog>

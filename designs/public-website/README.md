@@ -104,7 +104,7 @@ Open the [SEO capability HTML mockup](automex/services/digital-marketing/seo/cap
 
 [FE-05.8](../../plans/frontend/v1-development.md#fe-058--implement-the-approved-automex-capability-layout) adapts the concept to the [Automex capability renderer](../../apps/automex/src/components/CapabilityPage.astro). It uses Wagtail’s published title, scope and gallery groups, with the Home quote panel and shared footer. Published video posters take priority. Fallbacks follow the published dimensions when available. When hero media is absent, the service’s image fills the three-panel layout and published demos stay in the gallery. The six [Automex service images](../../apps/automex/src/assets/service-heroes/) also provide fallback artwork on the main service pages.
 
-The [SEO gallery revision](../../plans/frontend/v1-development.md#fe-0512--separate-seo-images-and-videos) splits work on the Automex English SEO page into a light image gallery and a navy video section. Both use the existing media viewer.
+The [SEO gallery revision](../../plans/frontend/v1-development.md#fe-0512--separate-seo-images-and-videos) provides the light image gallery and navy video section for [all Automex English capability pages](../../plans/frontend/v1-development.md#fe-0513--use-the-seo-gallery-on-all-automex-capabilities). Both use the existing media viewer.
 
 ## How to save mockups
 
