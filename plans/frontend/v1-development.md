@@ -335,6 +335,12 @@ Configure two staging services with separate build artifacts, environment settin
 
 **Acceptance checks** Pin the source revision and build and check both apps. Verify the root redirects, locale routes, Services and a service detail, localized direction, static assets, dynamic media, and scoped backend access. Verify public HTTPS for both domains before removing the legacy Infinity files and route. Recheck both domains after cleanup and record any deferred joint launch checks under FE-11.
 
+### FE-10.2 — Guard local previews against an unavailable staging relay
+
+**Status** Complete. See the [verification record](../../progress/frontend/v1-development.md#2026-12-02--fe-102--restored-local-staging-previews). Covers local Automex English and Infinity Dari, Pashto, and English under [API-01](../../requirements/WEBSITE-REQUIREMENTS.md). Both local frontends returned 503 when launched with a placeholder relay directory. The [local staging instructions](../../apps/README.md#test-with-the-private-staging-api) prompt for the real relay directory and check readiness with TLS verification before Astro starts.
+
+**Acceptance checks** The startup instructions stop for a placeholder, missing or unhealthy relay. The active relay authenticates both brands, and both local previews render the corresponding pages over loopback.
+
 ## 11. FE-11 — Complete public staging acceptance
 
 **Status** Planned. **Requirements** §6–§7, OPS-01. **Depends on** FE-03–FE-10 and the BE-11 staging environment. Run the joint checks alongside BE-12.

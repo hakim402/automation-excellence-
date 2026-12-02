@@ -86,12 +86,19 @@ PY
 )
 ```
 
-Run the following from the repository root in a separate terminal. Substitute the printed relay directory. For Infinity, set `app=infinity`, `port=4342`, and `token_key=FRONTEND_INFINITY_TOKEN`. Each invocation passes its credential directly to the Astro server process.
+Run the following from the repository root in a separate terminal and paste the printed relay directory when prompted. For Infinity, set `app=infinity`, `port=4342`, and `token_key=FRONTEND_INFINITY_TOKEN`. Each invocation passes its credential directly to the Astro server process.
 
 ```sh
 (
   set -eu
-  relay_dir=/tmp/ae-vps-api.REPLACE_WITH_PRINTED_SUFFIX
+  printf 'Relay directory printed by the first terminal: '
+  IFS= read -r relay_dir
+  if [ ! -S "$relay_dir/api.sock" ] || [ ! -r "$relay_dir/api.crt.pem" ]; then
+    printf 'Start the relay and enter its current directory.\n' >&2
+    exit 1
+  fi
+  curl -fsS --max-time 15 --unix-socket "$relay_dir/api.sock" \
+    --cacert "$relay_dir/api.crt.pem" -o /dev/null https://api.automex.tech/readyz/
   app=automex
   port=4341
   token_key=FRONTEND_AUTOMEX_TOKEN
@@ -112,7 +119,7 @@ Run the following from the repository root in a separate terminal. Substitute th
 
 Open Automex on [port 4341 in English](http://127.0.0.1:4341/en/) and Infinity on port 4342 in [Dari](http://127.0.0.1:4342/prs/), [Pashto](http://127.0.0.1:4342/ps/), or [English](http://127.0.0.1:4342/en/). Choose free loopback ports if those are already in use. Stop the Astro processes and the relay with `Ctrl+C` in their terminals.
 
-If a page returns `503`, check the relay and certificate first. A healthy private listener returns `{"status":"ready"}`. An API `401` calls for checking the app’s credential. A `403` calls for checking the brand and locale.
+If a page returns `503`, check the relay and certificate first. Each relay restart prints a new directory. Restart both Astro apps with that directory. A healthy private listener returns `{"status":"ready"}`. An API `401` calls for checking the app’s credential. A `403` calls for checking the brand and locale.
 
 ```sh
 relay_dir=/tmp/ae-vps-api.REPLACE_WITH_PRINTED_SUFFIX
