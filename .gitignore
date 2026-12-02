@@ -100,10 +100,9 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 
-# Local website video originals
-/assets/website-video/
-/assets/Digital Marketing & SEO/**/*.mp4
-/assets/Digital Marketing & SEO - unused/
+# Local website assets and brand kit
+/assets/
+/brand-kit/
 
 # Machine-specific tooling and temporary files
 .DS_Store

@@ -1,9 +1,0 @@
-@import "../../automex/styles/fonts.css";
-
-@font-face {
-  font-family: "Noto Naskh Arabic";
-  src: url("../fonts/noto-naskh-arabic.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-}

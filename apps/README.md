@@ -2,6 +2,8 @@
 
 Automex and Infinity are independently deployable Astro server apps with separate brands and a shared Django/Wagtail backend. They use one npm lockfile. Run workspace commands from the repository root with Node.js 24 (`.nvmrc`).
 
+Both apps import fonts, styles, and artwork from the local `brand-kit/` directory. Supply the appropriate local brand kit at the repository root before checking, building, or starting the apps from a fresh checkout. Git ignores `brand-kit/` and the source media directory `assets/`.
+
 | App | npm workspace | Local address | Locales and root redirect | Canonical origin |
 | --- | --- | --- | --- | --- |
 | Automex | `@automation-excellence/automex` | `http://127.0.0.1:4321` | English (LTR), `/en/` | `https://automex.tech` |
