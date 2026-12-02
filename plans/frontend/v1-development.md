@@ -345,6 +345,14 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 1. Render the same image and video sections through the common capability template for current and newly published pages. Keep each page’s own media, descriptions, service hero and contextual quote.
 2. Verify capability routes across the service families, responsive placement, keyboard previews, deferred video loading and gallery behavior with missing media.
 
+### FE-05.14 — Apply the Digital Marketing design to all Automex services
+
+**Status** Implemented and verified locally. Reused the [Digital Marketing service design](../../designs/public-website/README.md#automex-service-detail-prototype) for all six Automex English service detail pages under [SVC-01–SVC-04](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). The design uses the live content and media contract.
+
+1. Generalize the compact header, three-panel hero, overview and capability catalog. Use each service’s published hero media and matching artwork fallback. Keep published capabilities in order and adapt the card rows to the number of items.
+2. Use published service and capability media for work examples and on-demand playback where available. Reuse the Home quote section, contextual Contact link and shared footer.
+3. Verify all six routes at desktop and phone widths. Check capability and quote links, approved media, keyboard playback, missing media and Digital Marketing’s existing layout.
+
 ### Remaining FE-05 acceptance checks
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.

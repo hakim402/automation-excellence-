@@ -8,7 +8,7 @@ import "../../../../../brand-kit/automex/styles/tokens.css";
 import heroArtwork from "../../../../../designs/public-website/automex/home/hero-artwork.png";
 import { serviceHeroes } from "../../assets/service-heroes";
 import CapabilityPage from "../../components/CapabilityPage.astro";
-import DigitalMarketingPage from "../../components/DigitalMarketingPage.astro";
+import ServiceShowcase from "../../components/ServiceShowcase.astro";
 import { siteConfig } from "../../i18n/locales";
 import messages from "../../i18n/messages/en.json";
 import { getBackend } from "../../server/api";
@@ -22,9 +22,9 @@ const page = route.page;
 const detailArtwork = page?.type === "service" || page?.type === "capability"
   ? serviceHeroes[page.content.serviceKey] ?? heroArtwork
   : undefined;
-const marketingPage = page?.type === "service" && page.content.serviceKey === "digital-marketing" ? page : undefined;
+const service = page?.type === "service" ? page : undefined;
 const capability = page?.type === "capability" ? page : undefined;
-const homeQuote = marketingPage || capability ? await getHomeQuote(getBackend(), route.locale) : undefined;
+const homeQuote = service || capability ? await getHomeQuote(getBackend(), route.locale) : undefined;
 const parent = capability && serviceParent(capability);
 const headerNavigation = [
   parent && { path: parent, label: capability?.content.serviceKey === "digital-marketing" ? "← Digital Marketing" : `← ${messages.backToService}` },
@@ -37,9 +37,9 @@ const headerNavigation = [
   <SiteLayout config={siteConfig} route={route}>
     <HomePage page={route.page} artwork={heroArtwork} labels={siteConfig.labels[route.locale] ?? siteConfig.labels.en} />
   </SiteLayout>
-) : marketingPage ? (
+) : service ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
-    <DigitalMarketingPage page={marketingPage} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
+    <ServiceShowcase page={service} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote} />
   </SiteLayout>
 ) : capability ? (
   <SiteLayout config={siteConfig} route={route} compactHeader headerNavigation={headerNavigation}>

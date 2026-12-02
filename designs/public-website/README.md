@@ -92,11 +92,13 @@ Digital Marketing & SEO, Cybersecurity, SEO, and Video Marketing remain the repr
 
 Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marketing/service-detail-concept.html) directly from the repository. The centered filmstrip opens the campaign demo on demand. The overview and eight filterable capability sections reproduce a snapshot of Automex English Wagtail copy in published order. Each section exposes its full scope, demo, capability page and gallery. The detail and gallery links use the [running Automex preview](http://127.0.0.1:4341/en/services/digital-marketing/). The topic filters, non-media illustrations and local project brief are design proposals. The MP4 uses the existing local video originals folder.
 
-[FE-05.5](../../plans/frontend/v1-development.md#fe-055--implement-the-automex-digital-marketing--seo-design) adapts this design to the [Automex Astro renderer](../../apps/automex/src/components/DigitalMarketingPage.astro). The published page uses the shared site navigation and footer, Wagtail copy and same-origin media. Its quote actions open Contact with the service and source path selected.
+[FE-05.5](../../plans/frontend/v1-development.md#fe-055--implement-the-automex-digital-marketing--seo-design) adapts this design to the [Automex Astro renderer](../../apps/automex/src/components/ServiceShowcase.astro). The published page uses the shared site navigation and footer, Wagtail copy and same-origin media. Its quote actions open Contact with the service and source path selected.
 
 [FE-05.6](../../plans/frontend/v1-development.md#fe-056--improve-automex-marketing-video-loading-and-reuse-the-home-quote-section) uses the Home quote section and the shared footer with the compact marketing header. When a video has no published poster, the page uses the Automex [landscape](../../brand-kit/automex/assets/video-poster-landscape.webp) or [portrait](../../brand-kit/automex/assets/video-poster-portrait.webp) poster. The video is requested when a visitor opens its preview.
 
 The [marketing capability card revision](../../plans/frontend/v1-development.md#fe-0510--restructure-automex-marketing-capability-cards) uses five desktop rows in CMS order. The heading leads directly into the first card. Consistent row gaps separate groups, and the compact pair moves side by side on tablets before stacking on phones. The second row stacks two compact cards beside a lead card. Each card links to its detail page and offers playback when the capability has a published video.
+
+[FE-05.14](../../plans/frontend/v1-development.md#fe-0514--apply-the-digital-marketing-design-to-all-automex-services) uses this layout across all six Automex services. Each service has its own hero artwork, published capability cards and available work examples. The card rows adapt to the number of capabilities.
 
 ### Automex capability detail prototype
 

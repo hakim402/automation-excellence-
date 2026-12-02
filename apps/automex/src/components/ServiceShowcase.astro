@@ -4,13 +4,13 @@ import type { Page } from "@automation-excellence/api-contract/content";
 import MediaFigure from "@automation-excellence/ui/media-figure";
 import QuotePanel from "@automation-excellence/ui/quote-panel";
 import { serviceQuoteQuery } from "@automation-excellence/ui/service-routing";
-import { scopedMediaUrl, scopedPath } from "@automation-excellence/ui/site-routing";
+import { scopedPath } from "@automation-excellence/ui/site-routing";
 import type { QuoteContent } from "@automation-excellence/ui/site-types";
 import { fallbackPoster, isPortrait, mediaPreview as preview } from "./media-preview";
-import { marketingCardMedia } from "../server/marketing-card-media";
+import { serviceCardMedia } from "../server/service-card-media";
 import messages from "../i18n/messages/en.json";
 import MediaPreviewScript from "./MediaPreviewScript.astro";
-import styles from "./DigitalMarketingPage.module.css";
+import styles from "./ServiceShowcase.module.css";
 
 interface Props {
   page: Extract<Page, { type: "service" }>;
@@ -20,6 +20,8 @@ interface Props {
 
 const { page, artwork, homeQuote } = Astro.props;
 const { locale, title, content } = page;
+const { serviceKey } = content;
+const marketing = serviceKey === "digital-marketing";
 const contactPath = `/${locale}/contact/` as const;
 const quoteQuery = serviceQuoteQuery(page);
 const quotePath = `${contactPath}?${quoteQuery}`;
@@ -29,7 +31,8 @@ const quote = homeQuote ?? {
   action: { label: messages.quote, path: contactPath },
   media: null,
 };
-const accentStart = title.lastIndexOf(" & ");
+const conjunction = title.lastIndexOf(" & ");
+const accentStart = conjunction >= 0 || marketing ? conjunction : title.lastIndexOf(" ");
 const capabilityKinds: Readonly<Record<string, string>> = {
   seo: "seo",
   "content-marketing": "content",
@@ -44,33 +47,45 @@ const illustrationPieces: Readonly<Record<string, number>> = {
   content: 1, paid: 3, social: 15, email: 3, brand: 3, analytics: 5,
 };
 
-const featured = preview(content.featuredVideo, locale, "marketing-featured-media", "Campaign film");
-const hero = preview(content.heroMedia, locale, "marketing-hero-media", "Featured media") ?? featured;
+const filmTitle = marketing ? "Campaign film" : "Featured video";
+const featured = preview(content.featuredVideo, locale, "service-featured-media", filmTitle);
+const hero = preview(content.heroMedia, locale, "service-hero-media", "Featured media") ?? (marketing ? featured : undefined);
 const still = hero?.still ?? artwork.src;
 const capabilities = await Promise.all(content.capabilities.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
   const slug = item.path.split("/").at(-2) ?? "";
-  const kind = Object.hasOwn(capabilityKinds, slug) ? capabilityKinds[slug] : "";
-  const id = `marketing-capability-${index + 1}`;
-  const { image, video } = await marketingCardMedia(item, locale);
+  const kind = marketing && Object.hasOwn(capabilityKinds, slug) ? capabilityKinds[slug] : "";
+  const id = `service-capability-${index + 1}`;
+  const { image, video } = await serviceCardMedia(item, locale, serviceKey);
   const placement = preview(item.previewMedia, locale, `${id}-media`, item.title);
   const film = placement?.media.kind === "video" ? placement : preview(video, locale, `${id}-film`, item.title);
-  return { ...item, id, kind, preview: placement, image: scopedMediaUrl(image?.url, locale), film };
+  return { ...item, id, kind, placement, image: preview(image, locale, `${id}-image`, item.title), film };
 }));
-const firstImage = capabilities.find(item => item.kind === "seo" && item.preview?.media.kind === "image")
-  ?? capabilities.find(item => item.preview?.media.kind === "image");
-const campaignFilm = hero?.media.kind === "video" ? hero : featured?.media.kind === "video" ? featured
-  : capabilities.find(item => item.kind === "video" && item.preview?.media.kind === "video")?.preview;
+const exampleImage = marketing
+  ? (capabilities.find(item => item.kind === "seo" && item.placement?.media.kind === "image")
+    ?? capabilities.find(item => item.placement?.media.kind === "image"))?.placement
+  : capabilities.find(item => item.image)?.image;
+const capabilityVideo = marketing
+  ? capabilities.find(item => item.kind === "video" && item.placement?.media.kind === "video")?.placement
+  : capabilities.find(item => item.film)?.film;
+const exampleVideo = [hero, featured, capabilityVideo].find(item => item?.media.kind === "video");
 const examples = [
-  firstImage?.preview && { ...firstImage.preview, title: firstImage.title },
-  campaignFilm && { ...campaignFilm, title: "Campaign film" },
+  exampleImage,
+  exampleVideo && { ...exampleVideo, title: marketing ? filmTitle : exampleVideo.title },
 ].filter(example => example !== undefined);
-const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabilities.map(item => item.film)])]
-  .filter(item => item !== undefined);
+const previews = Array.from(new Map(
+  [hero, ...examples, ...capabilities.map(item => item.film)]
+    .filter(item => item !== undefined)
+    .map(item => [item.id, item]),
+).values());
+
+const catalogStart = capabilities.length >= 4
+  ? ["feature", "lead", "stack", "stack", "feature"]
+  : ["feature"];
 ---
-<article class={styles.showcase} aria-labelledby="marketing-title" data-marketing-showcase data-media-gallery>
+<article class={styles.showcase} aria-labelledby="service-title" data-service-showcase data-media-gallery>
   <section class={styles.hero}>
     <div class={styles.wrap}>
-      <h1 id="marketing-title">
+      <h1 id="service-title">
         {accentStart < 0 ? title : <>{title.slice(0, accentStart)}{" "}<span class={styles.accent}>{title.slice(accentStart + 1)}</span></>}
       </h1>
       {content.goal && <p class={styles.lead}>{content.goal}</p>}
@@ -84,11 +99,11 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
       <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
       {hero ? (
           <a class={styles.frame} href={hero.source} data-preview={hero.id}>
-            <img src={still} alt="" fetchpriority="high" decoding="async" />
+            <img src={still} alt={hero.media.kind === "image" ? hero.media.alt ?? "" : ""} fetchpriority="high" decoding="async" />
             <span class={styles.filmMeta}>
               <span class={styles.watch}>
                 {hero.media.kind === "video"
-                  ? <><i class={styles.triangle} aria-hidden="true"></i> Play campaign film</>
+                  ? <><i class={styles.triangle} aria-hidden="true"></i> {marketing ? "Play campaign film" : "Play featured video"}</>
                   : <>View featured image <span aria-hidden="true">↗</span></>}
               </span>
             </span>
@@ -98,24 +113,25 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
   </section>
 
   {content.bodyHtml && (
-    <section id="overview" class:list={[styles.wrap, styles.overview]} aria-labelledby="marketing-overview">
-      <h2 id="marketing-overview">From search to inquiry</h2>
+    <section id="overview" class:list={[styles.wrap, styles.overview]} aria-labelledby="service-overview">
+      <h2 id="service-overview">{marketing ? "From search to inquiry" : messages.serviceOverview}</h2>
       <div class={styles.copy} set:html={content.bodyHtml} />
     </section>
   )}
 
   {capabilities.length > 0 && (
-    <section id="capabilities" class={styles.catalog} aria-labelledby="marketing-capabilities">
+    <section id="capabilities" class={styles.catalog} aria-labelledby="service-capabilities">
       <div class={styles.wrap}>
-        <h2 id="marketing-capabilities">Marketing capabilities</h2>
+        <h2 id="service-capabilities">{marketing ? "Marketing capabilities" : messages.capabilities}</h2>
         <div class={styles.spread}>
           {capabilities.map((item, index) => {
-            const arrangement = ["feature", "lead", "stack", "stack", "feature", "pair", "pair", "closing"][index] ?? "pair";
+            const lastUnpaired = index === capabilities.length - 1 && capabilities.length % 2 === 0;
+            const arrangement = catalogStart[index] ?? (lastUnpaired ? "closing" : "pair");
             const illustration = illustrationPieces[item.kind] ? item.kind : "content";
             return (
               <section class={styles.card} data-capability={item.kind} data-layout={arrangement} aria-labelledby={item.id}>
                 <div class={styles.visual} aria-hidden="true">
-                  {item.image ? <img src={item.image} loading="lazy" decoding="async" alt="" /> : (
+                  {item.image ? <img src={item.image.still} loading="lazy" decoding="async" alt="" /> : (
                     <span class={styles.illustration} data-art={illustration}>
                       {Array.from({ length: illustrationPieces[illustration] }, () => <i></i>)}
                     </span>
@@ -141,8 +157,8 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
   )}
 
   {examples.length > 0 && (
-    <section id="work-examples" class:list={[styles.wrap, styles.work]} aria-labelledby="marketing-work">
-      <h2 id="marketing-work">Work examples</h2>
+    <section id="work-examples" class:list={[styles.wrap, styles.work]} aria-labelledby="service-work">
+      <h2 id="service-work">Work examples</h2>
       <div class={styles.examples}>
         {examples.map(example => (
           <a class={styles.example} href={example.source} data-preview={example.id}>
@@ -158,9 +174,9 @@ const previews = [...new Set([hero, campaignFilm, firstImage?.preview, ...capabi
   )}
 
   {previews.length > 0 && (
-    <dialog class={styles.dialog} aria-labelledby="marketing-preview-title" data-marketing-dialog data-media-dialog>
+    <dialog class={styles.dialog} aria-labelledby="service-preview-title" data-media-dialog>
       <header>
-        <h2 id="marketing-preview-title"></h2>
+        <h2 id="service-preview-title"></h2>
         <form method="dialog"><button type="submit" aria-label="Close preview" autofocus>×</button></form>
       </header>
       <div data-preview-content></div>

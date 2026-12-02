@@ -1,5 +1,5 @@
 .showcase {
-  --marketing-gutter: clamp(18px, 5vw, 72px);
+  --showcase-gutter: clamp(18px, 5vw, 72px);
   background: var(--service-showcase-canvas);
   color: var(--color-heading);
   font: 400 1rem/1.6 var(--font-body);
@@ -18,11 +18,11 @@
 .showcase img { display: block; }
 .showcase button, .showcase summary { cursor: pointer; }
 .showcase :is(a, button, summary):focus-visible {
-  outline: 3px solid var(--marketing-focus, #1764a7);
+  outline: 3px solid var(--showcase-focus, #1764a7);
   outline-offset: 3px;
 }
 .wrap {
-  inline-size: min(1120px, 100% - 2 * var(--marketing-gutter));
+  inline-size: min(1120px, 100% - 2 * var(--showcase-gutter));
   margin-inline: auto;
 }
 
@@ -213,7 +213,7 @@ a.frame::after {
 .readMore:hover { background: var(--color-action); }
 .playVideo { color: var(--color-brand); border: 1px solid #b6c4d2; }
 .playVideo:hover { color: var(--color-action); border-color: currentColor; }
-.card[data-capability="video"] { background: var(--color-brand); color: white; --marketing-focus: white; }
+.card[data-capability="video"] { background: var(--color-brand); color: white; --showcase-focus: white; }
 .card[data-capability="video"] p { color: #e3ebf5; }
 .card[data-capability="video"] .readMore { background: white; color: var(--color-brand); }
 .card[data-capability="video"] .playVideo { color: white; }

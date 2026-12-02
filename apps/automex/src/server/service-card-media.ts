@@ -1,9 +1,9 @@
-import type { CapabilityCard, Locale, Media } from "@automation-excellence/api-contract/content";
+import type { CapabilityCard, Locale, Media, ServiceKey } from "@automation-excellence/api-contract/content";
 import { BackendApiError } from "@automation-excellence/api-contract/server";
 import { scopedMediaUrl } from "@automation-excellence/ui/site-routing";
 import { getBackend } from "./api";
 
-export async function marketingCardMedia(card: CapabilityCard, locale: Locale) {
+export async function serviceCardMedia(card: CapabilityCard, locale: Locale, serviceKey: ServiceKey) {
   const placement = scopedMediaUrl(card.previewMedia?.url, locale) ? card.previewMedia : null;
   let image = placement?.kind === "image" ? placement : null;
   let video = placement?.kind === "video" ? placement : null;
@@ -14,7 +14,7 @@ export async function marketingCardMedia(card: CapabilityCard, locale: Locale) {
       const result = await getBackend().getPage(locale, card.path);
       if (result.kind === "page" && result.page.type === "capability" &&
           result.page.locale === locale && result.page.path === card.path &&
-          result.page.content.serviceKey === "digital-marketing" &&
+          result.page.content.serviceKey === serviceKey &&
           result.page.content.capabilityRef === card.capabilityRef) {
         const { demos, heroMedia } = result.page.content;
         const assets = [...demos.flatMap(demo => demo.media), heroMedia].filter(
