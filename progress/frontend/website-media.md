@@ -28,3 +28,9 @@
 - Decoded all six source MP4s with `ffmpeg -v error -xerror`. Matched the two previous uploads per brand by SHA-256 and uploaded four remaining portrait clips per brand through Wagtail's media creation service. Use `Pet Carrier` to search for the newly uploaded samples in the [Automex](https://api.automex.tech/admin/workspace/lists/media/?brand=automex&kind=video) and [Infinity](https://api.automex.tech/admin/workspace/lists/media/?brand=infinity&kind=video) libraries.
 - A fresh read-only staging check matched all six local hashes to exactly one stored MP4 per brand. The four new clips remain library assets awaiting placement.
 - Added `/assets/website-video/` to `.gitignore`. Verified that `git check-ignore` matched all six files and `git ls-files` returned no tracked videos under that path.
+
+## 2026-12-02 · FE-MEDIA-05 · Eligible page revisions published
+
+- Extracted the two soundtracks locally with FFmpeg. Whisper classified each 10-second track as music in both automatic-language and English passes. Silero found no sustained speech. The longest above-threshold region was 64 ms in the portrait clip. Set the four Work Demo revisions to reflect the audio review and kept the original audio.
+- Used Wagtail’s standard draft, submit, and approve services to publish four Work Demos, 24 service updates, 156 capability updates, and eight case study updates. The other 24 eligible pages already had their latest revisions live. Five client projects still lack publication permission, leaving 20 case study versions in draft.
+- A fresh read-only staging audit verified 53 current live page revisions in each of the four scopes. The scoped Django API returned representative service, SEO, and case study video metadata, and authenticated media HEAD requests resolved all 20 sampled references. This verifies the backend. The Astro case study gallery rendering gap recorded in FE-MEDIA-03 remains open.

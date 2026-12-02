@@ -101,3 +101,14 @@ Compare each local MP4 with the media already uploaded to each brand by SHA-256.
 
 - Verify all six source files by hash in each brand library and count one match per brand and file.
 - Confirm Git ignores every source file under the directory and that the change contains only the ignore rule and project records.
+
+## 6. FE-MEDIA-05 — Review video audio and publish eligible page revisions
+
+**Status** Complete for eligible revisions. **Scope** Automex English and Infinity English, Dari, and Pashto. **Requirements** [ADM-02, ADM-03, and ADM-08](../../requirements/WEBSITE-REQUIREMENTS.md). **Depends on** FE-MEDIA-03. **Verification** [Publication record](../../progress/frontend/website-media.md#2026-12-02--fe-media-05--eligible-page-revisions-published).
+
+Check the two soundtracks locally. If they contain music and no speech, update the draft Work Demos to reflect that and publish them before publishing the dependent page revisions through the Wagtail review workflow. Leave client case studies without publication permission in draft.
+
+**Acceptance checks**
+
+- Verify each updated page and Work Demo has its latest revision live in the correct brand and language.
+- Check representative live service, capability, and case study payloads and authenticated video delivery. Confirm case study drafts without publication permission remain out of public results.
