@@ -90,7 +90,7 @@ Digital Marketing & SEO, Cybersecurity, SEO, and Video Marketing remain the repr
 
 ### Automex service detail prototype
 
-Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marketing/service-detail-concept.html) directly from the repository. It uses a cinematic poster with an on-demand showreel, followed by three navigable capability topics. An image feature, a paired campaign layout, and a wide video feature give the eight capabilities different treatments while keeping their reading order. The page also includes work examples, process, FAQ, and a sample quote form. It references the existing Automex brand assets and local automotive example video.
+Open the [Digital Marketing & SEO HTML prototype](automex/services/digital-marketing/service-detail-concept.html) directly from the repository. The centered filmstrip opens the campaign demo on demand. The overview and eight filterable capability sections reproduce a snapshot of Automex English Wagtail copy in published order. Each section exposes its full scope, demo, capability page and gallery. The detail and gallery links use the [running Automex preview](http://127.0.0.1:4341/en/services/digital-marketing/). The topic filters, non-media illustrations and local project brief are design proposals. The MP4 uses the existing local video originals folder.
 
 ## How to save mockups
 

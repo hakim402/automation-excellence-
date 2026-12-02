@@ -270,11 +270,11 @@ Render the service goal, sanitized rich text, approved featured video, and order
 
 ### FE-05.4 — Prototype the service detail redesign
 
-**Status** Ready for Owner review. The [single HTML review file](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) covers Automex Digital Marketing & SEO using the brand kit and existing sample media. It shows a cinematic hero with on-demand playback, a service overview, all eight capability sections, work examples, process, FAQ, and a local quote interaction. Review the desktop and mobile design before adapting it to the live templates or other locales.
+**Status** Ready for Owner review. The [single HTML review file](../../designs/public-website/automex/services/digital-marketing/service-detail-concept.html) covers Automex English Digital Marketing & SEO. It uses a centered filmstrip, the published overview, eight capability sections, work examples and a local project brief. Review the composition and copy on desktop and mobile before adapting the design to Astro or other locales.
 
-**Acceptance checks** Open the file directly, verify desktop and mobile layout, and exercise capability navigation, video playback, gallery, FAQ, and quote interaction with the keyboard.
+**Reference and content revision** Compare SVC-01–04 with the English service rendered by the running Automex preview. Preserve the goal, overview, capability order, descriptions and gallery destinations. Use the reference designs’ centered headline, layered media and mixed column widths to organize the longer page. Grouping, topic filters and schematic illustrations belong to the design proposal.
 
-**Review revision** Organize the eight capabilities into three navigable topics. Use a dedicated image composition for SEO, a paired layout for smaller campaign capabilities, and a separate video feature. Preserve the editorial order, full descriptions, deliverables, and detail actions. Compare desktop, tablet, and mobile reading order before returning the updated prototype for review.
+**Acceptance checks** Open the file directly and compare the rendered copy with the published service. Check desktop and mobile reading order, native video playback and seeking, topic filtering, expanded scope, gallery links, local quote preview and keyboard focus.
 
 ### Remaining FE-05 acceptance checks
 
