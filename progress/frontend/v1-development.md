@@ -379,3 +379,9 @@
 
 - Home Featured Work and the Work directory render the published gallery pair behind the cover when the API supplies two eligible images. IntelliCart and Job Prep use the approved illustrations when the pair is absent or incomplete. [Frontend plan](../../plans/frontend/v1-development.md#fe-063--use-published-work-card-images-with-illustration-fallback) · [Backend verification](../backend/v1-development.md#2026-12-03--be-055--published-supporting-images-for-work-cards)
 - Both workspace checks and production builds passed. A local fixture against the compiled apps verified complete, incomplete, empty and older responses in all four views. Chromium verified image decoding, no horizontal overflow and mirrored panel order at 320, 390, 768 and 1440 px. The attempt against the staging-backed preview stalled on media delivery and did not complete.
+
+## 2026-12-03 · FE-06.4 · Automex IntelliCart case study mockup
+
+- Prepared one [English HTML concept](../../designs/public-website/automex/work/intellicart/case-study-concept.html) for the [case study design step](../../plans/frontend/v1-development.md#fe-064--design-the-automex-intellicart-case-study). The marketplace demo uses Automex’s published overview and cover, the approved storefront and seller illustrations, and the Home quote and footer design. The published page had one image in its gallery at review time.
+- Checked the local HTML preview with Playwright and Chromium at 320, 390, 600, 768, 1024 and 1440 px. Verified image decoding, page width, Work and section navigation, keyboard access to the mobile menu and gallery dialog, Escape dismissal and focus return. Reviewed full-page desktop and phone captures.
+- Awaiting Owner design review before implementing the public page.

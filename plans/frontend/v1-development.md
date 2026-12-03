@@ -431,6 +431,13 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 1. Use the published supporting image pair from the case study card payload. When fewer than two images are available, render the approved illustration pair.
 2. Verify the local routes and both builds. Exercise the fallback and published-image paths with a disposable fixture, including duplicate and video entries and unavailable detail responses.
 
+### FE-06.4 — Design the Automex IntelliCart case study
+
+**Status** Mockup checked locally and awaiting Owner review. **Scope** One English HTML mockup for Automex. **Requirements** [§1 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [Work directory reference](../../designs/public-website/automex/work/work-directory-concept.html), the published IntelliCart demo and the Home quote and footer design.
+
+1. Register the specific route and build a [responsive concept](../../designs/public-website/automex/work/intellicart/case-study-concept.html) with the project overview, delivered workflows and published gallery. Distinguish supporting illustrations from gallery media.
+2. Check desktop, phone, keyboard navigation, gallery controls and local assets. Submit the design for Owner review before changing the public route.
+
 ## 7. FE-07 — Build the localized quote form
 
 **Status** Planned. **Requirements** SVC-04, INQ-01–INQ-04, API-01. **Depends on** FE-05 for source links, FE-06 for the Contact page, relevant FE-02 form states, and BE-08–BE-09 for integration.
