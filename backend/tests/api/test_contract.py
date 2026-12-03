@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.test import SimpleTestCase
 
-FIXTURES = Path(__file__).resolve().parents[3] / "packages" / "api-contract" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[3] / "frontends" / "packages" / "api-contract" / "fixtures"
 ERRORS = {
     400: "invalid_request",
     401: "unauthorized",

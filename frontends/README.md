@@ -1,8 +1,8 @@
 # Public frontend setup
 
-Automex and Infinity are independently deployable Astro server apps with separate brands and a shared Django/Wagtail backend. They use one npm lockfile. Run workspace commands from the repository root with Node.js 24 (`.nvmrc`).
+Automex and Infinity are independently deployable Astro server apps with separate brands and a shared Django/Wagtail backend. The app workspaces are in `apps/automex/` and `apps/infinity/`. They use one npm lockfile. Run workspace commands from `frontends/` with Node.js 24 (`.nvmrc`). From the repository root, use `npm --prefix frontends` with the same commands.
 
-The fonts, styles, and artwork required to build both apps are in the [shared UI assets](../packages/ui/src/assets/).
+The fonts, styles, and artwork required to build both apps are in the [shared UI assets](packages/ui/src/assets/).
 
 | App | npm workspace | Local address | Locales and root redirect | Canonical origin |
 | --- | --- | --- | --- | --- |
@@ -63,5 +63,5 @@ HOST=127.0.0.1 PORT=4321 npm run start -w @automation-excellence/automex
 
 ## Working on the frontends
 
-- Use each app’s `src/pages/`, `src/i18n/`, and `src/server/api.ts` for brand routing, locales, and server configuration. Put reusable UI in [packages/ui](../packages/ui/) and API types and fixtures in [packages/api-contract](../packages/api-contract/).
-- Run `npm run check` and `npm run build` from the root. For shared layout or navigation changes, check desktop and mobile layouts, keyboard navigation, and English LTR plus Dari and Pashto RTL. For CMS integration, use published records and verify that browser requests stay on the frontend origin.
+- Use each app’s `src/pages/`, `src/i18n/`, and `src/server/api.ts` for brand routing, locales, and server configuration. Put reusable UI in [packages/ui](packages/ui/) and API types and fixtures in [packages/api-contract](packages/api-contract/).
+- Run `npm run check` and `npm run build` from `frontends/`. For shared layout or navigation changes, check desktop and mobile layouts, keyboard navigation, and English LTR plus Dari and Pashto RTL. For CMS integration, use published records and verify that browser requests stay on the frontend origin.

@@ -65,7 +65,7 @@ Run all tests from `backend/` with `.venv/bin/python manage.py test`. To run an 
 | `tests.operations` | Monitoring and operational commands |
 | `tests.integration` | Cross-app launch rehearsal |
 
-Backend fixture files are in `tests/fixtures/`. Shared API contract fixtures live in [packages/api-contract/fixtures/](../packages/api-contract/fixtures/).
+Backend fixture files are in `tests/fixtures/`. Shared API contract fixtures live in [frontends/packages/api-contract/fixtures/](../frontends/packages/api-contract/fixtures/).
 
 ## Staging and production settings
 
@@ -75,7 +75,7 @@ Run migrations, `setup_brands`, and `collectstatic` with the same settings befor
 
 Authorized media responses delegate to the [private Nginx location](deploy/nginx-private-media.conf) in staging and production. Use the same `MEDIA_ROOT` for Django and the Nginx `alias`, and retain the `internal` directive. The local settings serve authorized files and single byte ranges directly from Django. Public files and private media use separate roots.
 
-The [API contract package](../packages/api-contract/) contains shared TypeScript types and test fixtures.
+The [API contract package](../frontends/packages/api-contract/) contains shared TypeScript types and test fixtures.
 
 The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`. Call it from the frontend server using the matching bearer token. A newly bootstrapped local database has site and locale trees. Published page routes become available after editorial publication. Tests load representative records into their disposable database.
 

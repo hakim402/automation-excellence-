@@ -117,6 +117,7 @@ Thumbs.db
 
 # Former locations of private project documentation
 /packages/api-contract/*.md
+/frontends/packages/api-contract/*.md
 /designs/
 /operations/
 /plans/
