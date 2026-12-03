@@ -11,7 +11,7 @@ from apps.brands.models import Brand
 from apps.inquiries.models import NotificationJob, OperationsAlert
 from apps.operations.monitor import collect_issues, notify
 
-from .test_inquiry_workflow import NOW, saved_inquiry
+from tests.inquiries.test_inquiry_workflow import NOW, saved_inquiry
 
 PROBES = {"backend": "http://localhost/readyz/", "automex": "https://automex.example.test/en/",
           "infinity": "https://infinity.example.test/prs/"}

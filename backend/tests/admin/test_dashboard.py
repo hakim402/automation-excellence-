@@ -13,8 +13,8 @@ from apps.content.pages import create_page
 from apps.content.publishing import save_draft, unpublish
 from apps.inquiries.models import Inquiry, NotificationJob
 
-from .test_inquiry_workflow import saved_inquiry
-from .test_publishing import publish
+from tests.inquiries.test_inquiry_workflow import saved_inquiry
+from tests.content.test_publishing import publish
 
 
 MONDAY = datetime(2026, 11, 30, tzinfo=UTC)
