@@ -1,10 +1,10 @@
 from django.http import JsonResponse
 from wagtail.whitelist import DEFAULT_ELEMENT_RULES, Whitelister, attribute_rule, check_url
 
-from content.media import SAMPLE_LABELS, logo_media, page_media
-from content.models import HOME_SECTIONS, BrandSettings, LocaleSettings, PageKind, PathAlias
-from content.pages import canonical_path, live_pages, ordered_capabilities, ordered_services
-from content.routes import normalize_public_path
+from apps.content.media import SAMPLE_LABELS, logo_media, page_media
+from apps.content.models import HOME_SECTIONS, BrandSettings, LocaleSettings, PageKind, PathAlias
+from apps.content.pages import canonical_path, live_pages, ordered_capabilities, ordered_services
+from apps.content.routes import normalize_public_path
 
 from .scope import api_error, frontend_scope, resolve_scope
 

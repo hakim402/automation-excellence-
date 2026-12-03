@@ -8,11 +8,11 @@ from django.core.management import call_command
 from django.db import OperationalError
 from django.test import TestCase, override_settings
 
-from brands.models import Brand
-from content.catalog import ServiceKey
-from content.models import BrandSettings, LocaleSettings, PageKind
-from content.pages import create_page
-from content.publishing import save_draft, unpublish
+from apps.brands.models import Brand
+from apps.content.catalog import ServiceKey
+from apps.content.models import BrandSettings, LocaleSettings, PageKind
+from apps.content.pages import create_page
+from apps.content.publishing import save_draft, unpublish
 
 from .test_brands import TOKENS
 from .test_contract import FIXTURES

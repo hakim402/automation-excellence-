@@ -4,8 +4,8 @@ from django.http import JsonResponse
 from django.db import DatabaseError
 from django.views.decorators.csrf import csrf_exempt
 
-from inquiries.validation import PROPERTIES, normalize_quote, submission_id
-from inquiries.intake import receive_quote, validate_live_selection
+from apps.inquiries.validation import PROPERTIES, normalize_quote, submission_id
+from apps.inquiries.intake import receive_quote, validate_live_selection
 
 from .scope import api_error, frontend_scope, resolve_scope
 

@@ -10,12 +10,12 @@ from django.db import IntegrityError, connection
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
-from brands.models import Brand
-from content.catalog import ServiceKey
-from content.models import PageKind
-from content.pages import create_page
-from content.publishing import unpublish
-from inquiries.models import Inquiry, InquiryReceipt, NotificationJob, QuoteRateWindow
+from apps.brands.models import Brand
+from apps.content.catalog import ServiceKey
+from apps.content.models import PageKind
+from apps.content.pages import create_page
+from apps.content.publishing import unpublish
+from apps.inquiries.models import Inquiry, InquiryReceipt, NotificationJob, QuoteRateWindow
 
 from .test_brands import TOKENS
 from .test_contract import FIXTURES
@@ -128,14 +128,14 @@ class InquiryTests(TestCase):
     @override_settings(QUOTE_LIMIT_PER_MINUTE=1)
     def test_failed_transaction_and_rate_limit(self):
         payload = self.payload()
-        with patch("inquiries.intake.NotificationJob.objects.create", side_effect=IntegrityError("simulated")):
+        with patch("apps.inquiries.intake.NotificationJob.objects.create", side_effect=IntegrityError("simulated")):
             failed = post_quote(self.client, "infinity", payload)
         self.assertEqual(failed.status_code, 503)
         self.assertFalse(Inquiry.objects.exists())
         self.assertFalse(InquiryReceipt.objects.exists())
         self.assertFalse(NotificationJob.objects.exists())
         self.assertFalse(QuoteRateWindow.objects.exists())
-        with patch("inquiries.intake.timezone.now", return_value=timezone.now()):
+        with patch("apps.inquiries.intake.timezone.now", return_value=timezone.now()):
             self.assertEqual(post_quote(self.client, "infinity", payload).status_code, 201)
             self.assertEqual(post_quote(self.client, "infinity", payload).status_code, 200)
             throttled = post_quote(self.client, "infinity", {**payload, "submissionId": str(uuid4())})

@@ -8,14 +8,14 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from brands.models import Brand, NotificationRecipient, Role
-from brands.staff import save_staff
-from inquiries.delivery import alert_one, deliver_one
-from inquiries.models import (
+from apps.brands.models import Brand, NotificationRecipient, Role
+from apps.brands.staff import save_staff
+from apps.inquiries.delivery import alert_one, deliver_one
+from apps.inquiries.models import (
     Inquiry, InquiryDeletion, InquiryEvent, InquiryNote, InquiryReceipt,
     NotificationJob, OperationsAlert,
 )
-from inquiries.workflow import add_note, sweep_retention, update_inquiry
+from apps.inquiries.workflow import add_note, sweep_retention, update_inquiry
 
 NOW = datetime(2026, 11, 30, 12, tzinfo=UTC)
 
@@ -99,14 +99,14 @@ class InquiryWorkflowTests(TestCase):
         NotificationRecipient.objects.create(brand=self.infinity, user=self.manager)
         job = inquiry.notification
         when = NOW
-        with patch("inquiries.delivery.send_inquiry_email", side_effect=OSError("synthetic outage")):
+        with patch("apps.inquiries.delivery.send_inquiry_email", side_effect=OSError("synthetic outage")):
             for delay in (timedelta(minutes=5), timedelta(minutes=30), timedelta(hours=2)):
                 self.assertTrue(deliver_one(now=when))
                 job.refresh_from_db()
                 self.assertEqual(job.due_at, when + delay)
                 self.assertFalse(deliver_one(now=when + delay - timedelta(seconds=1)))
                 when += delay
-            with self.assertLogs("inquiries.delivery", level="WARNING") as log:
+            with self.assertLogs("apps.inquiries.delivery", level="WARNING") as log:
                 self.assertTrue(deliver_one(now=when))
         self.assertNotIn(inquiry.description, " ".join(log.output))
         self.assertNotIn(inquiry.email, " ".join(log.output))
@@ -116,7 +116,7 @@ class InquiryWorkflowTests(TestCase):
         self.assertTrue(Inquiry.objects.filter(pk=inquiry.pk).exists())
         alert = OperationsAlert.objects.get(job=job)
 
-        with patch("inquiries.delivery.requests.post", return_value=Mock(status_code=204)) as sender:
+        with patch("apps.inquiries.delivery.requests.post", return_value=Mock(status_code=204)) as sender:
             self.assertTrue(alert_one(now=when))
             alert_body = sender.call_args.kwargs["json"]
             self.assertEqual(alert_body, {
@@ -147,7 +147,7 @@ class InquiryWorkflowTests(TestCase):
         inquiry = saved_inquiry(self.automex)
         NotificationRecipient.objects.create(brand=self.automex, user=self.other)
         get_user_model().objects.filter(pk=self.other.pk).update(is_active=False)
-        with self.assertLogs("inquiries.delivery", level="WARNING"):
+        with self.assertLogs("apps.inquiries.delivery", level="WARNING"):
             self.assertTrue(deliver_one(now=NOW))
         job = NotificationJob.objects.get(inquiry=inquiry)
         self.assertEqual(job.failure, "no_recipients")
@@ -169,7 +169,7 @@ class InquiryWorkflowTests(TestCase):
             inquiry=stale, brand=self.infinity, submission_id=uuid4(), digest="0" * 64, expires_at=NOW,
         )
         OperationsAlert.objects.create(job=expired.notification, reason="no_recipients")
-        with patch("inquiries.workflow.timezone.now", return_value=NOW - timedelta(days=1)):
+        with patch("apps.inquiries.workflow.timezone.now", return_value=NOW - timedelta(days=1)):
             update_inquiry(self.manager, retained.pk, status=Inquiry.Status.IN_PROGRESS, assignee=None)
             update_inquiry(self.manager, retained.pk, status=Inquiry.Status.CLOSED, assignee=None)
 

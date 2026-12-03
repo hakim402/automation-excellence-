@@ -6,14 +6,14 @@ The shared Wagtail admin and versioned Django API use Python 3.13 and PostgreSQL
 
 | Package | Responsibility |
 |---|---|
-| `brands/` | Brand and locale identity, permissions, staff access, and notification recipients |
-| `content/` | Wagtail pages, settings revisions, media, previews, publishing, and permanent deletion |
-| `inquiries/` | Quote validation, intake, staff workflow, retention, and delivery |
-| `operations/` | Monitoring, backups, recovery, and scheduled commands |
+| `apps/brands/` | Brand and locale identity, permissions, staff access, and notification recipients |
+| `apps/content/` | Wagtail pages, settings revisions, media, previews, publishing, and permanent deletion |
+| `apps/inquiries/` | Quote validation, intake, staff workflow, retention, and delivery |
+| `apps/operations/` | Monitoring, backups, recovery, and scheduled commands |
 | `workspace/` | Shared admin access, company selection, dashboard, account, and list presentation |
 | `api/v1/` | Brand-scoped HTTP endpoints for the two frontend servers |
 
-The three business apps keep their staff-facing views and forms in `admin_ui/`. Wagtail discovers routes through each installed app’s `wagtail_hooks.py`. The shared workspace is a Python package. Models, migrations, and management commands belong to the installed apps.
+The three business apps keep their staff-facing views and forms in `admin_ui/`. Wagtail discovers routes through each installed app’s `wagtail_hooks.py`. The installed app packages live under `apps/` and use their original Django app labels. The shared workspace is a Python package. Models, migrations, and management commands belong to the installed apps.
 
 ## Local setup
 

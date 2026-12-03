@@ -6,12 +6,12 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from brands.models import Brand, Role
-from brands.staff import save_staff
-from content.models import Demo, LocaleSettings, PageKind
-from content.pages import create_page
-from content.publishing import save_draft, unpublish
-from inquiries.models import Inquiry, NotificationJob
+from apps.brands.models import Brand, Role
+from apps.brands.staff import save_staff
+from apps.content.models import Demo, LocaleSettings, PageKind
+from apps.content.pages import create_page
+from apps.content.publishing import save_draft, unpublish
+from apps.inquiries.models import Inquiry, NotificationJob
 
 from .test_inquiry_workflow import saved_inquiry
 from .test_publishing import publish

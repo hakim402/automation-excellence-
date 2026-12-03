@@ -7,9 +7,9 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
-from brands.models import Brand
-from inquiries.models import NotificationJob, OperationsAlert
-from operations.monitor import collect_issues, notify
+from apps.brands.models import Brand
+from apps.inquiries.models import NotificationJob, OperationsAlert
+from apps.operations.monitor import collect_issues, notify
 
 from .test_inquiry_workflow import NOW, saved_inquiry
 
@@ -43,7 +43,7 @@ class MonitoringTests(TestCase):
 
         with TemporaryDirectory() as temporary:
             Path(temporary, "pair-20261128T000000Z.cms").touch()
-            with patch("operations.monitor.requests.get", side_effect=[
+            with patch("apps.operations.monitor.requests.get", side_effect=[
                 response(503), response(200), response(503),
             ]) as web:
                 issues = collect_issues(probes=PROBES, backup_dir=temporary, now=NOW)
@@ -57,7 +57,7 @@ class MonitoringTests(TestCase):
                 {"check": "backup_freshness", "reason": "missing_or_stale"},
             ])
 
-        with patch("operations.monitor.requests.post", return_value=response(202)) as alerts:
+        with patch("apps.operations.monitor.requests.post", return_value=response(202)) as alerts:
             self.assertTrue(notify("https://alerts.example.test/monitor", "fixture-key", issues))
             payload = alerts.call_args.kwargs["json"]
             self.assertEqual(payload, {"event": "backend_monitor", "issues": issues})

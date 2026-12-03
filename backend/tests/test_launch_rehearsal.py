@@ -9,13 +9,13 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from brands.models import Brand, Role
-from brands.staff import save_staff
-from content.catalog import ServiceKey
-from content.models import Demo, MediaAsset, PageKind
-from content.pages import create_page
-from inquiries.delivery import alert_one, deliver_one
-from inquiries.models import Inquiry, NotificationJob
+from apps.brands.models import Brand, Role
+from apps.brands.staff import save_staff
+from apps.content.catalog import ServiceKey
+from apps.content.models import Demo, MediaAsset, PageKind
+from apps.content.pages import create_page
+from apps.inquiries.delivery import alert_one, deliver_one
+from apps.inquiries.models import Inquiry, NotificationJob
 
 from .test_brands import TOKENS
 from .test_inquiries import content_tree, fixture_quote, post_quote
@@ -142,9 +142,9 @@ class FixtureLaunchRehearsal(TestCase):
         self.assertContains(self.client.get(detail), "No eligible notification recipients")
 
     def verify_alert_delivery(self):
-        with self.assertLogs("inquiries.delivery", level="WARNING"):
+        with self.assertLogs("apps.inquiries.delivery", level="WARNING"):
             self.assertTrue(deliver_one())
-        with patch("inquiries.delivery.requests.post", return_value=Mock(status_code=204)) as endpoint:
+        with patch("apps.inquiries.delivery.requests.post", return_value=Mock(status_code=204)) as endpoint:
             self.assertTrue(alert_one())
             body = endpoint.call_args.kwargs["json"]
             self.assertEqual(body["event"], "inquiry_delivery_failed")

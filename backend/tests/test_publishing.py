@@ -3,12 +3,12 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 
-from brands.models import Brand, Role
-from brands.staff import save_staff
-from content.catalog import ServiceKey
-from content.models import BrandSettings, ContentPage, LocaleSettings, PageKind, ReviewEvent
-from content.pages import canonical_path, create_page, live_pages, ordered_capabilities
-from content.publishing import history, publish as publish_revision, restore, save_draft, unpublish
+from apps.brands.models import Brand, Role
+from apps.brands.staff import save_staff
+from apps.content.catalog import ServiceKey
+from apps.content.models import BrandSettings, ContentPage, LocaleSettings, PageKind, ReviewEvent
+from apps.content.pages import canonical_path, create_page, live_pages, ordered_capabilities
+from apps.content.publishing import history, publish as publish_revision, restore, save_draft, unpublish
 
 
 def publish(obj, actor, reviewer=None):
