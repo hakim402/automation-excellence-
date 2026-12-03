@@ -1,6 +1,6 @@
 import type { CapabilityCard, Locale, Media, ServiceKey } from "@automation-excellence/api-contract/content";
 import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
-import { scopedMediaUrl } from "../../site/routing";
+import { scopedMediaUrl } from "../../site/paths";
 
 export async function serviceCardMedia(
   card: CapabilityCard,

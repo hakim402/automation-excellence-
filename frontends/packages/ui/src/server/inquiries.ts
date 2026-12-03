@@ -1,6 +1,6 @@
 import type { Locale, Path } from "@automation-excellence/api-contract/content";
 import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
-import { scopedPath, supportedLocale } from "../site/routing";
+import { scopedPath, supportedLocale } from "../site/paths";
 import type { SiteConfig } from "../site/types";
 
 type Backend = ReturnType<typeof createBackendClient>;

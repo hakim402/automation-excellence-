@@ -1,7 +1,7 @@
 import type { ImageMetadata } from "astro";
 import type { Locale, ServiceCard, ServiceKey } from "@automation-excellence/api-contract/content";
 import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
-import { scopedPath } from "../site/routing";
+import { scopedPath } from "../site/paths";
 import { mediaPreview, type VideoPosters } from "../media/media-preview";
 
 export interface ServiceCardAssets {

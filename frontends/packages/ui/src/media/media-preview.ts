@@ -1,5 +1,5 @@
 import type { Locale, Media } from "@automation-excellence/api-contract/content";
-import { scopedMediaUrl } from "../site/routing";
+import { scopedMediaUrl } from "../site/paths";
 
 export interface VideoPosters {
   landscape: string;

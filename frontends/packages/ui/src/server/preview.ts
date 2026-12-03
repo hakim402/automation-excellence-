@@ -2,8 +2,10 @@ import type { APIContext } from "astro";
 import type { Locale } from "@automation-excellence/api-contract/content";
 import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
 import type { Preview } from "@automation-excellence/api-contract/site";
-import { getHomeQuote, scopedPath, serveMedia, supportedLocale } from "./routing";
-import type { ContentRoute, SiteConfig } from "./types";
+import { scopedPath, supportedLocale } from "../site/paths";
+import type { ContentRoute, SiteConfig } from "../site/types";
+import { serveMedia } from "./media";
+import { getHomeQuote } from "./pages";
 
 type Backend = ReturnType<typeof createBackendClient>;
 type Context = Pick<APIContext, "url" | "session">;

@@ -1,5 +1,5 @@
 import type { Page } from "@automation-excellence/api-contract/content";
-import { scopedPath } from "../site/routing";
+import { scopedPath } from "../site/paths";
 
 export type ServiceDetailPage = Extract<Page, { type: "service" | "capability" }>;
 

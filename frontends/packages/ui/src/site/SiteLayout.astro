@@ -3,9 +3,9 @@ import type { Link } from "@automation-excellence/api-contract/content";
 import QuoteDialog from "../contact/QuoteDialog.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import { serviceQuoteQuery } from "../services/service-routing";
-import { scopedMediaUrl, scopedPath, supportedLocale } from "./routing";
+import { scopedMediaUrl, scopedPath, supportedLocale } from "./paths";
 import type { ContentRoute, SiteConfig } from "./types";
-import { publishedLanguages } from "./seo";
+import { publishedLanguages } from "./languages";
 import styles from "./SiteLayout.module.css";
 
 interface Props {

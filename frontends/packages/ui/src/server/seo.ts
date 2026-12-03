@@ -1,19 +1,7 @@
-import type { Alternate, Locale, Path } from "@automation-excellence/api-contract/content";
 import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
-import { scopedPath, supportedLocale } from "./routing";
-import type { SiteConfig } from "./types";
-
-const language = { en: "en", prs: "fa-AF", ps: "ps-AF" } satisfies Record<Locale, string>;
-
-export function publishedLanguages(config: SiteConfig, locale: Locale, path: Path, alternates: Alternate[]) {
-  const paths = new Map([[locale, path]]);
-  for (const alternate of alternates) {
-    if (alternate.locale !== locale && supportedLocale(config, alternate.locale) && scopedPath(alternate.path, alternate.locale)) {
-      paths.set(alternate.locale, alternate.path);
-    }
-  }
-  return Array.from(paths, ([locale, path]) => ({ locale, path, language: language[locale] }));
-}
+import { publishedLanguages } from "../site/languages";
+import { scopedPath, supportedLocale } from "../site/paths";
+import type { SiteConfig } from "../site/types";
 
 const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
 const xml = (text: string) => text.replace(/[&<>"']/g, char => entities[char]);

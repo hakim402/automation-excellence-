@@ -9,8 +9,8 @@ Automex and Infinity are independently deployable Astro server apps with separat
 | `apps/<brand>/src/pages/` | Astro file routes. Each entry binds its brand to shared renderers or HTTP handlers. |
 | `apps/<brand>/src/brand/` | Brand configuration, localized text, theme styles, logos, and Home, service, and video artwork. |
 | [`config/`](config/) | Common Astro server, runtime environment, and preview-session configuration. |
-| [`packages/ui/src/site/`](packages/ui/src/site/) | Shared page selection, header and footer layout, locale routing, SEO, and preview flow. |
-| [`packages/ui/src/server/`](packages/ui/src/server/) | Shared route handlers and the server-only Django client. |
+| [`packages/ui/src/site/`](packages/ui/src/site/) | Shared page selection, layout, locale and URL helpers, and language alternates. |
+| [`packages/ui/src/server/`](packages/ui/src/server/) | Server-only Django client, page loading, media delivery, previews, inquiries, and sitemap and robots responses. |
 | [`packages/ui/src/`](packages/ui/src/) | UI grouped by feature. Services separates detail pages from reusable showcase cards and stages. Shared media tools live in `media/`, project artwork in `work/artwork/`, and shared font files in `assets/fonts/`. |
 | [`packages/api-contract/`](packages/api-contract/) | Django API types, transport, and response fixtures. |
 

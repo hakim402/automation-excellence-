@@ -2,7 +2,8 @@
 import AboutPage from "../about/AboutPage.astro";
 import ContactPage from "../contact/ContactPage.astro";
 import HomePage from "../home/HomePage.astro";
-import { scopedMediaUrl, getHomeQuote } from "./routing";
+import { getHomeQuote } from "../server/pages";
+import { scopedMediaUrl } from "./paths";
 import { getBackend } from "../server/backend";
 import ServicesDirectory from "../services/ServicesDirectory.astro";
 import CapabilityPage from "../services/detail/CapabilityPage.astro";

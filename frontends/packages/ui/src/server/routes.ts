@@ -1,10 +1,11 @@
 import type { APIRoute, AstroGlobal } from "astro";
-import { quoteOptions, submitQuote } from "../contact/inquiry-server";
-import { previewHeaders, resolvePreview, servePreviewMedia } from "../site/preview";
-import { resolveRoute, serveMedia } from "../site/routing";
-import { serveRobots, serveSitemap } from "../site/seo";
 import type { SiteConfig } from "../site/types";
 import { getBackend } from "./backend";
+import { quoteOptions, submitQuote } from "./inquiries";
+import { serveMedia } from "./media";
+import { resolveRoute } from "./pages";
+import { previewHeaders, resolvePreview, servePreviewMedia } from "./preview";
+import { serveRobots, serveSitemap } from "./seo";
 
 type PageContext = Pick<AstroGlobal, "params" | "url" | "response" | "session">;
 
