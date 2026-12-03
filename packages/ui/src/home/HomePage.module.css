@@ -3,8 +3,8 @@
 .home .heroHeading:dir(rtl) { max-inline-size: 16em; }
 .home .servicesSummary { margin: 12px auto 0; max-inline-size: 63ch; text-align: center; }
 .servicesAction { display: flex; justify-content: center; margin-block-start: clamp(20px, 3vw, 38px); }
-.headingRow h2, .headingRow p, .workCopy h3, .workCopy p { margin: 0; }
-.headingRow h2, .workCopy h3 {
+.headingRow h2, .headingRow p { margin: 0; }
+.headingRow h2 {
   color: var(--color-heading);
   font-family: var(--font-heading);
   font-weight: var(--font-weight-heading);
@@ -22,12 +22,6 @@
 .outline { --action-border: var(--color-control-border); background: var(--color-canvas); color: var(--color-link); }
 .sectionMedia { max-inline-size: 760px; margin-block-end: 20px; color: var(--color-text-muted); }
 .sectionMedia :is(img, video) { border-radius: 12px; }
-.workGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.workGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.workCard { min-inline-size: 0; }
-.workCopy h3 { font-size: clamp(1.125rem, .96rem + .55vw, 1.425rem); line-height: 1.25; letter-spacing: -.025em; }
-.workCopy h3:dir(rtl) { line-height: 1.42; letter-spacing: normal; }
-.workCopy p { margin-block-start: 7px; color: var(--color-text-muted); font-size: max(15px, .9em); }
 .work .headingRow > a {
   padding-inline: 0;
   border: 0;
@@ -37,15 +31,7 @@
 .work .headingRow > a:hover {
   color: var(--color-action);
 }
-.workCopy a:hover { color: var(--color-action); }
-.cover { padding: clamp(10px, 1.2vw, 16px) clamp(10px, 1.2vw, 16px) 0; color: var(--color-text-muted); }
-.cover img { aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; }
-.workCopy { padding: 14px clamp(14px, 1.7vw, 22px) 20px; }
-.workCopy a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: 44px; }
 
 @media (width < 768px) {
   .headingRow { align-items: start; flex-direction: column; margin-block-end: 22px; }
-}
-@media (width < 600px) {
-  .workGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }

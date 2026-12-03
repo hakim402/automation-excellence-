@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { Link } from "@automation-excellence/api-contract/content";
+import WorkDirectory from "../work/WorkDirectory.astro";
 import MediaFigure from "../media/MediaFigure.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import ServiceDetail from "../services/ServiceDetail.astro";
@@ -20,7 +21,8 @@ interface Props {
 const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.props;
 const { locale, status, site, page } = route;
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
-const hasCustomContent = Astro.slots.has("default") || detailPage !== undefined;
+const workDirectory = page?.type === "work" ? page : undefined;
+const hasCustomContent = Astro.slots.has("default") || detailPage !== undefined || workDirectory !== undefined;
 const labels = config.labels[locale] ?? config.labels.en;
 const gallery = page?.type === "caseStudy"
   ? page.content.media.filter(media => scopedMediaUrl(media.url, locale))
@@ -70,9 +72,11 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader} quoteInMobileMenu={page?.type === "services" || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader || !!workDirectory} quoteInMobileMenu={page?.type === "services" || !!workDirectory || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
-      {Astro.slots.has("default") ? <slot /> : detailLinks ? (
+      {Astro.slots.has("default") ? <slot /> : workDirectory ? (
+        <WorkDirectory page={workDirectory} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
+      ) : detailLinks ? (
         <ServiceDetail page={detailLinks.page} labels={labels} contact={contact} quoteQuery={detailLinks.query} artwork={detailArtwork} />
       ) : <div class={styles.wrap}>
         <h1>{heading}</h1>

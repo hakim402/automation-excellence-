@@ -3,7 +3,7 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { Link, Page } from "@automation-excellence/api-contract/content";
 import { loadServiceCards, type ServiceCardAssets } from "../services/service-cards";
-import cardStyles from "../cards/Card.module.css";
+import WorkCards from "../work/WorkCards.astro";
 import actionStyles from "../contact/Action.module.css";
 import QuotePanel from "../contact/QuotePanel.astro";
 import MediaFigure from "../media/MediaFigure.astro";
@@ -99,17 +99,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
           {workAction && <a class:list={[actionStyles.base, styles.outline]} href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
         {featuredWork.media && <div class={styles.sectionMedia}><MediaFigure media={featuredWork.media} locale={locale} hideImageCaption /></div>}
-        <ul class={styles.workGrid}>
-          {workCards.map(item => (
-            <li class:list={[styles.workCard, cardStyles.surface]}>
-              {item.cover && <div class={styles.cover}><MediaFigure media={item.cover} locale={locale} hideImageCaption /></div>}
-              <div class={styles.workCopy}>
-                <h3><a class={cardStyles.link} href={item.path}>{item.title}<span class={cardStyles.cardArrow}><NavigationIcon name="arrow" /></span></a></h3>
-                {item.summary && <p>{item.summary}</p>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <WorkCards items={workCards} locale={locale} />
       </div>
     </section>
   )}

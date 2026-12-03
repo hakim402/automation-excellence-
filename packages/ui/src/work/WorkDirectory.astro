@@ -1,0 +1,35 @@
+---
+import type { Page } from "@automation-excellence/api-contract/content";
+import QuotePanel from "../contact/QuotePanel.astro";
+import { scopedPath } from "../site/routing";
+import type { QuoteContent } from "../site/types";
+import WorkCards from "./WorkCards.astro";
+import styles from "./WorkDirectory.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "work" }>;
+  quote?: QuoteContent;
+  quoteHeading: string;
+}
+
+const { page, quote, quoteHeading } = Astro.props;
+const { title, content, locale } = page;
+const items = content.items.filter(item => scopedPath(item.path, locale));
+const defaultHeadings = {
+  en: { title: "Work", prefix: "Our", accent: "work" },
+  prs: { title: "نمونه‌کارها", prefix: "نمونه‌کارهای", accent: "ما" },
+  ps: { title: "د کار بېلګې", prefix: "زموږ", accent: "کاري بېلګې" },
+};
+const defaultHeading = defaultHeadings[locale];
+const heading = title === defaultHeading.title ? defaultHeading : undefined;
+---
+<section class={styles.work} aria-labelledby="work-heading">
+  <div class={styles.wrap}>
+    <div class={styles.intro}>
+      <h1 id="work-heading">{heading ? <>{heading.prefix}{" "}<span>{heading.accent}</span></> : title}</h1>
+      {content.bodyHtml && <div class={styles.lead} set:html={content.bodyHtml} />}
+    </div>
+    <WorkCards items={items} locale={locale} directory />
+  </div>
+</section>
+{quote && <QuotePanel contact={quote} locale={locale} headingFallback={quoteHeading} directory />}

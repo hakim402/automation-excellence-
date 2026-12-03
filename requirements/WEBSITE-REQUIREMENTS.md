@@ -58,7 +58,7 @@ Both brands’ service and capability detail pages shall use orientation-appropr
 
 **ADM-04.** The admin shall manage company pages, case studies, and per-page search metadata. For each brand and language, staff shall be able to edit Home copy, calls to action, and approved media in the predefined Hero, Services, Featured Work, and Contact sections. The Services and Featured Work sections shall use published records. Brand-specific layouts and styles shall remain in the frontends.
 
-Home pages for both brands shall display images without visible captions while retaining alternative text. Published case study titles shall retain their demo labels where applicable.
+Home pages for both brands shall display images without visible captions while retaining alternative text. Published case study titles shall retain their demo labels where applicable. The Work directory and Home Featured Work shall share responsive case study cards in their published order for Automex English and Infinity Dari, Pashto and English. IntelliCart and Job Prep shall pair their published covers with the two approved supporting illustrations for each project. The Work directory shall show its published introduction and reuse the localized Home quote section and site footer. Dari and Pashto shall mirror the card layout and directional controls.
 
 Public layouts for both brands and all locales shall start sections with their main heading and omit eyebrow labels. The Home hero shall extend across the viewport below a translucent header, with a centered mobile layout. Infinity shall use Space Grotesk and Inter in English and Noto Naskh Arabic in Dari and Pashto.
 
@@ -102,6 +102,7 @@ Enforce these permissions on direct links, API requests, media, and admin action
 ## 6. Acceptance criteria for v1
 
 - A frontend release for either domain can be deployed independently. Both websites use the same backend, and staff manage both through the shared admin.
+- Verify the linked Work and Home case study cards, layered imagery, Work quote and footer, and keyboard navigation in all four locales at desktop and phone widths.
 - Home uses the compact header, three-panel hero and six-service catalog. Verify phone and desktop layouts in all four brand and locale combinations, including RTL navigation for Infinity Dari and Pashto.
 - Verify the directory’s linked hero, six-card composition, brand artwork, keyboard media controls and Home quote and footer at phone and desktop widths in all four brand and locale combinations.
 - Publishing an eligible service displays its main page and directory entry for the selected brand. Its published capability entries open their own detail pages.

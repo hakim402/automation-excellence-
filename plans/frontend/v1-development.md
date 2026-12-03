@@ -118,12 +118,12 @@ Design the directory using the standard header and footer, a compact page introd
 
 ### FE-02.6 — Design the Work directory
 
-**Status** Mockup verified locally, awaiting Owner review. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [public Work routes and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** FE-04.5 Home Featured Work cards, FE-02.5 Services directory shell and the [public design inventory](../../designs/public-website/README.md#page-inventory).
+**Status** Layered mockup approved by the Owner on 2026-12-03. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [public Work routes and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** FE-04.5 Home Featured Work cards, FE-02.5 Services directory shell and the [public design inventory](../../designs/public-website/README.md#page-inventory).
 
 1. Prepare one responsive HTML review file for the four brand and locale combinations. Use the published IntelliCart and Job Prep Home covers, titles, demo labels, summaries and links. Carry the compact header, Home quote and footer into the design.
 2. Check desktop and mobile presentation, keyboard links, language switching, RTL order and local-script typography. Present the mockup for Owner review before FE-06 implementation.
 
-**Card revision for review.** Keep the two-card directory composition. Pair each published cover with two complementary project illustrations in a layered hero-style composition. Check image visibility, responsive framing, RTL mirroring and the existing case study links in all four views. The new art is for the design prototype.
+**Card revision for review.** Keep the two-card directory composition. Pair each published cover with two complementary project illustrations in a layered hero-style composition. Check image visibility, responsive framing, RTL mirroring and the existing case study links in all four views. The Owner approved reuse of the supporting artwork on Home and Work.
 
 ## 3. FE-03 — Build the shared layout and locale routing
 
@@ -415,6 +415,14 @@ Build the Work directory and case study detail template, About page, Contact pag
 The case study detail renders rich text and omits all published media. Add the gallery to the existing detail layout using the [shared media figure](../../packages/ui/src/media/MediaFigure.astro) and the Work Examples heading used on capability pages. Use the existing page inventory and media layout for Automex English and Infinity Dari, Pashto, and English.
 
 Verify that the live IntelliCart and Job Prep pages each display their cover and published videos. Check media responses, video controls and playback, mobile layout, and LTR and RTL direction. Hide the gallery when no scoped media is available.
+
+### FE-06.2 — Implement the Work directory and layered Home cards
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-03--fe-062--shared-layered-work-cards). **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [§1 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [approved Work mockup](../../designs/public-website/automex/work/work-directory-concept.html) and the current published Work and Home content contract.
+
+1. Render Work through the shared site layout with the compact header, published introduction, ordered case study links, Home quote panel and footer.
+2. Share the case study cards with Home Featured Work. Use the published cover and approved supporting art for IntelliCart and Job Prep. Keep the standard card available for other case studies and incomplete media.
+3. Verify both workspaces and all four locale views on desktop and phones, including case study links, keyboard access, RTL mirroring, Home quote and footer, and publication-driven visibility.
 
 ## 7. FE-07 — Build the localized quote form
 
