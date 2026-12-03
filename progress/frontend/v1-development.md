@@ -405,3 +405,9 @@
 - Applied the [approved About design](../../plans/frontend/v1-development.md#fe-067--implement-the-approved-about-page-on-both-sites) on both brands. The layout preserves Wagtail’s published copy and adds localized approach cards. Each brand uses its existing Home hero and software artwork, localized Home quote panel, and shared site header and footer.
 - Both Astro checks and production builds passed on Node 24. Chromium checked the four CMS-backed About routes at 320, 390, 640, 768, 1024, 1440 and 1920 px. Verified image decoding, typography, focus, mobile menu, section link, language switching, mirrored layout and card order in Dari and Pashto, and Home quote and footer parity. Reviewed desktop and phone captures. A compiled fixture checked empty copy, missing Home quote data and additional editorial content.
 - Production deployment remains pending.
+
+## 2026-12-03 · FE-07.1 · Automex Contact mockup
+
+- Prepared one [Contact and quote form concept](../../designs/public-website/automex/contact/contact-concept.html) for [FE-07.1](../../plans/frontend/v1-development.md#fe-071--design-the-automex-contact-and-quote-form). Used the published Automex contact details and follow-up guidance, Home artwork and footer, and the planned required and optional fields. The preview supports a direct visit, sample SEO preselection and a simulated confirmation.
+- Playwright and Chromium checked nine widths from 320 to 1920 px. Verified the country list, mobile menu, focus, stale selection, field errors, retention of entered values after validation, simulated confirmation and reset. Confirmed the preview makes no submission request. Reviewed desktop and mobile captures.
+- Awaiting Owner review before building the public form or adapting the layout for Infinity.

@@ -474,6 +474,13 @@ Support direct visits and service or capability preselection using `service`, `c
 - Test a direct visit, stale preselection, missing required fields, cross-origin submission, throttling, and recovery from a backend timeout. Field errors are announced and valid entries stay in the form.
 - Repeat an accepted request with the same ID within 24 hours and verify one inquiry, one notification job, and the same confirmation. For a changed retry, preserve the fields and allow resubmission with a fresh ID.
 
+### FE-07.1 — Design the Automex Contact and quote form
+
+**Status** Mockup verified locally and awaiting Owner review. **Scope** One Automex English HTML concept under [INQ-01–INQ-04](../../requirements/WEBSITE-REQUIREMENTS.md#4-shared-admin-and-inquiry-requirements). Use the published Contact guidance, the approved About layout and Home footer, and the [inquiry field contract](../../packages/api-contract/FRONTEND-INTEGRATION.md#7-create-and-submit-localized-inquiries).
+
+1. Draw a [responsive Contact concept](../../designs/public-website/automex/contact/contact-concept.html) with contact details, project country, optional service and capability, and the Home footer.
+2. Verify the direct and preselected views, keyboard navigation, field errors and simulated confirmation at phone and desktop widths. Submit for Owner review before implementing submissions or adapting the design for Infinity.
+
 ## 8. FE-08 — Finish SEO, redirects, and errors
 
 **Status** Planned. **Requirements** §1, ADM-05, API-01–API-02. **Depends on** FE-03–FE-06, relevant FE-02 error references, and BE-05.
