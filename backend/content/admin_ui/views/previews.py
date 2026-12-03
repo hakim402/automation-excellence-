@@ -28,16 +28,16 @@ def create_preview(request, revision_id):
             request.user, revision, locale=request.POST.get("locale") or None, context_page=context_page,
         )
     except ValidationError as error:
-        return render(request, "workspace/preview.html", {**context, "error": " ".join(error.messages)}, status=400)
+        return render(request, "workspace/editor/preview.html", {**context, "error": " ".join(error.messages)}, status=400)
     brand = grant.page.brand
     origin = settings.FRONTEND_PREVIEW_ORIGINS.get(brand.pk)
     if not origin:
         grant.delete()
-        return render(request, "workspace/preview.html", {
+        return render(request, "workspace/editor/preview.html", {
             **context, "error": f"The preview frontend for {brand.definition.name} is unavailable in this environment.",
         }, status=503)
     frontend = f"{origin}/preview/"
-    response = render(request, "workspace/preview.html", {
+    response = render(request, "workspace/editor/preview.html", {
         **context, "active_brand": brand.pk, "preview_brand": brand.definition.name, "preview_origin": origin,
         "preview_language": LANGUAGES[grant.page.locale_code],
         "preview_url": f"{frontend}?{urlencode({'locale': grant.page.locale_code, 'grant': raw})}",

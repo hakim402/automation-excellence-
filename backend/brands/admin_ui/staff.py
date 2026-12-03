@@ -49,7 +49,7 @@ def staff_list(request):
                      "url": reverse("workspace_staff_edit", args=[account.pk]) if not account.is_superuser else "",
                      "cells": [{"text": roles}, {"text": brands}, {"status": "Active" if account.is_active else "Inactive"}]})
     filters = [choice_filter("role", "Role", [("owner", "Owner"), *Role.choices], role, "All roles")]
-    return render(request, "workspace/staff_list.html", {
+    return render(request, "workspace/staff/list.html", {
         **context, "rows": rows, "page_obj": page, "heading": context["staff_section_label"], "primary_column": "User",
         "columns": ("Role", "Brands", "Status"), "search": search, "search_label": "Search users",
         "list_url": reverse("workspace_staff_list"), "filter_controls": filters,
@@ -83,7 +83,7 @@ def staff_edit(request, account_id=None):
         else:
             messages.success(request, "Staff account saved.")
             return redirect("workspace_staff_list")
-    return render(request, "workspace/staff_edit.html", {
+    return render(request, "workspace/staff/edit.html", {
         **workspace_context(request), "form": form, "account": account,
         "workspace_nav_route": "workspace_staff_list", "return_url": reverse("workspace_staff_list"),
     })

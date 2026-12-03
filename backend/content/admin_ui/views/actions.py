@@ -58,7 +58,7 @@ def editorial_delete(request, kind, record_id):
     except ValidationError as error:
         records = []
         error_message = " ".join(error.messages)
-    return render(request, "workspace/editor_delete.html", {
+    return render(request, "workspace/editor/delete.html", {
         **workspace_context(request), "active_brand": obj.brand_id, "workspace_nav_listing": listing,
         "brand_name": SITES[obj.brand_id].name, "language": label_locale(obj), "kind": kind,
         "record_title": obj.draft_title if isinstance(obj, ContentPage) else str(obj),

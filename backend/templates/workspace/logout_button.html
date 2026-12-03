@@ -1,7 +1,0 @@
-<form method="post" action="{% url 'wagtailadmin_logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="workspace-logout"{% if icon_only %} title="Log out"{% endif %}>
-        {% include 'workspace/icon.html' with icon='log-out' only %}
-        {% if icon_only %}<span class="workspace-visually-hidden">Log out</span>{% else %}Log out{% endif %}
-    </button>
-</form>

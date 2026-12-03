@@ -1,4 +1,4 @@
-{% extends "workspace/auth_base.html" %}
+{% extends "workspace/layouts/auth.html" %}
 {% load i18n %}
 
 {% block page_title %}{% translate "Reset password" %}{% endblock %}
@@ -15,15 +15,15 @@
     {% if validlink %}
         <form method="post"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
             {% csrf_token %}
-            {% include "workspace/auth_errors.html" %}
-            {% include "workspace/auth_field.html" with field=form.new_password1 only %}
-            {% include "workspace/auth_field.html" with field=form.new_password2 only %}
+            {% include "workspace/auth/errors.html" %}
+            {% include "workspace/auth/field.html" with field=form.new_password1 only %}
+            {% include "workspace/auth/field.html" with field=form.new_password2 only %}
             <button class="login-submit" type="submit">{% translate "Save new password" %}</button>
         </form>
     {% else %}
         <div class="login-actions">
             <a class="button login-submit" href="{% url 'wagtailadmin_password_reset' %}">{% translate "Request a new reset link" %}</a>
         </div>
-        {% include "workspace/auth_back_to_sign_in.html" %}
+        {% include "workspace/auth/back_to_sign_in.html" %}
     {% endif %}
 {% endblock %}

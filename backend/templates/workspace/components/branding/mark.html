@@ -1,0 +1,4 @@
+{% load static %}
+{% if code == 'automex' %}<img src="{% static 'workspace/automex-mark.webp' %}" alt="" width="20" height="18">
+{% elif code == 'infinity' %}<img src="{% static 'workspace/infinity-mark.webp' %}" alt="" width="20" height="18">
+{% else %}{% include 'workspace/components/icons/icon.html' with icon='globe' only %}{% endif %}

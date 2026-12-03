@@ -23,7 +23,7 @@ def brand_details(request, code):
     from content.models import BrandSettings
 
     published = BrandSettings.objects.filter(brand=brand, live=True).first()
-    return render(request, "workspace/brand.html", {
+    return render(request, "workspace/settings/brand.html", {
         **context, "brand": brand, "active_brand": code, "can_edit_brand": editable, "published": published,
         "settings_tabs": settings_tabs(code, can_edit=editable, owner=context["is_owner"]),
         "languages": [(locale, LANGUAGES[locale]) for locale in brand.definition.locales],

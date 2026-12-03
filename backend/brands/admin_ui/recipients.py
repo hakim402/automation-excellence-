@@ -33,7 +33,7 @@ def recipients(request, code):
             ])
         messages.success(request, "Notification recipients saved.")
         return redirect("workspace_recipients", code=code)
-    return render(request, "workspace/editor_create.html", {
+    return render(request, "workspace/editor/create.html", {
         **context, "form": form, "heading": "Inquiry notification recipients",
         "brand": brand, "active_brand": brand.pk, "details_label": "Inquiry notification recipients",
         "submit_label": "Save recipients", "list_label": "Settings",

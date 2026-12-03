@@ -66,7 +66,7 @@ def edit_asset(request, record_id):
             raise Http404
         messages.success(request, "Media title saved.")
         return redirect(destination)
-    return render(request, "workspace/media_edit.html", {
+    return render(request, "workspace/media/edit.html", {
         **workspace_context(request), "active_brand": obj.brand_id, "workspace_nav_listing": "media",
         "asset": obj, "form": form, "return_url": destination,
     })

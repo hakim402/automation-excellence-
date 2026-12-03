@@ -15,7 +15,7 @@ class WorkspaceAvatarForm(AvatarPreferencesForm):
 
 
 class WorkspaceAccountView(AccountView):
-    template_name = "workspace/account.html"
+    template_name = "workspace/account/profile.html"
 
     def dispatch(self, request, *args, **kwargs):
         self.workspace = workspace_context(request)

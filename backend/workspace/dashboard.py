@@ -28,7 +28,7 @@ def home(request):
         context["editable_sites"] = [option for option in context["brand_options"] if option["code"] in content_codes]
     if inquiry_codes:
         context["dashboard_inquiries"] = inquiry_metrics(inquiry_codes)
-    return render(request, "workspace/home.html", context)
+    return render(request, "workspace/dashboard/index.html", context)
 
 
 @never_cache
@@ -42,6 +42,6 @@ def dashboard_records(request, listing):
     codes = scoped_brands(context, EDITOR_ROLES)
     if not codes or listing not in headings:
         raise PermissionDenied
-    return render(request, "workspace/dashboard_records.html", {
+    return render(request, "workspace/dashboard/records.html", {
         **context, "heading": headings[listing], "records": content_metrics(codes)[listing],
     })

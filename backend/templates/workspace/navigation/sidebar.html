@@ -1,0 +1,32 @@
+<aside class="workspace-sidebar">
+    <div class="workspace-sidebar-content">
+        <div class="workspace-product">
+            <a class="wordmark" href="{% url 'workspace_home' %}">
+                {% include 'workspace/components/branding/mark.html' with code=workspace_brand only %} {{ workspace_brand_name }}
+            </a>
+            <button class="workspace-control workspace-nav-toggle" type="button" aria-controls="workspace-navigation" aria-expanded="false" hidden>
+                {% include 'workspace/components/icons/icon.html' with icon='menu' only %} Menu
+            </button>
+        </div>
+        <nav class="workspace-nav" id="workspace-navigation" aria-label="Admin">
+            {% include 'workspace/navigation/link.html' with route='workspace_home' icon='dashboard' label='Dashboard' %}
+            {% if can_edit_content %}
+                {% include 'workspace/navigation/link.html' with route='workspace_records' argument='pages' icon='page' label='Website Pages' %}
+                {% include 'workspace/navigation/link.html' with route='workspace_records' argument='services' icon='stack' label='Services' %}
+                {% include 'workspace/navigation/link.html' with route='workspace_records' argument='demos' icon='video' label='Work Demos' %}
+                {% include 'workspace/navigation/link.html' with route='workspace_records' argument='media' icon='image' label='Media Library' %}
+                <hr class="workspace-nav-divider">
+                {% include 'workspace/navigation/link.html' with route='workspace_records' argument='cases' icon='work' label='Case Studies' %}
+            {% endif %}
+            {% if can_read_inquiries %}{% include 'workspace/navigation/link.html' with route='workspace_inbox' icon='mail' label='Inquiries' %}{% endif %}
+            {% if is_owner %}{% include 'workspace/navigation/link.html' with route='workspace_staff_list' icon='people' label=staff_section_label %}{% endif %}
+            <div class="workspace-nav-bottom">
+                <hr class="workspace-nav-divider">
+                <div class="workspace-nav-footer">
+                    {% include 'workspace/settings/navigation.html' %}
+                    {% include 'workspace/navigation/logout_button.html' with icon_only=True %}
+                </div>
+            </div>
+        </nav>
+    </div>
+</aside>

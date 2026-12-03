@@ -1,0 +1,25 @@
+<form class="website-pages-filters" method="get" action="{{ list_url }}" role="search" aria-label="{{ search_label }}" data-pending data-list-filters>
+    {% for name, value in hidden_filters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <div class="website-pages-search">
+        <label class="workspace-visually-hidden" for="list-search">{{ search_label }}</label>
+        <input id="list-search" name="q" type="search" value="{{ search }}" placeholder="{{ search_label }}">
+        <button type="submit" aria-label="Apply search and filters" title="Apply search and filters">{% include 'workspace/components/icons/icon.html' with icon='search' only %}</button>
+    </div>
+    {% if filter_controls or checkbox_filters %}
+        <div class="website-pages-selects">
+            {% for filter in filter_controls %}
+                <div>
+                    <label class="workspace-visually-hidden" for="list-filter-{{ filter.name }}">{{ filter.label }}</label>
+                    <select id="list-filter-{{ filter.name }}" name="{{ filter.name }}">
+                        {% for value, label in filter.options %}<option value="{{ value }}"{% if filter.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>{% include 'workspace/components/icons/icon.html' with icon='down' only %}
+                </div>
+            {% endfor %}
+            {% for name, label, checked in checkbox_filters %}
+                <label class="workspace-list-check"><input type="checkbox" name="{{ name }}" value="1"{% if checked %} checked{% endif %}> {{ label }}</label>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <span class="pending workspace-visually-hidden" role="status" hidden>Loading…</span>
+</form>
+<div class="website-pages-loading" aria-hidden="true"><span></span><span></span><span></span></div>

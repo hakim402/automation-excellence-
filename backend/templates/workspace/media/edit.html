@@ -1,0 +1,20 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}Edit media title | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=delete-control">{% endblock %}
+{% block content %}
+    <dialog class="workspace-dialog" open data-workspace-dialog aria-labelledby="edit-media-title">
+        <header class="workspace-dialog-header">
+            <h1 id="edit-media-title">Edit media title</h1>
+            <p>{{ asset.brand }} · {{ asset.get_kind_display }}</p>
+        </header>
+        <div class="workspace-dialog-body">
+            <form class="workspace-form" method="post" data-pending>
+                {% csrf_token %}
+                {% include 'workspace/components/forms/errors.html' with form=form only %}
+                {% include 'workspace/components/forms/field.html' with field=form.title only %}
+                {% include 'workspace/components/forms/actions.html' with return_url=return_url submit_label='Save title' only %}
+            </form>
+        </div>
+    </dialog>
+{% endblock %}

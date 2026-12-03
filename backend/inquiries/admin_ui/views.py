@@ -76,7 +76,7 @@ def inbox(request):
     checks = [("unassigned", "Unassigned only", unassigned)]
     if context["is_owner"]:
         checks.append(("review", "Retention review", retention))
-    return render(request, "workspace/inbox.html", {
+    return render(request, "workspace/inquiries/inbox.html", {
         **context, "active_brand": brand, "rows": rows, "page_obj": page, "heading": "Inquiries",
         "columns": ("Brand", "Service", "Language", "Assignee", "Status"), "primary_column": "Request",
         "tabs": [("", "All inquiries"), *Inquiry.Status.choices], "tab_active": status,
@@ -134,7 +134,7 @@ def detail(request, pk):
     } for event in inquiry.events.select_related("actor").order_by("-recorded_at", "-pk")]
     job = getattr(inquiry, "notification", None)
     reasons = {"no_recipients": "No eligible notification recipients", "smtp_unavailable": "Email delivery failed"}
-    return render(request, "workspace/inquiry_detail.html", {
+    return render(request, "workspace/inquiries/detail.html", {
         **context, "active_brand": inquiry.brand_id, "inquiry": inquiry, "job": job,
         "assignment": assignment, "note_form": note, "activity": activities,
         "language": LANGUAGES[inquiry.locale], "delivery_reason": reasons.get(job.failure, "") if job else "",
@@ -152,7 +152,7 @@ def remove(request, pk):
         delete_inquiry(request.user, pk)
         messages.success(request, "Inquiry deleted.")
         return redirect("workspace_inbox")
-    return render(request, "workspace/inquiry_delete.html", {
+    return render(request, "workspace/inquiries/delete.html", {
         **workspace_context(request), "inquiry": inquiry, "active_brand": inquiry.brand_id,
         "back": reverse("workspace_inquiry_detail", args=[pk]), "workspace_nav_route": "workspace_inbox",
     })

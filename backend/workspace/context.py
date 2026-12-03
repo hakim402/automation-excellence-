@@ -40,7 +40,7 @@ def listing_brand(request, context, permitted):
 
 
 def workspace_section_unavailable(request, context, permitted, section, heading):
-    return render(request, "workspace/switch_workspace.html", {
+    return render(request, "workspace/brands/switch.html", {
         **context, "heading": heading, "workspace_section": section,
         "destinations": [option for option in context["brand_options"] if option["code"] in permitted],
     }, status=403)

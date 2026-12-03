@@ -116,7 +116,7 @@ def add_record(request, kind, code, locale=None):
         except ValidationError as error:
             form.add_error(None, forms.ValidationError(error.messages))
     form.label_suffix = ""
-    return render(request, "workspace/editor_create.html", {
+    return render(request, "workspace/editor/create.html", {
         **context, "form": form, "heading": heading, "active_brand": brand.pk, "brand": brand,
         "language": LANGUAGES[branch.page.locale.language_code] if branch else "", "upload": kind == "media",
         "list_label": LISTS[listing][0],
@@ -217,7 +217,7 @@ def edit_record(request, kind, obj, form_type, heading):
     status = page_state(obj)
     is_settings = kind in ("identity", "locale")
     section = "site" if kind == "identity" else "seo" if request.GET.get("section") == "seo" else "navigation"
-    return render(request, "workspace/editor_form.html", {
+    return render(request, "workspace/editor/edit.html", {
         **context, "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
         "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history,
         "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,

@@ -1,0 +1,21 @@
+<div class="workspace-account">
+    <details class="workspace-popover" data-workspace-popover data-account-popover name="workspace-popover">
+        <summary class="workspace-control account-control">
+            <span class="workspace-visually-hidden">Account menu</span>
+            <span class="workspace-avatar" aria-hidden="true">
+                {% if request.user.wagtail_userprofile.avatar %}
+                    <img src="{% url 'workspace_account_avatar' %}" alt="">
+                {% else %}
+                    {% include 'workspace/components/avatar_initials.html' with user=request.user only %}
+                {% endif %}
+            </span>
+        </summary>
+        <div class="workspace-popover-panel popover-end workspace-account-menu">
+            <div class="workspace-account-menu-name">{{ request.user.get_full_name|default:request.user.get_username }}</div>
+            <a href="{% url 'wagtailadmin_account' %}#account-profile-details">{% include 'workspace/components/icons/icon.html' with icon='user' only %} Profile</a>
+            <a href="{% url 'wagtailadmin_account' %}"{% if request.resolver_match.url_name == 'wagtailadmin_account' %} aria-current="page"{% endif %}>{% include 'workspace/components/icons/icon.html' with icon='account' only %} Account</a>
+            {% include 'workspace/settings/navigation.html' %}
+            {% include 'workspace/navigation/logout_button.html' %}
+        </div>
+    </details>
+</div>

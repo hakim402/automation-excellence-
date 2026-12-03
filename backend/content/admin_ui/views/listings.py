@@ -131,7 +131,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
     elif listing == "cases":
         record_action_label = "Edit Work page"
         record_actions = [(f'{item["brand"]} · {item["note"]}', item["url"]) for item in related]
-    return render(request, "workspace/editor_list.html", {
+    return render(request, "workspace/editor/list.html", {
         **context, "active_brand": selected, "heading": heading, "description": description, "listing": listing,
         "rows": page, "page_obj": page, "record_label": singular, "record_plural": plural, "selection": selected,
         "primary_column": {"services": "Service", "cases": "Case study", "demos": "Demo"}.get(listing),
@@ -174,7 +174,7 @@ def website_pages(request, context, codes, selected, locale, search, status, all
         filters.insert(0, choice_filter("brand", "Brand", choices, selected))
     else:
         hidden_filters.append(("brand", selected))
-    return render(request, "workspace/website_pages.html", {
+    return render(request, "workspace/pages/index.html", {
         **context, "active_brand": selected, "selection": selected, "creation_brands": brands,
         "list_url": list_url, "clear_url": clear_url, "filter_controls": filters, "hidden_filters": hidden_filters,
         "search": search, "status_filter": status,
