@@ -123,6 +123,8 @@ Design the directory using the standard header and footer, a compact page introd
 1. Prepare one responsive HTML review file for the four brand and locale combinations. Use the published IntelliCart and Job Prep Home covers, titles, demo labels, summaries and links. Carry the compact header, Home quote and footer into the design.
 2. Check desktop and mobile presentation, keyboard links, language switching, RTL order and local-script typography. Present the mockup for Owner review before FE-06 implementation.
 
+**Card revision for review.** Keep the two-card directory composition. Pair each published cover with two complementary project illustrations in a layered hero-style composition. Check image visibility, responsive framing, RTL mirroring and the existing case study links in all four views. The new art is for the design prototype.
+
 ## 3. FE-03 — Build the shared layout and locale routing
 
 **Status** Complete and ready for implementation review. The Owner approved the FE-02.3 navigation designs. **Requirements** §1, ADM-05, API-01, API-02. **Depends on** FE-01, the [approved Home navigation and footer references](../../designs/public-website/README.md#current-home-assets), and BE-05 for content and locale resolution.

@@ -64,7 +64,7 @@ Mobile menu, Infinity language switcher, quote validation, submission confirmati
 
 ## Work directory mockup
 
-Open the [Work directory concept](automex/work/work-directory-concept.html) in a local checkout with the brand kit. The default view is Automex English. Use `?view=infinity-prs`, `?view=infinity-ps` or `?view=infinity-en` for Infinity. The single HTML file shows the two published Home Featured Work cards in their locale’s reading order. Covers and case study links use each brand’s public site and require a network connection. Owner review precedes implementation.
+Open the [Work directory concept](automex/work/work-directory-concept.html) in a local checkout with the brand kit. The default view is Automex English. Use `?view=infinity-prs`, `?view=infinity-ps` or `?view=infinity-en` for Infinity. The single HTML file shows the two published Home Featured Work cards in their locale’s reading order. Each published cover sits in front of two [supporting demo illustrations](automex/work/card-images/) prepared for the mockup. Covers and case study links use each brand’s public site and require a network connection. Owner review precedes implementation.
 
 ## Services directory mockups
 

@@ -49,8 +49,34 @@ nav a.active {text-decoration:underline;text-underline-offset:7px;text-decoratio
 .work-card {position:relative;min-inline-size:0;background:white;border-radius:16px;box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 8%,transparent)}
 [data-brand=infinity] .work-card {background:linear-gradient(145deg,#f0f7fc,#fcfeff 82%)}
 .work-card:is(:hover,:focus-within) {box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
-.cover {padding:clamp(10px,1.2vw,16px) clamp(10px,1.2vw,16px) 0}
-.cover img {width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:var(--tint)}
+.cover {
+ position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.72;
+ margin:clamp(8px,1vw,12px) clamp(8px,1vw,12px) 0;border-radius:12px;
+ background:radial-gradient(ellipse at 50% 15%,#fcfbf8,transparent 67%),linear-gradient(140deg,#c7dadf,#f1e7d9 60%,#c3d4d9);
+}
+.work-card[data-project="job-prep"] .cover {
+ background:radial-gradient(ellipse at 55% 22%,#fff9ed,transparent 68%),linear-gradient(126deg,#deceba,#ece2d7 55%,#becad0);
+}
+.cover img {
+ display:block;position:absolute;object-fit:cover;border:clamp(2px,.24vw,4px) solid white;
+ border-radius:clamp(6px,.9vw,13px);background:#d9e2e8;
+ box-shadow:0 6px 16px #0b254529;
+}
+.cover .side {
+ inline-size:40%;block-size:58%;inset-block-start:12%;--angle:-8deg;
+ transform:rotate(var(--angle));transition:transform .25s ease;
+}
+.side.start {inset-inline-start:3%}
+.side.end {inset-inline-end:3%;--angle:8deg}
+.cover:dir(rtl) .side.start {--angle:8deg}
+.cover:dir(rtl) .side.end {--angle:-8deg}
+.cover .front {
+ inline-size:64%;block-size:auto;aspect-ratio:16/9;inset-inline-start:18%;inset-block-end:8%;z-index:1;
+ box-shadow:0 9px 20px #17293e44;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .work-card:hover .side {transform:translateY(-3px) rotate(var(--angle))}
+}
 .work-copy {padding:14px clamp(14px,1.7vw,22px) 20px}
 .work-copy h2 {font-size:clamp(1.125rem,.96rem + .55vw,1.425rem);line-height:1.25;letter-spacing:-.025em}
 .work-copy h2:dir(rtl) {line-height:1.45;letter-spacing:normal}
@@ -127,7 +153,11 @@ address {display:flex;gap:4px 18px;flex-wrap:wrap;font-size:.86rem;font-style:no
 
 <template id="project">
  <li class="work-card">
-  <div class="cover"><img width="1280" height="720" decoding="async" alt=""></div>
+  <div class="cover">
+   <img class="front" width="1280" height="720" decoding="async" alt="">
+   <img class="side start" alt="" decoding="async">
+   <img class="side end" alt="" decoding="async">
+  </div>
   <div class="work-copy"><h2><a><span class="name"></span><span class="arrow" aria-hidden="true">→</span></a></h2><p></p></div>
  </li>
 </template>
@@ -528,9 +558,19 @@ for (const link of all('.quote-link,.quote .pill')) {
   link.href = view.quote[3];
 }
 
+// Supporting stills are decorative concept artwork shared by the four review views.
+const projectImages = {
+  'intellicart': ['storefront', 'seller'],
+  'job-prep': ['interview', 'feedback'],
+};
 for (const project of cards) {
   const card = $('#project').content.firstElementChild.cloneNode(true);
-  const image = card.querySelector('img');
+  const slug = new URL(project.href).pathname.split('/').filter(Boolean).pop();
+  card.dataset.project = slug;
+  const sides = projectImages[slug];
+  card.querySelector('.side.start').src = './card-images/' + sides[0] + '.webp';
+  card.querySelector('.side.end').src = './card-images/' + sides[1] + '.webp';
+  const image = card.querySelector('.front');
   image.src = project.cover;
   image.alt = project.alt;
   card.querySelector('a').href = project.href;
