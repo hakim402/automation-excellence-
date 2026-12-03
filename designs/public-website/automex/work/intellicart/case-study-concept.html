@@ -100,6 +100,18 @@ dialog img {max-height:72vh;object-fit:contain;width:100%;border-radius:8px}
 .dialog-head {display:flex;justify-content:space-between;align-items:center;gap:20px;margin-block-end:12px}
 .dialog-head h2 {font-size:1.25rem;letter-spacing:-.02em}
 .dialog-head button {background:#213850;color:white;border:1px solid #8495a5;border-radius:8px;min-height:44px;padding-inline:16px}
+.gallery-stage {min-width:0}
+.gallery-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:0 12px;color:#d3deea;font-variant-numeric:tabular-nums}
+.gallery-tools div {display:flex;gap:6px}
+.gallery-tools button {width:44px;height:44px;border:1px solid #8799ae;border-radius:50%;color:white;background:transparent;font-size:1.15rem}
+.gallery-tools button:hover {background:#284461}
+.thumbnails {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.thumbnails button {padding:3px;min-height:44px;border:2px solid transparent;border-radius:10px;background:transparent}
+.thumbnails button[aria-pressed=true] {border-color:white}
+.thumbnails img {display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:5px}
+.gallery-stage.has-set .gallery-open img {aspect-ratio:16/9;object-fit:contain;background:#091b2e}
+dialog .gallery-tools {margin-block:12px 0}
+@media(max-width:620px){.thumbnails {grid-template-columns:repeat(3,minmax(0,1fr))}}
 footer {background:white}
 @media(max-width:760px) {
  .hero,.overview,.gallery-inner {grid-template-columns:1fr}
@@ -156,7 +168,10 @@ footer {background:white}
 </div></section>
 <section class="section gallery" id="gallery" tabindex="-1" aria-labelledby="gallery-title"><div class="gallery-inner wrap">
   <div class="gallery-copy"><h2 id="gallery-title">Project gallery</h2><p>The demo cover brings the shopper storefront and seller dashboard into one view.</p></div>
+  <div class="gallery-stage">
   <button class="gallery-open" type="button" aria-haspopup="dialog" aria-controls="viewer"><img src="intellicart-cover.webp" alt="" loading="lazy" width="1280" height="720"><span class="legend"><span>Marketplace overview</span><span class="expand">Enlarge <span aria-hidden="true">↗</span></span></span></button>
+  <div class="thumbnails" role="group" aria-label="Choose a gallery image" hidden></div>
+  </div>
 </div></section>
 <section class="quote-bg" aria-labelledby="quote-title"><div class="wrap quote"><div><h2 id="quote-title">Tell us what you want to build</h2><p>Describe what you’d like to build or improve, where the project will be used, and any deadline that affects the work.</p></div><a class="pill" href="https://automex.tech/en/contact/">Request a quote ↗</a></div></section>
 </main>
@@ -171,6 +186,73 @@ const viewer = document.querySelector('#viewer');
 const galleryButton = document.querySelector('.gallery-open');
 galleryButton.addEventListener('click', () => viewer.showModal());
 viewer.addEventListener('close', () => galleryButton.focus());
+// The default view reflects the published gallery. Extra images are review fixtures.
+if (new URLSearchParams(location.search).get('gallery') === 'six') {
+  const slides = [
+    ['intellicart-cover.webp', 'Marketplace overview', 'Illustrated storefront and seller dashboard shown side by side.'],
+    ['../card-images/storefront.webp', 'Shopper storefront', 'Headphones and shopping bags on a product display.'],
+    ['../card-images/seller.webp', 'Seller workspace', 'Packing station with parcels and an inventory board.'],
+    ['samples/stock-scan.webp', 'Stock check', 'Illustrative inventory and stock scanning workflow.'],
+    ['samples/order-dispatch.webp', 'Order dispatch', 'Illustrative order dispatch workflow.'],
+    ['samples/weekly-orders.webp', 'Weekly orders', 'Illustrative weekly order reporting view.']
+  ];
+  const stage = galleryButton.parentElement;
+  stage.classList.add('has-set');
+  document.querySelector('.gallery-copy p').textContent =
+    'Gallery preview with the project cover and five sample illustrations. Select a thumbnail to explore.';
+  const thumbs = stage.querySelector('.thumbnails');
+  thumbs.hidden = false;
+  let current = 0;
+
+  function controls() {
+    const bar = document.createElement('div');
+    bar.className = 'gallery-tools';
+    bar.innerHTML = '<span aria-live="polite"></span><div><button type="button" aria-label="Previous image">←</button><button type="button" aria-label="Next image">→</button></div>';
+    const [previous, next] = bar.querySelectorAll('button');
+    previous.onclick = () => select(current - 1);
+    next.onclick = () => select(current + 1);
+    return bar;
+  }
+  const pageControls = controls();
+  const viewerControls = controls();
+  thumbs.before(pageControls);
+  viewer.append(viewerControls);
+  for (const [index, [src, title]] of slides.entries()) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', title);
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = src;
+    button.append(image);
+    button.onclick = () => select(index);
+    thumbs.append(button);
+  }
+  function select(index) {
+    current = (index + slides.length) % slides.length;
+    const [src, title, alt] = slides[current];
+    galleryButton.querySelector('img').src = src;
+    galleryButton.querySelector('.legend span').textContent = title;
+    viewer.querySelector('h2').textContent = title;
+    const image = viewer.querySelector('img');
+    image.src = src;
+    image.alt = alt;
+    for (const bar of [pageControls, viewerControls]) {
+      bar.firstElementChild.textContent = (current + 1) + ' of ' + slides.length;
+    }
+    Array.from(thumbs.children).forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === current));
+    });
+  }
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      select(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  select(0);
+}
 const menu = document.querySelector('.menu');
 const panel = document.querySelector('#mobile-nav');
 function setMenu(open) {

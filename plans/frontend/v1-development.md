@@ -437,6 +437,7 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 
 1. Register the specific route and build a [responsive concept](../../designs/public-website/automex/work/intellicart/case-study-concept.html) with the project overview, delivered workflows and published gallery. Distinguish supporting illustrations from gallery media.
 2. Check desktop, phone, keyboard navigation, gallery controls and local assets. Submit the design for Owner review before changing the public route.
+3. Add a review state with the cover and five illustrative images. Check thumbnail selection on desktop and phones, enlarged-image navigation and the original single-image view.
 
 ## 7. FE-07 — Build the localized quote form
 
