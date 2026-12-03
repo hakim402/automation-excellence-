@@ -114,3 +114,16 @@ Thumbs.db
 .direnv/
 *.swp
 *~
+
+# Former locations of private project documentation
+/AGENTS.md
+/apps/README.md
+/backend/README.md
+/packages/api-contract/*.md
+/designs/
+/operations/
+/plans/
+/progress/
+/requirements/
+/services/
+/tech-stack/

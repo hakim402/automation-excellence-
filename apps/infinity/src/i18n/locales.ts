@@ -1,6 +1,6 @@
 import type { DetailMessages, SiteConfig } from "@automation-excellence/ui/site-types";
 import type { Locale } from "@automation-excellence/api-contract/content";
-import logo from "../../../../brand-kit/infinity/assets/logo-header.webp";
+import logo from "../../../../packages/ui/src/assets/brands/infinity/assets/logo-header.webp";
 import en from "./messages/en.json";
 import prs from "./messages/prs.json";
 import ps from "./messages/ps.json";
