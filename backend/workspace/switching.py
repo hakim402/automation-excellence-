@@ -1,5 +1,5 @@
-from brands.models import Role
-from brands.permissions import EDITOR_ROLES
+from apps.brands.models import Role
+from apps.brands.permissions import EDITOR_ROLES
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.views.decorators.cache import never_cache

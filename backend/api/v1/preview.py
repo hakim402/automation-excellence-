@@ -2,9 +2,9 @@ import json
 
 from django.views.decorators.csrf import csrf_exempt
 
-from content.media import logo_media, page_media
-from content.models import BrandSettings, LocaleSettings
-from content.previews import demo_overrides, load_grant
+from apps.content.media import logo_media, page_media
+from apps.content.models import BrandSettings, LocaleSettings
+from apps.content.previews import demo_overrides, load_grant
 
 from .content import LiveContent, public_json, published_settings, serialize_page, serialize_site
 from .scope import api_error, frontend_scope, resolve_scope

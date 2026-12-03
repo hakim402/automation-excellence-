@@ -6,7 +6,7 @@ from django.conf.global_settings import LANGUAGES as DJANGO_LANGUAGES
 from django.conf.locale import LANG_INFO
 from django.core.exceptions import ImproperlyConfigured
 
-from brands.registry import LANGUAGES as BRAND_LANGUAGES, SITES
+from apps.brands.registry import LANGUAGES as BRAND_LANGUAGES, SITES
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -77,10 +77,10 @@ INSTALLED_APPS = [
     "wagtail.search",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
-    "brands",
-    "content",
-    "inquiries",
-    "operations",
+    "apps.brands.apps.BrandsConfig",
+    "apps.content.apps.ContentConfig",
+    "apps.inquiries.apps.InquiriesConfig",
+    "apps.operations.apps.OperationsConfig",
 ]
 
 MIDDLEWARE = [
@@ -91,7 +91,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "brands.middleware.ScopedAdminMiddleware",
+    "apps.brands.middleware.ScopedAdminMiddleware",
 ]
 
 TEMPLATES = [{
@@ -139,7 +139,7 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     "private_media": {
-        "BACKEND": "content.storage.PrivateMediaStorage",
+        "BACKEND": "apps.content.storage.PrivateMediaStorage",
         "OPTIONS": {"file_permissions_mode": 0o640, "directory_permissions_mode": 0o2750},
     },
 }

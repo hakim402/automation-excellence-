@@ -1,6 +1,6 @@
-from brands.models import Role
-from brands.permissions import EDITOR_ROLES, is_owner, roles_by_brand
-from brands.registry import SITES
+from apps.brands.models import Role
+from apps.brands.permissions import EDITOR_ROLES, is_owner, roles_by_brand
+from apps.brands.registry import SITES
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 

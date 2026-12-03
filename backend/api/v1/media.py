@@ -4,7 +4,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.http import HttpResponse, StreamingHttpResponse
 
-from content.media import resolve_public_media
+from apps.content.media import resolve_public_media
 
 from .preview import preview_context, preview_media
 from .scope import api_error, frontend_scope, resolve_scope

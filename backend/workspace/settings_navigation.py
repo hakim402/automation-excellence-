@@ -1,6 +1,6 @@
 from django.urls import reverse
 
-from brands.registry import SITES
+from apps.brands.registry import SITES
 
 
 def settings_tabs(code=None, *, can_edit=False, owner=False, active="site", locale=None):

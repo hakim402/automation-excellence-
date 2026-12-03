@@ -9,13 +9,13 @@ from django.db import OperationalError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from brands.models import Brand, NotificationRecipient, Role
-from brands.staff import save_staff
-from content.catalog import ServiceKey
-from content.media import create_asset
-from content.models import ContentPage, Demo, LocaleSettings, PageKind
-from content.pages import create_page
-from content.publishing import save_draft
+from apps.brands.models import Brand, NotificationRecipient, Role
+from apps.brands.staff import save_staff
+from apps.content.catalog import ServiceKey
+from apps.content.media import create_asset
+from apps.content.models import ContentPage, Demo, LocaleSettings, PageKind
+from apps.content.pages import create_page
+from apps.content.publishing import save_draft
 
 from .test_brands import TOKENS
 from .test_media import DEMO_VIDEO
@@ -163,7 +163,7 @@ class EditorialAdminTests(TestCase):
         self.assertContains(self.client.get(listing, {"q": "missing"}), "No matching website pages")
         self.assertContains(self.client.get(reverse("workspace_records", args=["cases"])), "No case studies yet")
         self.assertEqual(self.client.get(listing, {"brand": "automex"}).status_code, 403)
-        with patch("content.admin_ui.views.listings.website_page_rows", side_effect=OperationalError):
+        with patch("apps.content.admin_ui.views.listings.website_page_rows", side_effect=OperationalError):
             self.assertContains(self.client.get(listing), "Could not load website pages", status_code=503)
         brand_url = reverse("workspace_brand_details", args=["infinity"])
         self.assertContains(self.client.get(brand_url), "infinity-solutions.pro")

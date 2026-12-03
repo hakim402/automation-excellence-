@@ -12,13 +12,13 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from brands.models import Brand, Role
-from brands.staff import save_staff
-from content.catalog import ServiceKey
-from content.media import create_asset, page_media
-from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PreviewGrant
-from content.pages import create_page
-from content.publishing import save_draft, unpublish
+from apps.brands.models import Brand, Role
+from apps.brands.staff import save_staff
+from apps.content.catalog import ServiceKey
+from apps.content.media import create_asset, page_media
+from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PreviewGrant
+from apps.content.pages import create_page
+from apps.content.publishing import save_draft, unpublish
 
 from .test_brands import TOKENS
 from .test_publishing import publish

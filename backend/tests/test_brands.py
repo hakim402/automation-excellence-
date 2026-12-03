@@ -15,9 +15,9 @@ from wagtail.models import Site
 from wagtail.users.models import UserProfile
 
 from api.v1.scope import frontend_scope, resolve_scope
-from brands.models import AccessEvent, Brand, Role
-from brands.permissions import can_edit, can_manage_inquiries, can_publish
-from brands.staff import save_staff
+from apps.brands.models import AccessEvent, Brand, Role
+from apps.brands.permissions import can_edit, can_manage_inquiries, can_publish
+from apps.brands.staff import save_staff
 
 TOKENS = {"automex": "sample-token-automex-0000000000000", "infinity": "sample-token-infinity-000000000000"}
 

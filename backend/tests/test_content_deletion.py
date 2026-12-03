@@ -10,14 +10,14 @@ from django.urls import reverse
 from PIL import Image
 from wagtail.models import Page, Revision
 
-from brands.models import Brand, Role
-from brands.staff import save_staff
-from content.catalog import ServiceKey
-from content.media import create_asset
-from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PendingMediaDeletion
-from content.pages import create_page
-from content.previews import issue_grant
-from content.publishing import Action, history, restore, save_draft
+from apps.brands.models import Brand, Role
+from apps.brands.staff import save_staff
+from apps.content.catalog import ServiceKey
+from apps.content.media import create_asset
+from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PendingMediaDeletion
+from apps.content.pages import create_page
+from apps.content.previews import issue_grant
+from apps.content.publishing import Action, history, restore, save_draft
 
 from .test_brands import TOKENS
 from .test_media import DEMO_VIDEO
@@ -233,7 +233,7 @@ class ContentDeletionTests(TestCase):
         self.assertTrue(Page.objects.filter(pk=work.pk).exists())
         with (
             patch.object(photo.original.storage, "delete", side_effect=OSError),
-            self.assertLogs("content.deletion", level="WARNING"),
+            self.assertLogs("apps.content.deletion", level="WARNING"),
             self.captureOnCommitCallbacks(execute=True),
         ):
             self.confirm("media", photo)

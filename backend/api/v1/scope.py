@@ -5,8 +5,8 @@ from django.conf import settings
 from django.db import OperationalError
 from django.http import JsonResponse
 
-from brands.models import Brand
-from brands.registry import LANGUAGES, SITES
+from apps.brands.models import Brand
+from apps.brands.registry import LANGUAGES, SITES
 
 
 def api_error(code, status, fields=None):

@@ -7,12 +7,12 @@ from django.db.models.functions import TruncWeek
 from django.urls import reverse
 from django.utils import timezone
 
-from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, ReviewEvent
-from content.pages import live_pages
-from inquiries.models import Inquiry, NotificationJob
+from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, ReviewEvent
+from apps.content.pages import live_pages
+from apps.inquiries.models import Inquiry, NotificationJob
 
-from brands.models import Brand, Role
-from brands.registry import LANGUAGES, SITES
+from apps.brands.models import Brand, Role
+from apps.brands.registry import LANGUAGES, SITES
 
 EDITORIAL_MODELS = {ContentPage: "page", Demo: "demo", BrandSettings: "identity", LocaleSettings: "locale"}
 
