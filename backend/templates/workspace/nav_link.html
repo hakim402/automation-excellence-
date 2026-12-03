@@ -1,4 +1,0 @@
-{% if argument %}{% url route argument as destination %}{% else %}{% url route as destination %}{% endif %}
-<a href="{{ destination }}"{% if request.path == destination %} aria-current="page"{% elif route == workspace_nav_route or route == 'workspace_records' and argument == workspace_nav_listing %} aria-current="location"{% endif %}>
-    {% include 'workspace/icon.html' with icon=icon only %} {{ label }}
-</a>

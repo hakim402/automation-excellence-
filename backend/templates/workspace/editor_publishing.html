@@ -22,13 +22,13 @@
         </div>
     {% endif %}
     <div class="workspace-form-actions workspace-publishing-actions">
-        <button class="workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
+        <button class="button button-secondary button-small workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
         {% if publisher %}
-            <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish">Publish</button>
+            <button class="button workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish">Publish</button>
         {% endif %}
         {% if obj.live and publisher %}
             <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
-                {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
+                {% csrf_token %}<button class="button button-secondary button-small workspace-control" type="submit">Unpublish</button>
             </form>
         {% endif %}
     </div>
@@ -42,7 +42,7 @@
                             {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
                         </select></div>
                     {% endif %}
-                    <button class="workspace-control" type="submit">Preview</button>
+                    <button class="button button-secondary button-small workspace-control" type="submit">Preview</button>
                 </form>
             {% endif %}
         {% endif %}

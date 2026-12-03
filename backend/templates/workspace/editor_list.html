@@ -1,18 +1,18 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}?v=media-edit"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=delete-control">{% endblock %}
-{% block content %}
+{% block styles %}{% endblock %}
+{% block workspace_content %}
 <div class="website-pages">
     <header class="website-pages-header">
         <div><h1 class="workspace-page-heading">{{ heading }}</h1><p>{{ description }}</p></div>
         <div class="workspace-list-actions">
             {% if record_actions %}
                 {% if record_actions|length == 1 %}
-                    <a class="workspace-control" href="{{ record_actions.0.1 }}">{{ record_action_label }}</a>
+                    <a class="button button-secondary button-small workspace-control" href="{{ record_actions.0.1 }}">{{ record_action_label }}</a>
                 {% else %}
                     <details class="workspace-popover" data-workspace-popover name="workspace-popover">
-                        <summary class="workspace-control">{{ record_action_label }} {% include 'workspace/icon.html' with icon='down' only %}</summary>
+                        <summary class="button button-secondary button-small workspace-control">{{ record_action_label }} {% include 'workspace/icon.html' with icon='down' only %}</summary>
                         <div class="workspace-popover-panel popover-end">{% for label, url in record_actions %}<a href="{{ url }}">{{ label }}</a>{% endfor %}</div>
                     </details>
                 {% endif %}

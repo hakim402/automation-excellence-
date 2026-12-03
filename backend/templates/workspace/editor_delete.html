@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}Delete permanently | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=delete-control">{% endblock %}
-{% block content %}
+{% block styles %}{% endblock %}
+{% block workspace_content %}
     <dialog class="workspace-dialog workspace-danger-dialog workspace-delete-dialog" open data-workspace-dialog aria-labelledby="delete-record-heading" aria-describedby="delete-record-name">
         <header class="workspace-dialog-header">
             <span class="workspace-delete-mark">{% include 'workspace/icon.html' with icon='trash' only %}</span>
@@ -29,12 +29,12 @@
                     <input type="hidden" name="confirmation" value="{{ confirmation }}">
                     <div class="workspace-form-actions workspace-delete-actions">
                         <span class="pending" role="status" hidden>Deleting…</span>
-                        <a class="workspace-control" href="{{ back }}" autofocus>Cancel</a>
-                        <button type="submit" class="workspace-primary">{% include 'workspace/icon.html' with icon='trash' only %} Delete permanently</button>
+                        <a class="button button-secondary button-small workspace-control" href="{{ back }}" autofocus>Cancel</a>
+                        <button type="submit" class="button workspace-primary">{% include 'workspace/icon.html' with icon='trash' only %} Delete permanently</button>
                     </div>
                 </form>
             {% else %}
-                <a class="workspace-control" href="{{ back }}">Cancel</a>
+                <a class="button button-secondary button-small workspace-control" href="{{ back }}">Cancel</a>
             {% endif %}
         </div>
     </dialog>

@@ -1,14 +1,14 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}{{ brand }} settings | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
-{% block content %}
+{% block styles %}{% endblock %}
+{% block workspace_content %}
     {% include 'workspace/settings_header.html' %}
     <div class="workspace-editor-grid">
         <div class="workspace-panel-stack">
             <section class="workspace-glass workspace-form-panel">
                 <div class="workspace-panel-heading"><h2>Public site details</h2>
-                    {% if can_edit_brand %}<a class="workspace-control" href="{% url 'workspace_public_settings' brand.pk %}">Edit site settings</a>{% endif %}
+                    {% if can_edit_brand %}<a class="button button-secondary button-small workspace-control" href="{% url 'workspace_public_settings' brand.pk %}">Edit site settings</a>{% endif %}
                 </div>
                 <dl class="workspace-publishing-scope workspace-settings-values">
                     <div><dt>Site name</dt><dd>{{ published.site_name|default:brand }}</dd></div>
@@ -34,7 +34,7 @@
                 <div><dt>Public domain</dt><dd><bdi>{{ brand.site.hostname }}</bdi></dd></div>
                 <div><dt>Staff access</dt><dd>Owner and assigned staff</dd></div>
             </dl>
-            {% if is_owner %}<div class="workspace-form-actions"><a class="workspace-control" href="{% url 'workspace_recipients' brand.pk %}">Inquiry notification recipients</a></div>{% endif %}
+            {% if is_owner %}<div class="workspace-form-actions"><a class="button button-secondary button-small workspace-control" href="{% url 'workspace_recipients' brand.pk %}">Inquiry notification recipients</a></div>{% endif %}
         </section>
     </div>
 {% endblock %}

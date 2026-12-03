@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endif %}{% endblock %}
-{% block content %}
+{% block styles %}{% endblock %}
+{% block workspace_content %}
     {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% else %}<header class="workspace-form-header">
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/icon.html' with icon='left' only %} {{ list_label }}</a>
         <h1 class="workspace-page-heading">{{ heading }}</h1>
