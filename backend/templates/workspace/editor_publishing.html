@@ -21,6 +21,17 @@
             </ul>
         </div>
     {% endif %}
+    <div class="workspace-form-actions workspace-publishing-actions">
+        <button class="workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
+        {% if publisher %}
+            <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish">Publish</button>
+        {% endif %}
+        {% if obj.live and publisher %}
+            <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
+                {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
+            </form>
+        {% endif %}
+    </div>
     <div class="workspace-publishing-section">
         {% if obj.latest_revision_id %}
             {% if kind != 'demo' or preview_pages %}
@@ -31,18 +42,11 @@
                             {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
                         </select></div>
                     {% endif %}
-                    <button class="button button-secondary button-small workspace-control" type="submit">Preview</button>
+                    <button class="workspace-control" type="submit">Preview</button>
                 </form>
             {% endif %}
         {% endif %}
     </div>
-    {% if obj.live and publisher %}
-        <div class="workspace-publishing-section">
-            <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
-                {% csrf_token %}<button class="button button-secondary button-small workspace-control" type="submit">Unpublish</button>
-            </form>
-        </div>
-    {% endif %}
     {% if is_owner and obj.pk %}
         <div class="workspace-publishing-section">
             <a class="workspace-delete-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">{% include 'workspace/icon.html' with icon='trash' only %} Delete permanently</a>

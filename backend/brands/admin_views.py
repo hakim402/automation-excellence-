@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from wagtail.admin import messages
 from wagtail.admin.auth import require_admin_access
 
-from .dashboard import content_metrics, scoped_brands
+from .dashboard import content_metrics, inquiry_metrics, scoped_brands
 from .forms import StaffForm
 from .list_ui import choice_filter
 from .models import Brand, Role
@@ -83,19 +83,19 @@ def workspace_section_unavailable(request, context, permitted, section, heading)
 @workspace_access
 def home(request):
     context = workspace_context(request)
-    context["role_labels"] = [Role(role).label for role in sorted(context["workspace_roles"][context["workspace_brand"]])]
+    active = context["active_brand"]
+    context["sites"] = [{
+        "code": active, "name": SITES[active].name,
+        "roles": [Role(role).label for role in sorted(context["workspace_roles"][active])],
+    }]
+    content_codes = scoped_brands(context, EDITOR_ROLES)
+    inquiry_codes = scoped_brands(context, {Role.INQUIRY_MANAGER})
+    if content_codes:
+        context["dashboard_content"] = content_metrics(content_codes)
+        context["editable_sites"] = [option for option in context["brand_options"] if option["code"] in content_codes]
+    if inquiry_codes:
+        context["dashboard_inquiries"] = inquiry_metrics(inquiry_codes)
     return render(request, "workspace/home.html", context)
-
-
-@never_cache
-@require_safe
-def search_pages(request):
-    context = workspace_context(request)
-    if not context["can_edit_content"]:
-        raise PermissionDenied
-    return redirect(reverse("workspace_records", args=["pages"], query={
-        "brand": context["workspace_brand"], "q": request.GET.get("q", ""),
-    }))
 
 
 @never_cache

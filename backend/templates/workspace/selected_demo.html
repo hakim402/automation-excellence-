@@ -1,7 +1,7 @@
 <div class="workspace-editor-grid workspace-record-extra" id="selected-demo">
     <section class="workspace-glass workspace-form-panel">
         <div class="workspace-panel-heading"><h2>Selected demo</h2>
-            {% if selected_demo.asset %}<a class="button button-secondary button-small workspace-control" href="{% url 'workspace_asset' selected_demo.asset.pk %}">Preview media</a>{% endif %}
+            {% if selected_demo.asset %}<a class="workspace-control" href="{% url 'workspace_asset' selected_demo.asset.pk %}">Preview media</a>{% endif %}
         </div>
         <strong><bdi>{{ selected_demo.title }}</bdi></strong><small>{{ selected_demo.brand }} · {{ selected_demo.note }}</small>
         <dl class="workspace-publishing-scope workspace-demo-summary">

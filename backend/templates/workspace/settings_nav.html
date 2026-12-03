@@ -1,0 +1,10 @@
+{% if active_brand == 'all' %}
+    <details class="workspace-settings">
+        <summary>{% include 'workspace/icon.html' with icon='gear' only %} Settings {% include 'workspace/icon.html' with icon='down' only %}</summary>
+        {% for brand in brand_options %}
+            <a href="{% url 'workspace_brand_details' brand.code %}">{{ brand.name }} settings</a>
+        {% endfor %}
+    </details>
+{% elif active_brand %}
+    {% include 'workspace/nav_link.html' with route='workspace_brand_details' argument=active_brand icon='gear' label='Settings' %}
+{% endif %}

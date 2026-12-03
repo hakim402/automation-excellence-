@@ -1,0 +1,279 @@
+@font-face {
+    font-family: "Space Grotesk";
+    src: url(space-grotesk.woff2) format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
+.login-page {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-block-size: 100svh;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: #edf4fa;
+    font-size: .9375rem;
+}
+
+.login-card {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    inline-size: min(100%, 62rem);
+    min-block-size: 31.5rem;
+    overflow: hidden;
+    border: 1px solid #fff;
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 24px 72px #163a6426;
+}
+
+.login-identity {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    overflow: hidden;
+    padding: clamp(2rem, 4.5vw, 4rem);
+    background:
+        radial-gradient(ellipse at 100% 100%, #235e9d, transparent 65%),
+        linear-gradient(145deg, #142f57, #0b2545 58%, #142f5d);
+    color: #fff;
+}
+
+.login-identity::before,
+.login-identity::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline-start: -15rem;
+    inset-block-end: -17.5rem;
+    inline-size: 52rem;
+    block-size: 23rem;
+    transform: rotate(-27deg);
+    border: 1px solid rgb(162 211 252 / 45%);
+    border-radius: 50%;
+    background: linear-gradient(155deg, rgb(74 152 235 / 20%), transparent 55%);
+    pointer-events: none;
+}
+
+.login-identity::after {
+    inset-block-end: -19.5rem;
+    border-color: rgb(162 211 252 / 26%);
+}
+
+.login-product {
+    max-inline-size: 9ch;
+    margin: 0;
+    font: 700 clamp(2.5rem, 4.2vw, 4rem)/1.02 "Space Grotesk", Inter, sans-serif;
+    letter-spacing: -.045em;
+}
+
+.login-description {
+    max-inline-size: 29ch;
+    margin: 0;
+    color: #cfdef0;
+    font-size: 1rem;
+}
+
+.login-panel {
+    align-self: center;
+    min-inline-size: 0;
+    padding: clamp(2.25rem, 5vw, 4.25rem);
+}
+
+.login-intro {
+    margin-block-end: 1.5rem;
+}
+
+.login-intro h1 {
+    margin: 0 0 .375rem;
+    font: 700 clamp(2rem, 3vw, 2.75rem)/1.08 "Space Grotesk", Inter, sans-serif;
+    letter-spacing: -.045em;
+}
+
+.login-intro p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.login-panel form,
+.login-actions {
+    display: grid;
+    gap: 1rem;
+}
+
+.login-field label {
+    display: block;
+    margin-block-end: .375rem;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.login-page .login-field input:not([type="checkbox"]) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding: .625rem .8125rem;
+    border-color: #9fb5cd;
+    border-radius: .625rem;
+    background: #fff;
+    font-size: 1rem;
+}
+
+.login-field input::placeholder {
+    color: #526782;
+    opacity: 1;
+}
+
+.login-help {
+    margin-block-start: .5rem;
+    color: var(--muted);
+    font-size: .8125rem;
+}
+
+.login-help ul {
+    margin: 0;
+    padding-inline-start: 1.125rem;
+}
+
+.login-help li + li {
+    margin-block-start: .125rem;
+}
+
+.login-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .125rem 1rem;
+    margin-block: -.375rem;
+    font-size: .875rem;
+}
+
+.login-remember,
+.login-page .login-reset,
+.login-page .login-back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+}
+
+.login-remember {
+    gap: .5rem;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.login-remember input {
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.login-page .login-reset,
+.login-page .login-back {
+    color: #15589f;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .16em;
+}
+
+.login-page .login-reset {
+    margin-inline-start: auto;
+}
+
+.login-page .login-back {
+    margin-block-start: .5rem;
+    font-size: .875rem;
+}
+
+.login-page .login-submit {
+    min-block-size: 3.125rem;
+    border-radius: .625rem;
+    box-shadow: 0 5px 13px #1e5fa838;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.login-page a.login-submit {
+    display: grid;
+    place-items: center;
+    text-align: center;
+}
+
+.login-page .login-submit:hover {
+    background: #184e88;
+    border-color: #184e88;
+}
+
+.login-alert,
+.login-messages {
+    padding: .625rem .8125rem;
+    border: 1px solid #d2dfed;
+    border-radius: .5rem;
+    background: #edf5ff;
+}
+
+.login-alert {
+    border-color: #d9a69f;
+    background: #fff3f1;
+}
+
+.login-panel .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-messages {
+    margin: 0 0 1rem;
+    list-style: none;
+}
+
+.login-field .errorlist,
+.login-options .errorlist {
+    margin-block-start: .375rem;
+    font-size: .8125rem;
+}
+
+.login-page .login-field input[aria-invalid="true"] {
+    border-color: #a83b30;
+}
+
+@media (max-width: 47.99rem) {
+    .login-card {
+        grid-template-columns: minmax(0, 1fr);
+        inline-size: min(100%, 30rem);
+        min-block-size: 0;
+    }
+
+    .login-identity,
+    .login-panel {
+        padding: 1.5rem clamp(1.125rem, 5vw, 2rem);
+    }
+
+    .login-identity {
+        gap: .375rem;
+    }
+
+    .login-identity::before,
+    .login-identity::after {
+        content: none;
+    }
+
+    .login-product {
+        max-inline-size: none;
+        font-size: 1.625rem;
+    }
+
+    .login-description {
+        max-inline-size: none;
+        font-size: .875rem;
+    }
+}

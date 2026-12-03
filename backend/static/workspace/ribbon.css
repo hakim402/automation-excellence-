@@ -1,0 +1,37 @@
+.workspace-ribbon {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 94% 6%, #dcebf9, transparent 45%),
+        radial-gradient(ellipse at 4% 92%, #dce9f7, transparent 50%),
+        linear-gradient(128deg, #f8fafd, #edf4fa 54%, #f4f7fb);
+}
+
+.workspace-ribbon::before,
+.workspace-ribbon::after {
+    content: "";
+    position: absolute;
+    width: 97.5rem;
+    height: 28.75rem;
+    border-radius: 48%;
+}
+
+.workspace-ribbon::before {
+    left: -39.0625rem;
+    bottom: -19.5625rem;
+    transform: rotate(24deg);
+    border-top: 3px solid rgb(255 255 255 / 80%);
+    background: linear-gradient(142deg, #1e5fa825, #2436720b 55%, #3fbaeb21);
+    box-shadow: 0 -16px 85px #1e5fa81f, inset 0 55px 85px #3fbaeb28;
+}
+
+.workspace-ribbon::after {
+    right: -61.25rem;
+    top: -20.625rem;
+    transform: rotate(-31deg);
+    border-bottom: 2px solid #ffffffb0;
+    background: linear-gradient(165deg, transparent 60%, #3fbaeb26);
+    box-shadow: 0 30px 85px #1e5fa812;
+}

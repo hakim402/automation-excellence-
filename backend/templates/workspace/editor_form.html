@@ -1,17 +1,14 @@
 {% extends 'workspace/base.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<script defer src="{% static 'workspace/media-picker.js' %}?v=play-on-demand"></script>{% if form.body %}{% include 'workspace/rich_text_assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=dialog-upload">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endif %}<script defer src="{% static 'workspace/media-picker.js' %}?v=dialog-upload"></script>{% if form.body %}{% include 'workspace/rich_text_assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
-{% block workspace_content %}
-    {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% include 'workspace/editor_actions.html' %}{% else %}<header class="workspace-form-header">
+{% block content %}
+    {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% else %}<header class="workspace-form-header">
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/icon.html' with icon='left' only %} {{ list_label }}</a>
-        <div class="workspace-screen-header">
-            <div class="workspace-heading-row"><h1 class="workspace-page-heading"><bdi>{{ heading }}</bdi></h1>{% include 'workspace/status.html' with status=status only %}</div>
-            {% include 'workspace/editor_actions.html' %}
-        </div>
+        <div class="workspace-heading-row"><h1 class="workspace-page-heading"><bdi>{{ heading }}</bdi></h1>{% include 'workspace/status.html' with status=status only %}</div>
     </header>{% endif %}
     <div class="workspace-editor-grid">
         <form method="post" data-pending class="workspace-form workspace-panel-stack" id="workspace-editor-form">
@@ -22,7 +19,7 @@
                 <section class="workspace-glass workspace-form-panel"{% if title == 'Header navigation' %} id="settings-navigation"{% elif title == 'Search defaults' %} id="settings-seo"{% elif title == 'Service order' %} id="service-order"{% endif %}>
                     <div class="workspace-panel-heading">
                         <h2>{{ title }}</h2>
-                        {% if title == 'Capability order' %}<a class="button button-secondary button-small workspace-control" href="{{ capability_url }}">{% include 'workspace/icon.html' with icon='plus' only %} Add capability</a>{% endif %}
+                        {% if title == 'Capability order' %}<a class="workspace-control" href="{{ capability_url }}">{% include 'workspace/icon.html' with icon='plus' only %} Add capability</a>{% endif %}
                     </div>
                     {% if title == 'Homepage sections' %}
                         {% for label, section_fields in form.home_sections %}
@@ -61,10 +58,11 @@
             {% endif %}
             <span class="pending" role="status" hidden>Saving…</span>
         </form>
-        <aside class="workspace-panel-stack workspace-editor-aside" aria-label="Publishing">
+        <aside class="workspace-panel-stack" aria-label="Publishing">
             {% include 'workspace/editor_publishing.html' %}
             {% if events %}
-                <details class="workspace-form-panel workspace-history"><summary>Revision history</summary>
+                <section class="workspace-glass workspace-form-panel">
+                    <h2>Revision history</h2>
                     <ul class="workspace-activity">
                         {% for event in events %}
                             <li>
@@ -76,13 +74,13 @@
                                 {% if event.revision_id and event.revision_id != obj.latest_revision_id %}
                                     <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'restore' %}" data-pending>
                                         {% csrf_token %}<input type="hidden" name="revision" value="{{ event.revision_id }}">
-                                        <button class="button button-secondary button-small workspace-control" type="submit">Restore to draft</button>
+                                        <button class="workspace-control" type="submit">Restore to draft</button>
                                     </form>
                                 {% endif %}
                             </li>
                         {% endfor %}
                     </ul>
-                </details>
+                </section>
             {% endif %}
         </aside>
     </div>
