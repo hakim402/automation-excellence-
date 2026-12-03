@@ -3,6 +3,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block workspace_content %}
     {% include 'wagtailadmin/shared/header.html' with title=workspace_brand_name icon='home' %}
+    <p>{{ role_labels|join:", " }}</p>
     {% if can_edit_content %}
         <p><a class="button" href="{% url 'workspace_records' 'pages' %}">Website pages</a></p>
         <p><a href="{% url 'workspace_dashboard_records' 'drafts' %}">Drafts</a> · <a href="{% url 'workspace_dashboard_records' 'missing' %}">Missing translations</a></p>

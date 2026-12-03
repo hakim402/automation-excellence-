@@ -252,7 +252,7 @@ def website_pages(request, context, codes, selected, locale, search, status, all
     return render(request, "workspace/website_pages.html", {
         **context, "active_brand": selected, "selection": selected, "creation_brands": brands,
         "list_url": list_url, "clear_url": clear_url, "filter_controls": filters, "hidden_filters": hidden_filters,
-        "search": search, "locale": locale, "status_filter": status,
+        "search": search, "status_filter": status,
         "languages": languages, "missing_only": missing_only,
         "tabs": tabs, "active_tab": active_tab, "page_obj": page, "unavailable": unavailable,
         "filters_active": bool(search or locale or status),

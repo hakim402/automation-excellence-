@@ -82,7 +82,9 @@ def workspace_section_unavailable(request, context, permitted, section, heading)
 @require_admin_access
 @workspace_access
 def home(request):
-    return render(request, "workspace/home.html", workspace_context(request))
+    context = workspace_context(request)
+    context["role_labels"] = [Role(role).label for role in sorted(context["workspace_roles"][context["workspace_brand"]])]
+    return render(request, "workspace/home.html", context)
 
 
 @never_cache

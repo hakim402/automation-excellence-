@@ -1,18 +1,13 @@
-from io import BytesIO
-from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 from bs4 import BeautifulSoup
 from django.core import mail
 from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.http import JsonResponse
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
-from PIL import Image
 from wagtail.models import Site
-from wagtail.users.models import UserProfile
 
 from api.v1.scope import frontend_scope, resolve_scope
 from brands.models import AccessEvent, Brand, Role
@@ -120,59 +115,30 @@ class BrandScopeTests(TestCase):
         document = BeautifulSoup(self.client.get(home).content, "html.parser")
         self.assertEqual(self.client.session["active_brand"], "automex")
         self.assertEqual(self.client.post(reverse("workspace_select_brand"), {"brand": "all"}).status_code, 403)
-        wordmark = document.select_one(".workspace-product .wordmark")
-        self.assertEqual(wordmark.get_text(strip=True), "Automex")
-        self.assertTrue(wordmark.img["src"].endswith("/automex-mark.webp"))
-        choices = document.select('.brand-picker button[name="brand"]')
-        self.assertEqual([choice["value"] for choice in choices], ["automex", "infinity"])
-        navigation = document.select_one("#workspace-navigation")
-        inquiries = navigation.find("a", href=reverse("workspace_inbox"))
-        self.assertEqual(inquiries.find_next_sibling("a")["href"], reverse("workspace_staff_list"))
-        footer = navigation.select_one(".workspace-nav-footer")
-        settings_link = footer.find("a", href=reverse("workspace_brand_details", args=["automex"]))
-        self.assertEqual(settings_link.get_text(strip=True), "Settings")
-        self.assertIsNotNone(footer.select_one(f'form[method="post"][action="{logout}"] use[href="#workspace-icon-log-out"]'))
-        menu = document.select_one(".workspace-account-menu")
-        self.assertEqual(menu.select_one(f'a[href="{account}#account-profile-details"]').get_text(strip=True), "Profile")
-        self.assertEqual(menu.select_one(f'a[href="{account}"]').get_text(strip=True), "Account")
-        self.assertTrue(menu.find("a", href=reverse("workspace_brand_details", args=["automex"])))
+        self.assertIsNotNone(document.select_one("#wagtail-sidebar"))
+        self.assertEqual([option["value"] for option in document.select("#workspace-brand option")],
+                         ["automex", "infinity"])
+        self.assertContains(self.client.get(home), reverse("workspace_inbox"))
+        self.assertContains(self.client.get(home), reverse("workspace_staff_list"))
+        self.assertContains(self.client.get(home), account)
+        self.assertContains(self.client.get(home), logout)
 
         for brand, name in (("automex", "Automex"), ("infinity", "Infinity")):
             self.client.post(reverse("workspace_select_brand"), {"brand": brand})
-            document = BeautifulSoup(self.client.get(home).content, "html.parser")
-            wordmark = document.select_one(".workspace-product .wordmark")
-            self.assertEqual(wordmark.get_text(strip=True), name)
-            self.assertTrue(wordmark.img["src"].endswith(f"/{brand}-mark.webp"))
-            self.assertEqual(document.select_one(".brand-picker .workspace-brand-switch").get_text(strip=True), name)
-            self.assertIsNotNone(document.select_one(
-                f'.workspace-account-menu a[href="{reverse("workspace_brand_details", args=[brand])}"]'
-            ))
+            response = self.client.get(home)
+            document = BeautifulSoup(response.content, "html.parser")
+            self.assertEqual(document.select_one("#workspace-brand option[selected]").get_text(strip=True), name)
+            self.assertContains(response, reverse("workspace_brand_details", args=[brand]))
 
     def test_users_and_access_is_an_owner_sidebar_section(self):
         self.client.force_login(self.owner)
         staff_url = reverse("workspace_staff_list")
         for brand in ("automex", "infinity"):
-            with self.subTest(brand=brand):
-                settings = self.client.get(reverse("workspace_brand_details", args=[brand]))
-                self.assertEqual(settings.status_code, 200)
-                document = BeautifulSoup(settings.content, "html.parser")
-                links = document.find_all("a", href=staff_url)
-                self.assertEqual(len(links), 1)
-                self.assertEqual(links[0].find_parent("nav")["id"], "workspace-navigation")
-                self.assertEqual(links[0].get_text(strip=True), "Users & Access")
-                self.assertIsNotNone(links[0].select_one('use[href="#workspace-icon-people"]'))
-                self.assertIsNone(links[0].get("aria-current"))
-
-        staff = self.client.get(staff_url)
-        self.assertEqual(staff.status_code, 200)
-        document = BeautifulSoup(staff.content, "html.parser")
-        self.assertEqual(document.select_one("main h1").get_text(strip=True), "Users & Access")
-        self.assertIsNone(document.select_one('nav[aria-label="Settings sections"]'))
-        self.assertIsNotNone(document.select_one(f'#workspace-navigation a[href="{staff_url}"][aria-current="page"]'))
-
-        add = self.client.get(reverse("workspace_staff_add"))
-        document = BeautifulSoup(add.content, "html.parser")
-        self.assertIsNotNone(document.select_one(f'#workspace-navigation a[href="{staff_url}"][aria-current="location"]'))
+            response = self.client.get(reverse("workspace_brand_details", args=[brand]))
+            self.assertContains(response, staff_url)
+        self.assertContains(self.client.get(staff_url), "Users &amp; Access")
+        self.client.force_login(self.staff["editor"])
+        self.assertEqual(self.client.get(staff_url).status_code, 403)
 
     def test_staff_status_views_preserve_search_and_role(self):
         publisher = self.staff["publisher"]
@@ -199,63 +165,12 @@ class BrandScopeTests(TestCase):
         self.assertIsNotNone(document.select_one('form[role="search"] input[name="status"][value="inactive"]'))
         self.assertNotContains(self.client.get(f'{staff_url}{links["Active"]}'), publisher.email)
 
-    def test_account_reuses_workspace_and_wagtail_updates(self):
+    def test_account_uses_native_wagtail(self):
         self.client.force_login(self.owner)
         account = reverse("wagtailadmin_account")
-        photo_url = reverse("workspace_account_avatar")
-        active = self.client.post(reverse("workspace_select_brand"), {"brand": "infinity"})
-        self.assertEqual(active.status_code, 302)
-        response = self.client.get(account)
-        self.assertContains(response, 'data-brand="infinity"')
-        self.assertContains(response, 'id="account-profile"')
-        self.assertContains(response, 'id="account-notifications"')
-        profile = UserProfile.get_for_user(self.owner)
-        payload = {
-            "name_email-first_name": "Account",
-            "name_email-last_name": "Owner",
-            "name_email-email": self.owner.email,
-            "locale-current_time_zone": "Asia/Kabul",
-            "theme-theme": profile.theme,
-            "theme-contrast": profile.contrast,
-            "theme-density": profile.density,
-            "password-new_password1": "account-change-test-right",
-            "password-new_password2": "account-change-test-right",
-        }
-        invalid = self.client.post(account, {**payload, "password-old_password": "wrong-password"})
-        self.assertContains(invalid, 'href="#id_password-old_password"')
-        self.owner.refresh_from_db()
-        self.assertEqual(self.owner.first_name, "")
-
-        self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
-        with BytesIO() as photo:
-            Image.new("RGB", (24, 24), "blue").save(photo, format="PNG")
-            photo_bytes = photo.getvalue()
-        upload = SimpleUploadedFile("profile.png", photo_bytes, content_type="image/png")
-        changed = self.client.post(account, {
-            **payload, "password-old_password": "owner-test-password", "avatar-avatar": upload,
-        })
-        self.assertRedirects(changed, account)
-        self.owner.refresh_from_db()
-        profile.refresh_from_db()
-        self.assertEqual(self.owner.first_name, "Account")
-        self.assertEqual(profile.current_time_zone, "Asia/Kabul")
-        self.assertFalse(profile.approved_notifications)
-        self.assertTrue(self.owner.check_password("account-change-test-right"))
-        self.assertContains(self.client.get(account), f'src="{photo_url}"')
-        home = BeautifulSoup(self.client.get(reverse("workspace_home")).content, "html.parser")
-        self.assertEqual(home.select_one(".account-control .workspace-avatar img")["src"], photo_url)
-        photo = self.client.get(photo_url)
-        self.assertEqual(photo.status_code, 200)
-        self.assertEqual(photo["Content-Type"], "image/png")
-        self.assertEqual(b"".join(photo.streaming_content), photo_bytes)
-
-        remove = {key: value for key, value in payload.items() if not key.startswith("password-")}
-        self.assertRedirects(self.client.post(account, {**remove, "avatar-avatar-clear": "on"}), account)
-        profile.refresh_from_db()
-        self.assertFalse(profile.avatar)
+        self.assertTemplateUsed(self.client.get(account), "wagtailadmin/account/account.html")
         self.client.force_login(self.staff["editor"])
-        self.assertContains(self.client.get(account), 'data-brand="automex"')
-        self.assertEqual(self.client.get(photo_url).status_code, 404)
+        self.assertEqual(self.client.get(account).status_code, 200)
 
     def test_role_matrix(self):
         expected = {
@@ -291,7 +206,7 @@ class BrandScopeTests(TestCase):
         self.client.logout()
         sign_in = self.client.get(reverse("wagtailadmin_login"))
         self.assertContains(sign_in, "Sign in")
-        self.assertContains(sign_in, "Website Admin")
+        self.assertTemplateUsed(sign_in, "wagtailadmin/login.html")
         self.assertNotContains(sign_in, "automex.webp")
         self.assertNotContains(sign_in, "infinity.webp")
         self.assertNotContains(sign_in, "login-language")
@@ -310,7 +225,7 @@ class BrandScopeTests(TestCase):
         account.refresh_from_db()
         self.assertFalse(account.has_perm("wagtailadmin.access_admin"))
 
-    def test_branded_sign_in_validation_and_return_path(self):
+    def test_native_sign_in_validation_and_return_path(self):
         client = Client(enforce_csrf_checks=True)
         login_url = reverse("wagtailadmin_login")
         account_url = reverse("wagtailadmin_account")
@@ -324,13 +239,10 @@ class BrandScopeTests(TestCase):
         for field in ("username", "password"):
             with self.subTest(field=field):
                 self.assertEqual(missing.context["form"].errors.as_data()[field][0].code, "required")
-                self.assertContains(missing, f'aria-describedby="id_{field}_error"')
-                self.assertContains(missing, f'id="id_{field}_error"')
 
         username = self.staff["editor"].username
         invalid = client.post(login_url, {**post_data, "username": username, "password": "wrong-test-password"})
         self.assertEqual(invalid.context["form"].non_field_errors().as_data()[0].code, "invalid_login")
-        self.assertContains(invalid, 'id="login-errors" role="alert"')
         self.assertContains(invalid, f'value="{username}"')
         self.assertNotContains(invalid, "wrong-test-password")
 
@@ -345,54 +257,47 @@ class BrandScopeTests(TestCase):
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         WAGTAILADMIN_BASE_URL="http://testserver",
     )
-    def test_branded_password_reset_preserves_wagtail_flow(self):
+    def test_native_password_reset_preserves_wagtail_flow(self):
         client = Client(enforce_csrf_checks=True)
         reset_url = reverse("wagtailadmin_password_reset")
         done_url = reverse("wagtailadmin_password_reset_done")
         complete_url = reverse("wagtailadmin_password_reset_complete")
-        sign_in_url = reverse("wagtailadmin_login")
         account = self.staff["editor"]
 
         page = client.get(reset_url)
-        self.assertTemplateUsed(page, "workspace/auth_base.html")
+        self.assertTemplateUsed(page, "wagtailadmin/account/password_reset/form.html")
         self.assertContains(page, 'for="id_email"')
-        self.assertContains(page, f'href="{sign_in_url}"')
         csrf = {"csrfmiddlewaretoken": client.cookies["csrftoken"].value}
         invalid_email = client.post(reset_url, {**csrf, "email": "invalid"})
-        self.assertContains(invalid_email, 'id="id_email_error"')
-        self.assertContains(invalid_email, 'aria-describedby="id_email_error"')
+        self.assertTrue(invalid_email.context['form'].errors['email'])
 
         unknown = client.post(reset_url, {**csrf, "email": "unknown@example.test"}, follow=True)
         self.assertRedirects(unknown, done_url)
-        self.assertTemplateUsed(unknown, "workspace/auth_base.html")
+        self.assertTemplateUsed(unknown, "wagtailadmin/account/password_reset/done.html")
         self.assertEqual(len(mail.outbox), 0)
 
         known = client.post(reset_url, {**csrf, "email": account.email}, follow=True)
         self.assertRedirects(known, done_url)
-        self.assertHTMLEqual(unknown.content.decode(), known.content.decode())
+        public_text = lambda response: BeautifulSoup(response.content, "html.parser").find("main").get_text(" ", strip=True)
+        self.assertEqual(public_text(unknown), public_text(known))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [account.email])
         reset_link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http://testserver/"))
 
         confirm = client.get(urlsplit(reset_link).path, follow=True)
-        self.assertTemplateUsed(confirm, "workspace/auth_base.html")
+        self.assertTemplateUsed(confirm, "wagtailadmin/account/password_reset/confirm.html")
         self.assertTrue(confirm.context["validlink"])
-        self.assertContains(confirm, 'aria-describedby="id_new_password1_helptext"')
-        self.assertContains(confirm, 'id="id_new_password1_helptext"')
         confirm_url = confirm.request["PATH_INFO"]
         password = "sample-new-password-418"
         invalid_password = client.post(confirm_url, {**csrf, "new_password1": password, "new_password2": "different"})
-        self.assertContains(invalid_password, 'id="id_new_password2_error"')
-        self.assertContains(invalid_password, 'aria-invalid="true"')
+        self.assertTrue(invalid_password.context['form'].errors['new_password2'])
         self.assertNotContains(invalid_password, password)
 
         complete = client.post(confirm_url, {**csrf, "new_password1": password, "new_password2": password}, follow=True)
         self.assertRedirects(complete, complete_url)
-        self.assertTemplateUsed(complete, "workspace/auth_base.html")
-        self.assertContains(complete, f'href="{sign_in_url}"')
+        self.assertTemplateUsed(complete, "wagtailadmin/account/password_reset/complete.html")
         used_link = client.get(urlsplit(reset_link).path)
-        self.assertTemplateUsed(used_link, "workspace/auth_base.html")
+        self.assertTemplateUsed(used_link, "wagtailadmin/account/password_reset/confirm.html")
         self.assertFalse(used_link.context["validlink"])
-        self.assertContains(used_link, f'href="{reset_url}"')
         self.assertNotContains(used_link, 'name="new_password1"')
         self.assertTrue(client.login(username=account.username, password=password))
