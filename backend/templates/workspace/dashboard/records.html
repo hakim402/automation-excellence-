@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
 {% block content %}
 <header class="workspace-form-header"><a class="workspace-form-back" href="{% url 'workspace_home' %}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Dashboard</a><h1 class="workspace-page-heading">{{ heading }}</h1></header>
 <section class="workspace-glass">

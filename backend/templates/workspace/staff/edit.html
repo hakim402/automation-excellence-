@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{% if account %}Edit staff account{% else %}Add user{% endif %} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
 {% block content %}
     <dialog class="workspace-dialog" open data-workspace-dialog aria-labelledby="staff-form-title">
         <header class="workspace-dialog-header"><h1 id="staff-form-title">{% if account %}Edit staff account{% else %}Add user{% endif %}</h1><p>{{ staff_section_label }}</p></header>

@@ -2,11 +2,11 @@
 {% load i18n static wagtailadmin_tags %}
 {% block title %}{{ page_title }} | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/forms.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/account.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/account.css' %}">
     {{ media }}
-    <script defer src="{% static 'workspace/account.js' %}"></script>
+    <script defer src="{% static 'workspace/js/account.js' %}"></script>
 {% endblock %}
 {% block content %}
 <div class="workspace-account-page">

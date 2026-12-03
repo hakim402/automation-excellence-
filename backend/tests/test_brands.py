@@ -122,7 +122,7 @@ class BrandScopeTests(TestCase):
         self.assertEqual(self.client.post(reverse("workspace_select_brand"), {"brand": "all"}).status_code, 403)
         wordmark = document.select_one(".workspace-product .wordmark")
         self.assertEqual(wordmark.get_text(strip=True), "Automex")
-        self.assertTrue(wordmark.img["src"].endswith("/automex-mark.webp"))
+        self.assertTrue(wordmark.img["src"].endswith("/images/brands/automex/mark.webp"))
         choices = document.select('.brand-picker button[name="brand"]')
         self.assertEqual([choice["value"] for choice in choices], ["automex", "infinity"])
         navigation = document.select_one("#workspace-navigation")
@@ -142,7 +142,7 @@ class BrandScopeTests(TestCase):
             document = BeautifulSoup(self.client.get(home).content, "html.parser")
             wordmark = document.select_one(".workspace-product .wordmark")
             self.assertEqual(wordmark.get_text(strip=True), name)
-            self.assertTrue(wordmark.img["src"].endswith(f"/{brand}-mark.webp"))
+            self.assertTrue(wordmark.img["src"].endswith(f"/images/brands/{brand}/mark.webp"))
             self.assertEqual(document.select_one(".brand-picker .workspace-brand-switch").get_text(strip=True), name)
             self.assertIsNotNone(document.select_one(
                 f'.workspace-account-menu a[href="{reverse("workspace_brand_details", args=[brand])}"]'
@@ -292,8 +292,8 @@ class BrandScopeTests(TestCase):
         sign_in = self.client.get(reverse("wagtailadmin_login"))
         self.assertContains(sign_in, "Sign in")
         self.assertContains(sign_in, "Website Admin")
-        self.assertNotContains(sign_in, "automex.webp")
-        self.assertNotContains(sign_in, "infinity.webp")
+        self.assertNotContains(sign_in, "images/brands/automex/logo.webp")
+        self.assertNotContains(sign_in, "images/brands/infinity/logo.webp")
         self.assertNotContains(sign_in, "login-language")
         login = self.client.post(reverse("wagtailadmin_login"), {
             "username": account.username, "password": "unrelated-password-29573",
