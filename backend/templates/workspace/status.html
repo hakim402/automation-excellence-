@@ -1,1 +1,3 @@
-<span class="workspace-status" data-status="{{ status|slugify }}">{{ status }}</span>
+{% if status %}
+    {% include 'wagtailadmin/shared/status_tag.html' with label=status only %}
+{% endif %}

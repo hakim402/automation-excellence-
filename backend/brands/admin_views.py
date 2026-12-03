@@ -89,6 +89,17 @@ def home(request):
 
 @never_cache
 @require_safe
+def search_pages(request):
+    context = workspace_context(request)
+    if not context["can_edit_content"]:
+        raise PermissionDenied
+    return redirect(reverse("workspace_records", args=["pages"], query={
+        "brand": context["workspace_brand"], "q": request.GET.get("q", ""),
+    }))
+
+
+@never_cache
+@require_safe
 def dashboard_records(request, listing):
     if listing == "pending":
         listing = "drafts"

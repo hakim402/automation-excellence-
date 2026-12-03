@@ -3,7 +3,7 @@
     <div class="website-pages-search">
         <label class="workspace-visually-hidden" for="list-search">{{ search_label }}</label>
         <input id="list-search" name="q" type="search" value="{{ search }}" placeholder="{{ search_label }}">
-        <button type="submit" aria-label="Apply search and filters" title="Apply search and filters">{% include 'workspace/icon.html' with icon='search' only %}</button>
+        <button class="button button-secondary" type="submit">Search</button>
     </div>
     {% if filter_controls or checkbox_filters %}
         <div class="website-pages-selects">
@@ -12,7 +12,7 @@
                     <label class="workspace-visually-hidden" for="list-filter-{{ filter.name }}">{{ filter.label }}</label>
                     <select id="list-filter-{{ filter.name }}" name="{{ filter.name }}">
                         {% for value, label in filter.options %}<option value="{{ value }}"{% if filter.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-                    </select>{% include 'workspace/icon.html' with icon='down' only %}
+                    </select>
                 </div>
             {% endfor %}
             {% for name, label, checked in checkbox_filters %}
@@ -22,4 +22,3 @@
     {% endif %}
     <span class="pending workspace-visually-hidden" role="status" hidden>Loading…</span>
 </form>
-<div class="website-pages-loading" aria-hidden="true"><span></span><span></span><span></span></div>

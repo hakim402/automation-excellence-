@@ -2,11 +2,42 @@
 {% load wagtailadmin_tags %}
 {% block title %}Dashboard{% endblock %}
 {% block workspace_content %}
-    {% include 'wagtailadmin/shared/header.html' with title=workspace_brand_name icon='home' %}
-    <p>{{ role_labels|join:", " }}</p>
-    {% if can_edit_content %}
-        <p><a class="button" href="{% url 'workspace_records' 'pages' %}">Website pages</a></p>
-        <p><a href="{% url 'workspace_dashboard_records' 'drafts' %}">Drafts</a> · <a href="{% url 'workspace_dashboard_records' 'missing' %}">Missing translations</a></p>
-    {% endif %}
-    {% if can_read_inquiries %}<p><a href="{% url 'workspace_inbox' %}">Inquiries</a></p>{% endif %}
+    <header class="workspace-screen-header">
+        <div>
+            <h1>{{ workspace_brand_name }} dashboard</h1>
+            <p class="workspace-meta">{{ role_labels|join:", " }}</p>
+        </div>
+        {% if can_edit_content %}<a class="button" href="{% url 'workspace_records' 'pages' %}">{% icon name='doc-full' %} Website pages</a>{% endif %}
+    </header>
+    <div class="workspace-dashboard">
+        {% if can_edit_content %}
+            <section class="workspace-surface" aria-labelledby="dashboard-content">
+                <h2 id="dashboard-content">Content</h2>
+                <ul class="workspace-dashboard-links">
+                    <li><a href="{% url 'workspace_dashboard_records' 'drafts' %}">{% icon name='doc-empty-inverse' %} Drafts {% icon name='arrow-right' %}</a></li>
+                    <li><a href="{% url 'workspace_dashboard_records' 'live' %}">{% icon name='globe' %} Published pages {% icon name='arrow-right' %}</a></li>
+                    <li><a href="{% url 'workspace_dashboard_records' 'missing' %}">{% icon name='site' %} Missing translations {% icon name='arrow-right' %}</a></li>
+                    <li><a href="{% url 'workspace_records' 'services' %}">{% icon name='list-ul' %} Services {% icon name='arrow-right' %}</a></li>
+                </ul>
+            </section>
+            <section class="workspace-surface" aria-labelledby="dashboard-media">
+                <h2 id="dashboard-media">Media and work</h2>
+                <ul class="workspace-dashboard-links">
+                    <li><a href="{% url 'workspace_records' 'media' %}">{% icon name='image' %} Media library {% icon name='arrow-right' %}</a></li>
+                    <li><a href="{% url 'workspace_records' 'demos' %}">{% icon name='media' %} Work demos {% icon name='arrow-right' %}</a></li>
+                    <li><a href="{% url 'workspace_records' 'cases' %}">{% icon name='folder-open-inverse' %} Case studies {% icon name='arrow-right' %}</a></li>
+                </ul>
+            </section>
+        {% endif %}
+        {% if can_read_inquiries or can_edit_content or is_owner %}
+            <section class="workspace-surface" aria-labelledby="dashboard-site">
+                <h2 id="dashboard-site">Site management</h2>
+                <ul class="workspace-dashboard-links">
+                    {% if can_read_inquiries %}<li><a href="{% url 'workspace_inbox' %}">{% icon name='mail' %} Inquiries {% icon name='arrow-right' %}</a></li>{% endif %}
+                    {% if can_edit_content %}<li><a href="{% url 'workspace_brand_details' workspace_brand %}">{% icon name='cog' %} Site settings {% icon name='arrow-right' %}</a></li>{% endif %}
+                    {% if is_owner %}<li><a href="{% url 'workspace_staff_list' %}">{% icon name='user' %} Users &amp; Access {% icon name='arrow-right' %}</a></li>{% endif %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
 {% endblock %}

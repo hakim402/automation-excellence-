@@ -2,7 +2,7 @@
 {% load static %}
 {% block titletag %}{% block title %}Website admin{% endblock %}{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'workspace/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/admin.css' %}?v=workspace-layout">
     {% block styles %}{% endblock %}
 {% endblock %}
 {% block extra_js %}
@@ -12,9 +12,9 @@
 {% block content %}
     {% include 'workspace/icons.html' %}
     {% block extra_sprites %}{% endblock %}
-    <div class="nice-padding">
+    <div class="nice-padding workspace-frame">
         {% if brand_options %}
-            <form method="post" action="{% url 'workspace_select_brand' %}" class="w-flex w-items-center w-gap-3 w-my-4">
+            <form method="post" action="{% url 'workspace_select_brand' %}" class="workspace-switcher">
                 {% csrf_token %}
                 {% if workspace_section %}<input type="hidden" name="section" value="{{ workspace_section }}">{% endif %}
                 <label for="workspace-brand">Workspace</label>

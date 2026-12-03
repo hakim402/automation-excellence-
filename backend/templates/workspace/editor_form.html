@@ -6,9 +6,12 @@
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
 {% block workspace_content %}
-    {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% else %}<header class="workspace-form-header">
+    {% if settings_tabs %}{% include 'workspace/settings_header.html' %}{% include 'workspace/editor_actions.html' %}{% else %}<header class="workspace-form-header">
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/icon.html' with icon='left' only %} {{ list_label }}</a>
-        <div class="workspace-heading-row"><h1 class="workspace-page-heading"><bdi>{{ heading }}</bdi></h1>{% include 'workspace/status.html' with status=status only %}</div>
+        <div class="workspace-screen-header">
+            <div class="workspace-heading-row"><h1 class="workspace-page-heading"><bdi>{{ heading }}</bdi></h1>{% include 'workspace/status.html' with status=status only %}</div>
+            {% include 'workspace/editor_actions.html' %}
+        </div>
     </header>{% endif %}
     <div class="workspace-editor-grid">
         <form method="post" data-pending class="workspace-form workspace-panel-stack" id="workspace-editor-form">
@@ -58,11 +61,10 @@
             {% endif %}
             <span class="pending" role="status" hidden>Saving…</span>
         </form>
-        <aside class="workspace-panel-stack" aria-label="Publishing">
+        <aside class="workspace-panel-stack workspace-editor-aside" aria-label="Publishing">
             {% include 'workspace/editor_publishing.html' %}
             {% if events %}
-                <section class="workspace-glass workspace-form-panel">
-                    <h2>Revision history</h2>
+                <details class="workspace-form-panel workspace-history"><summary>Revision history</summary>
                     <ul class="workspace-activity">
                         {% for event in events %}
                             <li>
@@ -80,7 +82,7 @@
                             </li>
                         {% endfor %}
                     </ul>
-                </section>
+                </details>
             {% endif %}
         </aside>
     </div>

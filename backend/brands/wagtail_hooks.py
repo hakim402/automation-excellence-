@@ -2,6 +2,7 @@ from django.core.exceptions import PermissionDenied
 from django.urls import path, reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
+from wagtail.admin.search import SearchArea
 
 from . import admin_views
 
@@ -11,6 +12,7 @@ def workspace_urls():
     return [
         path(route, admin_views.workspace_access(view), name=name)
         for route, view, name in (
+            ("workspace/search/", admin_views.search_pages, "workspace_search_pages"),
             ("workspace/dashboard/<slug:listing>/", admin_views.dashboard_records, "workspace_dashboard_records"),
             ("workspace/select/", admin_views.select_brand, "workspace_select_brand"),
             ("workspace/brands/<slug:code>/", admin_views.brand_details, "workspace_brand_details"),
@@ -50,7 +52,14 @@ def scope_native_settings_menu(request, menu_items):
     menu_items.clear()
 
 
-@hooks.register("construct_search")
-def hide_unscoped_search(request, search_areas):
-    # The scoped record lists provide search for their authorized workspaces.
-    search_areas.clear()
+class WorkspaceSearchArea(SearchArea):
+    def is_shown(self, request):
+        try:
+            return admin_views.workspace_context(request)["can_edit_content"]
+        except PermissionDenied:
+            return False
+
+
+@hooks.register("register_admin_search_area")
+def search_workspace_pages():
+    return WorkspaceSearchArea("Website pages", reverse("workspace_search_pages"), name="workspace-pages", order=0)
