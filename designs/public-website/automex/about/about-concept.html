@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Automex</title>
+<style>
+@font-face {font-family:Space;src:url("../../../../brand-kit/automex/fonts/space-grotesk.woff2");font-weight:300 700;font-display:swap}
+@font-face {font-family:Inter;src:url("../../../../brand-kit/automex/fonts/inter.woff2");font-weight:100 900;font-display:swap}
+* {box-sizing:border-box}
+:root {--ink:#0b2545;--accent:#c9341a;--muted:#43576d;--tint:#faf8f5;--canvas:#fff;--edge:#d9dfe4;--glow:#efdfce;--head:Space,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--measure:min(1160px,90%);color:var(--ink);font-family:var(--body);scroll-behavior:smooth}
+body,h1,h2,h3,p,figure {margin:0}
+body {background:var(--canvas);line-height:1.55}
+a {text-decoration:none;color:inherit}
+button,select {color:inherit;font:inherit;cursor:pointer}
+img {display:block;max-width:100%}
+h1,h2,h3 {font-family:var(--head);letter-spacing:-.055em;line-height:1.06;font-weight:600;text-wrap:balance}
+:focus-visible {outline:3px solid #1675bf;outline-offset:4px}
+[hidden] {display:none!important}
+.wrap {width:var(--measure);margin-inline:auto}
+.skip {position:absolute;z-index:10;inset-inline-start:1rem;top:-6rem;padding:12px;background:white}
+.skip:focus {top:1rem}
+.sky {isolation:isolate;overflow:clip;padding-block-start:18px;background:var(--tint)}
+.mast {position:relative;z-index:3;max-width:1010px;min-height:64px;padding:8px clamp(14px,2vw,25px);border:1px solid #0b25450b;border-radius:18px;box-shadow:0 8px 32px #13264309;background:#fff;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.logo {display:inline-flex;align-items:center;min-height:44px}
+.logo img {width:126px;height:38px;object-fit:contain;object-position:left center}
+nav,.tools {display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
+nav a,.quote-link,.menu,select {display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.86rem}
+nav a:hover,.quote-link,.active {color:var(--accent)}
+nav a.active {text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.quote-link,.pill {display:inline-flex;align-items:center;gap:10px;font-weight:650}
+.menu,select {background:white;border:1px solid var(--edge);border-radius:10px;padding:0 10px}
+.menu {display:none}
+.mobile {position:absolute;top:calc(100% + 6px);inset-inline:0;display:grid;padding:10px 20px;background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:0 10px 30px #0b25451c;gap:0}
+
+.pill {display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 19px;border-radius:99px;background:var(--accent);color:white;font-size:.86rem;font-weight:650}
+.pill:hover {filter:brightness(.88)}
+.quote h2::before {content:"";display:block;width:26px;height:2px;background:var(--accent);margin-block-end:12px}
+.quote-bg {padding-block:clamp(26px,3.5vw,54px);background:#f3f6fa}
+.quote {display:flex;align-items:center;justify-content:space-between;gap:26px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,4vw,58px);border-radius:22px;background:linear-gradient(116deg,#0b192b 65%,#193654);color:white}
+.quote:after {content:"";position:absolute;z-index:-1;inset-block:-50%;inset-inline-end:-14%;width:32%;border:1px solid #ffffff35;border-inline-start-color:#c9341a80;transform:skewX(-26deg)}
+.quote h2 {font-size:clamp(1.8rem,3vw,2.65rem)}.quote p {max-width:58ch;color:#d7e2ef}.quote a {flex-shrink:0}
+.quote p,footer p {margin-block-start:10px;text-wrap:pretty}
+footer {padding:46px 0 18px}
+.foot-body,.foot-end {display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+footer nav {flex-wrap:wrap}
+address {display:flex;gap:4px 18px;flex-wrap:wrap;font-size:.86rem;font-style:normal;margin-block-start:10px}
+.foot-end {align-items:center;border-top:1px solid var(--edge);padding-top:18px;margin-top:30px;font-size:.82rem;color:var(--muted)}
+
+
+@media(max-width:1023px){.mast>.desktop,.mast .tools>.quote-link{display:none}.menu{display:inline-flex}}
+@media(max-width:767px){.quote,.foot-body{align-items:flex-start;flex-direction:column}}
+@media(max-width:599px){:root{--measure:calc(100% - 32px)}.mast{min-height:55px;padding:4px 12px}.sky{padding-top:12px}.logo img{width:105px}footer nav{gap:6px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root { --paper:#faf8f5; --navy:#0b2545; --line:#e2e1df; --mist:#f3f6fa; }
+.sky { position:relative; z-index:2; overflow:visible; background:var(--paper); }
+nav a.active { text-decoration:none; }
+a { transition:color .16s ease,background-color .16s ease,border-color .16s ease; }
+.hero { background:radial-gradient(ellipse at 95% 45%,#ebeff3,transparent 58%),var(--paper); }
+.hero-inner {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  align-items:center; gap:clamp(26px,6vw,88px); padding-block:clamp(40px,6.4vw,94px) clamp(34px,5.6vw,80px);
+}
+.hero h1 { font-size:clamp(3.15rem,7.3vw,7.1rem); line-height:.98; letter-spacing:-.077em; text-wrap:balance; }
+.hero h1 span { display:block; }
+.hero p {
+  max-inline-size:46ch; margin-block:22px 26px; color:var(--muted);
+  font-size:clamp(1.02rem,1.55vw,1.27rem); line-height:1.65; text-wrap:pretty;
+}
+.action { display:inline-flex; align-items:center; gap:10px; justify-content:center; min-height:46px; padding:9px 16px; border-radius:9px; font-size:.88rem; font-weight:650; }
+.primary { background:var(--accent); color:white; border:1px solid transparent; }
+.primary:hover { background:var(--navy); }
+.hero-art { position:relative; isolation:isolate; padding:clamp(14px,1.75vw,24px); border-radius:26px; background:#071525; box-shadow:0 22px 54px -36px #0b2545ad; }
+.hero-art::after {
+  content:""; position:absolute; inset:8px; pointer-events:none; border:1px solid #a3bdd33d;
+  border-radius:20px;
+}
+.hero-art img { width:100%; height:auto; aspect-ratio:1.23; object-fit:cover; object-position:center 49%; border-radius:14px; }
+.band { padding-block:clamp(48px,6.7vw,96px); }
+.section-title h2, .support h2 { font-size:clamp(2.15rem,4.3vw,4rem); letter-spacing:-.055em; }
+.section-title h2::before, .support h2::before { content:""; display:block; inline-size:28px; block-size:2px; margin-block-end:14px; border-radius:2px; background:var(--accent); }
+.section-title { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:end; gap:18px clamp(24px,5vw,80px); }
+.section-title p, .support p { max-inline-size:53ch; color:var(--muted); font-size:clamp(1rem,1.5vw,1.15rem); text-wrap:pretty; }
+.approach-list {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,26px);
+  list-style:none; padding:0; margin:clamp(24px,3.2vw,42px) 0 0;
+}
+.approach-list li {
+  min-inline-size:0; padding:clamp(20px,2.4vw,34px);
+  border:1px solid #dee6ef; border-radius:16px; background:linear-gradient(155deg,#f3f6fa,#fafcfe);
+}
+.approach-list h3 { margin-block-end:10px; font-size:clamp(1.35rem,2vw,1.8rem); letter-spacing:-.032em; }
+.approach-list p { color:var(--muted); text-wrap:pretty; }
+.support-band { background:var(--paper); }
+.support { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.92fr); align-items:center; gap:clamp(22px,6vw,90px); }
+.support-visual { margin:0; }
+.support-visual img { display:block; inline-size:100%; block-size:auto; aspect-ratio:1.48; object-fit:cover; border-radius:18px; }
+.support p { margin-block:16px 20px; }
+.support .action { color:var(--navy); border:1px solid #a8b9ca; background:white; }
+.support .action:hover { color:white; border-color:var(--accent); background:var(--accent); }
+.quote .pill { border-radius:9px; }
+.quote .pill:hover { background:var(--navy); filter:none; }
+.foot-end a:hover, address a:hover { color:var(--accent); }
+@media (max-width:767px) {
+  .hero-inner,.section-title,.support { grid-template-columns:1fr; }
+  .hero h1 span { display:inline; }
+  .hero-art { max-inline-size:580px; }
+  .hero-art img { aspect-ratio:1.24; }
+  .support-visual { order:1; }
+}
+@media (max-width:640px) {
+  .approach-list { grid-template-columns:1fr; }
+  .hero h1 { font-size:clamp(2.8rem,10vw,4.4rem); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="sky"><div class="wrap mast"><a class="logo" href="https://automex.tech/en/"><img src="../../../../brand-kit/automex/assets/logo-header.webp" width="126" height="38" alt="Automex home"></a>
+<nav class="desktop" aria-label="Main navigation"><a href="https://automex.tech/en/">Home</a>
+<a href="https://automex.tech/en/services/">Services</a>
+<a href="https://automex.tech/en/work/">Work</a>
+<a href="#main" class="active" aria-current="page">About</a>
+<a href="https://automex.tech/en/contact/">Contact</a></nav>
+<div class="tools"><a class="quote-link" href="https://automex.tech/en/contact/">Request a quote ↗</a><button type="button" class="menu" aria-controls="mobile-nav" aria-expanded="false">Menu</button></div>
+<nav class="mobile" id="mobile-nav" aria-label="Mobile navigation" hidden><a href="https://automex.tech/en/">Home</a>
+<a href="https://automex.tech/en/services/">Services</a>
+<a href="https://automex.tech/en/work/">Work</a>
+<a href="#main" class="active" aria-current="page">About</a>
+<a href="https://automex.tech/en/contact/">Contact</a><a class="quote-link" href="https://automex.tech/en/contact/">Request a quote ↗</a></nav></div></header>
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap hero-inner">
+      <div>
+        <h1 id="title">About <span>Automex</span></h1>
+        <p>We build websites, software, and mobile apps for businesses worldwide. We also help teams automate routine work, reach customers through digital marketing, and decide which security risks to address first.</p>
+        <a class="action primary" href="#approach">How we work <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-art"><img src="../home/hero-artwork.png" width="1254" height="1254" alt="" fetchpriority="high" decoding="async"></figure>
+    </div>
+  </section>
+
+  <section class="band" id="approach" tabindex="-1" aria-labelledby="approach-title">
+    <div class="wrap">
+      <div class="section-title">
+        <h2 id="approach-title">How we work</h2>
+        <p>We start with a problem your team can point to, like an inquiry form customers struggle to use or an order process held together by spreadsheets.</p>
+      </div>
+      <ul class="approach-list" role="list">
+        <li><h3>Define the problem</h3><p>Identify what needs to change and agree on what the solution should let people do.</p></li>
+        <li><h3>Build around real tasks</h3><p>Design the solution around the work customers and staff need to get done.</p></li>
+        <li><h3>Test with realistic examples</h3><p>Try those tasks with examples that reflect how people will actually use the solution.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band support-band" aria-labelledby="support-title">
+    <div class="wrap support">
+      <figure class="support-visual">
+        <img src="../../../../apps/automex/src/assets/service-heroes/software.webp" width="1280" height="640" alt="" loading="lazy" decoding="async">
+      </figure>
+      <div>
+        <h2 id="support-title">Supporting your team after launch</h2>
+        <p>We discuss how your team will manage the work after launch, from updating website content to maintaining a business system. Who will use the solution and what they need to do shape the project.</p>
+        <a class="action" href="https://automex.tech/en/services/">Explore our services <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-bg" aria-labelledby="quote-title"><div class="wrap quote"><div><h2 id="quote-title">Tell us what you want to build</h2><p>Describe what you’d like to build or improve, where the project will be used, and any deadline that affects the work.</p></div><a class="pill" href="https://automex.tech/en/contact/">Request a quote ↗</a></div></section>
+</main>
+<footer><div class="wrap"><div class="foot-body"><div><a class="logo" href="https://automex.tech/en/"><img src="../../../../brand-kit/automex/assets/logo-header.webp" width="126" height="38" alt="Automex home"></a><p>Technology services for international businesses.</p><address><a href="mailto:info@automex.tech">info@automex.tech</a><a href="tel:+93776320765">+93 77 632 0765</a></address></div><nav aria-label="Footer navigation"><a href="https://automex.tech/en/">Home</a>
+<a href="https://automex.tech/en/services/">Services</a>
+<a href="https://automex.tech/en/work/">Work</a>
+<a href="#main" class="active" aria-current="page">About</a>
+<a href="https://automex.tech/en/contact/">Contact</a></nav></div><div class="foot-end"><small>© 2026 Automex</small><a href="https://automex.tech/en/privacy/">Privacy</a></div></div></footer>
+<script>
+const menu = document.querySelector('.menu');
+const panel = document.querySelector('#mobile-nav');
+function setMenu(open) {
+  panel.hidden = !open;
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Close' : 'Menu';
+}
+menu.addEventListener('click', () => setMenu(panel.hidden));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !panel.hidden) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+matchMedia('(max-width:1023px)').addEventListener('change', () => setMenu(false));
+</script>
+</body>
+</html>

@@ -448,6 +448,13 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 3. Verify both builds and the eight project routes locally. Check phone and desktop layouts, LTR and RTL, empty and populated media states, keyboard controls and focus return.
 4. Use the brand action color for case study link and gallery hover states. Replace underlines with weight or button outlines and verify keyboard focus in both brands.
 
+### FE-06.6 — Design the Automex About page
+
+**Status** Mockup verified locally and awaiting Owner review. **Scope** One English HTML concept for Automex under [§1 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). Use the public About copy, Automex’s existing brand artwork and the Home quote and footer.
+
+1. Prepare a responsive [About concept](../../designs/public-website/automex/about/about-concept.html) with the company introduction, how projects are delivered and how Automex supports teams after launch.
+2. Verify layout, artwork, links and keyboard navigation on desktop and phones. Submit the mockup for Owner review before implementing the route or adapting it for Infinity.
+
 ## 7. FE-07 — Build the localized quote form
 
 **Status** Planned. **Requirements** SVC-04, INQ-01–INQ-04, API-01. **Depends on** FE-05 for source links, FE-06 for the Contact page, relevant FE-02 form states, and BE-08–BE-09 for integration.
