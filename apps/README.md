@@ -1,0 +1,67 @@
+# Public frontend setup
+
+Automex and Infinity are independently deployable Astro server apps with separate brands and a shared Django/Wagtail backend. They use one npm lockfile. Run workspace commands from the repository root with Node.js 24 (`.nvmrc`).
+
+The fonts, styles, and artwork required to build both apps are in the [shared UI assets](../packages/ui/src/assets/).
+
+| App | npm workspace | Local address | Locales and root redirect | Canonical origin |
+| --- | --- | --- | --- | --- |
+| Automex | `@automation-excellence/automex` | `http://127.0.0.1:4321` | English (LTR), `/en/` | `https://automex.tech` |
+| Infinity | `@automation-excellence/infinity` | `http://127.0.0.1:4322` | Dari and Pashto (RTL), English (LTR), `/prs/` | `https://infinity-solutions.pro` |
+
+## Implemented features
+
+- Localized server-side routing, shared navigation and footer, and a language switcher that uses published translations of the current Infinity page.
+- CMS-driven Home pages with Hero, Services, Featured Work, and a Contact call to action. The Hero falls back to brand artwork, and Featured Work appears when Wagtail has published case studies for that locale.
+- CMS-driven Services directories with linked service-art heroes, six service cards in publication order, and on-demand video actions. Each brand supplies its own artwork and reuses its localized Home contact panel and site footer.
+- Service and capability pages with full-width published image or video heroes, branded artwork when media is absent, full capability sections in Wagtail order, and approved detail galleries. Quote links carry the current selection to Contact for the FE-07 form.
+- Same-origin `/media/[reference]` delivery for approved placements. The frontend fetches site settings and page data server-side and renders published changes on subsequent requests.
+
+## Run with local Django
+
+1. Start PostgreSQL and Django, initialize both brand trees, and publish the pages and media you want to test. [Backend setup](../backend/README.md#local-setup)
+2. Install the workspace dependencies and create each app’s local `.env` if it is absent.
+
+   ```sh
+   npm ci
+   for app in automex infinity; do
+     test -e "apps/$app/.env" || install -m 600 "apps/$app/.env.example" "apps/$app/.env"
+   done
+   ```
+
+3. Use `BACKEND_API_ORIGIN=http://127.0.0.1:8000` in both files. Set `BACKEND_API_TOKEN` in `apps/automex/.env` to the local Django `FRONTEND_AUTOMEX_TOKEN`. Use the local Django `FRONTEND_INFINITY_TOKEN` in `apps/infinity/.env`. Leave `BACKEND_API_SOCKET` unset for local Django over HTTP.
+4. Run the two apps in separate terminals.
+
+   ```sh
+   npm run dev -w @automation-excellence/automex
+   npm run dev -w @automation-excellence/infinity
+   ```
+
+## Preview saved drafts locally
+
+Run the Django admin and both frontends against the same local database. The default Wagtail preview targets are Automex on port 4321 and Infinity on port 4322. If the apps use different ports, set `FRONTEND_AUTOMEX_PREVIEW_ORIGIN` and `FRONTEND_INFINITY_PREVIEW_ORIGIN` for Django and restart it.
+
+In the custom admin, open a page, save a draft, and select **Preview**, then **Open preview**. A draft Home video can use a draft Work Demo with a video, poster, and any caption tracks. The preview opens the saved revision on its brand’s frontend. Open a new preview in the admin after the five-minute grant expires.
+
+## Configuration and builds
+
+| Setting | Purpose |
+| --- | --- |
+| `SITE_ORIGIN` | Canonical public origin. Supply it to Astro at build time to override the brand default. |
+| `BACKEND_API_ORIGIN` | Django origin without an API path. Use loopback HTTP for local Django or the certificate-verified private HTTPS endpoint for staging. |
+| `BACKEND_API_TOKEN` | Matching brand credential for the Astro server. Use a Git-ignored app `.env` or the runtime environment. |
+| `BACKEND_API_SOCKET` | Absolute Unix socket path for the private listener or local relay. |
+| `BACKEND_API_TIMEOUT_MS` | Optional request timeout in milliseconds. Defaults to `5000`. Use an integer from `1` through `60000`. |
+| `NODE_EXTRA_CA_CERTS` | Trusted certificate path supplied in the process environment before Node starts. |
+
+Keep backend credentials in server-only settings and out of `PUBLIC_*` variables, browser output, logs, and Git. The build can run without runtime API values. To build and run a standalone app, use its own workspace and port. This example starts Automex.
+
+```sh
+npm run build -w @automation-excellence/automex
+HOST=127.0.0.1 PORT=4321 npm run start -w @automation-excellence/automex
+```
+
+## Working on the frontends
+
+- Use each app’s `src/pages/`, `src/i18n/`, and `src/server/api.ts` for brand routing, locales, and server configuration. Put reusable UI in [packages/ui](../packages/ui/) and API types and fixtures in [packages/api-contract](../packages/api-contract/).
+- Run `npm run check` and `npm run build` from the root. For shared layout or navigation changes, check desktop and mobile layouts, keyboard navigation, and English LTR plus Dari and Pashto RTL. For CMS integration, use published records and verify that browser requests stay on the frontend origin.
