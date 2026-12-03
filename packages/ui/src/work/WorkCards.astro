@@ -1,13 +1,10 @@
 ---
 import type { CaseStudyCard, Locale } from "@automation-excellence/api-contract/content";
-import feedback from "../../../../designs/public-website/automex/work/card-images/feedback.webp";
-import interview from "../../../../designs/public-website/automex/work/card-images/interview.webp";
-import seller from "../../../../designs/public-website/automex/work/card-images/seller.webp";
-import storefront from "../../../../designs/public-website/automex/work/card-images/storefront.webp";
 import cardStyles from "../cards/Card.module.css";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
 import { scopedMediaUrl } from "../site/routing";
+import { projectArt } from "./project-art";
 import styles from "./WorkCards.module.css";
 
 interface Props {
@@ -19,8 +16,8 @@ interface Props {
 const { items, locale, directory } = Astro.props;
 const Heading = directory ? "h2" : "h3";
 const illustrations = new Map([
-  [`/${locale}/work/intellicart/`, { start: storefront, end: seller, theme: "marketplace" }],
-  [`/${locale}/work/job-prep/`, { start: interview, end: feedback, theme: "interview" }],
+  [`/${locale}/work/intellicart/`, projectArt.intellicart],
+  [`/${locale}/work/job-prep/`, projectArt["job-prep"]],
 ]);
 ---
 {items.length > 0 && (

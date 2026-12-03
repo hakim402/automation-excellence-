@@ -433,11 +433,19 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 
 ### FE-06.4 — Design the Automex IntelliCart case study
 
-**Status** Mockup checked locally and awaiting Owner review. **Scope** One English HTML mockup for Automex. **Requirements** [§1 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [Work directory reference](../../designs/public-website/automex/work/work-directory-concept.html), the published IntelliCart demo and the Home quote and footer design.
+**Status** Owner approved the case study and multi-image gallery mockup on 2026-12-03. **Scope** One English HTML mockup for Automex. **Requirements** [§1 and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [Work directory reference](../../designs/public-website/automex/work/work-directory-concept.html), the published IntelliCart demo and the Home quote and footer design.
 
 1. Register the specific route and build a [responsive concept](../../designs/public-website/automex/work/intellicart/case-study-concept.html) with the project overview, delivered workflows and published gallery. Distinguish supporting illustrations from gallery media.
 2. Check desktop, phone, keyboard navigation, gallery controls and local assets. Submit the design for Owner review before changing the public route.
 3. Add a review state with the cover and five illustrative images. Check thumbnail selection on desktop and phones, enlarged-image navigation and the original single-image view.
+
+### FE-06.5 — Implement the approved case study design
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-03--fe-065--shared-case-study-detail-pages). **Scope** All published Work demos for Automex English and Infinity Dari, Pashto, and English. **Requirements** [§1 and ADM-03–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [approved concept](../../designs/public-website/automex/work/intellicart/case-study-concept.html?gallery=six#gallery) and existing [case study API](../../packages/api-contract/FRONTEND-INTEGRATION.md).
+
+1. Use the shared detail layout with published title, summary, rich text, scoped cover and service links. Use the existing project illustrations for the IntelliCart and Job Prep workflow cards. Reuse the Home quote and site footer.
+2. Use published images in order, with a single preview or selectable thumbnails and full-size navigation. Keep published video and caption tracks available through the shared player with deferred loading.
+3. Verify both builds and the eight project routes locally. Check phone and desktop layouts, LTR and RTL, empty and populated media states, keyboard controls and focus return.
 
 ## 7. FE-07 — Build the localized quote form
 

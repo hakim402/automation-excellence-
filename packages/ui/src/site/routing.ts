@@ -63,7 +63,7 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
     }
     if (site && result?.kind === "page" && result.page?.locale === locale && scopedPath(result.page.path, locale)) {
       const { page } = result;
-      const directoryQuote = (page.type === "services" || page.type === "work") ? await getHomeQuote(backend, locale) : undefined;
+      const directoryQuote = (page.type === "services" || page.type === "work" || page.type === "caseStudy") ? await getHomeQuote(backend, locale) : undefined;
       return { status: 200, locale, site, page, directoryQuote };
     }
     return { status: 503, locale };

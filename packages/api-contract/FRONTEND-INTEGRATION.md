@@ -90,6 +90,8 @@ All page variants include `type`, `locale`, `path`, `title`, `seo`, `alternates`
 
 Case study cards on Home and Work carry `supportingImages`. The backend supplies a pair of scoped gallery image placements in gallery order when it finds two distinct files besides the cover. An empty list means the pair is unavailable. The frontend also accepts older responses that omit the field. IntelliCart and Job Prep use their illustration pair when published supporting images are unavailable.
 
+Case study details use the scoped `media` list for the gallery and video player. Images keep their editorial order, with thumbnail navigation when the list has more than one image. Videos retain their captions and use deferred playback. The detail page gets its quote section from the same locale’s published Home page.
+
 | Reusable object | Fields |
 |---|---|
 | `Link` | `label`, `path` |

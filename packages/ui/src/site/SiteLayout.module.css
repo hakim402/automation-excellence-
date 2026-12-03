@@ -22,10 +22,6 @@
 .summary, .body { max-inline-size: 62ch; margin-block: 14px 0; overflow-wrap: anywhere; }
 .body a { color: var(--color-heading); text-decoration: underline; }
 .body a:hover, .returnHome:hover { color: var(--color-action); }
-.workExamples { margin-block-start: clamp(24px, 4vw, 48px); }
-.workExamples h2 { margin-block: 0 1rem; color: var(--color-heading); font-family: var(--font-heading); }
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: clamp(12px, 2vw, 24px); color: var(--color-text-muted); }
-.gallery :is(img, video) { max-block-size: 65svh; border-radius: 12px; object-fit: contain; }
 .returnHome { color: var(--color-heading); }
 .returnHome { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 12px; }
 .footer { border-block-start: 1px solid var(--color-border); }

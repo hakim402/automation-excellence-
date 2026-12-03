@@ -1,0 +1,128 @@
+---
+import type { Locale, Media } from "@automation-excellence/api-contract/content";
+import { caseStudyCopy } from "./case-study-copy";
+import styles from "./CaseStudyGallery.module.css";
+
+interface Props {
+  locale: Locale;
+  images: (Media & { source: string })[];
+}
+
+const { images, locale } = Astro.props;
+const copy = caseStudyCopy[locale];
+const number = new Intl.NumberFormat(locale === "prs" ? "fa-AF" : locale);
+const slides = images.map((image, index) => ({
+  ...image,
+  label: image.caption || image.alt || `${copy.image} ${number.format(index + 1)}`,
+  position: `${number.format(index + 1)} / ${number.format(images.length)}`,
+}));
+const first = slides[0];
+const multiple = slides.length > 1;
+---
+<section class={styles.gallery} id="gallery" tabindex="-1" aria-labelledby="gallery-heading" data-case-gallery>
+  <div class={styles.wrap}>
+    <h2 id="gallery-heading">{copy.gallery}</h2>
+    <div class={styles.stage}>
+      <a class={styles.open} data-gallery-open href={first.source}>
+        <img src={first.source} alt={first.alt ?? ""} width={first.width ?? undefined}
+          height={first.height ?? undefined} loading="lazy" decoding="async" />
+        <span class={styles.legend}>
+          <span data-gallery-label>{first.label}</span>
+          <span class={styles.enlarge}>{copy.enlarge} <span class={styles.arrow} aria-hidden="true">↗</span></span>
+        </span>
+      </a>
+      {multiple && <>
+        <div class={styles.controls} data-gallery-controls hidden>
+          <bdi data-gallery-position aria-live="polite">{first.position}</bdi>
+          <div>
+            <button type="button" data-gallery-step="-1" aria-label={copy.previous}><span class={styles.arrow} aria-hidden="true">←</span></button>
+            <button type="button" data-gallery-step="1" aria-label={copy.next}><span class={styles.arrow} aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class={styles.thumbnails} role="group" aria-label={copy.chooseImage}>
+          {slides.map((image, index) => <a href={image.source} data-gallery-slide data-label={image.label}
+            data-position={image.position} aria-label={image.label} aria-current={index === 0 ? "true" : undefined}>
+            <img src={image.source} alt={image.alt ?? ""} loading="lazy" decoding="async" />
+          </a>)}
+        </div>
+      </>}
+    </div>
+  </div>
+  <dialog class={styles.viewer} aria-labelledby="gallery-image-title" data-gallery-viewer>
+    <div class={styles.dialogHead}>
+      <h3 id="gallery-image-title" data-gallery-label>{first.label}</h3>
+      <form method="dialog"><button autofocus>{copy.close}</button></form>
+    </div>
+    <img alt="" />
+    {multiple && <div class={styles.controls}>
+      <bdi data-gallery-position aria-live="polite">{first.position}</bdi>
+      <div>
+        <button type="button" data-gallery-step="-1" aria-label={copy.previous}><span class={styles.arrow} aria-hidden="true">←</span></button>
+        <button type="button" data-gallery-step="1" aria-label={copy.next}><span class={styles.arrow} aria-hidden="true">→</span></button>
+      </div>
+    </div>}
+  </dialog>
+</section>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>("[data-case-gallery]")) {
+    const preview = gallery.querySelector<HTMLAnchorElement>("[data-gallery-open]");
+    const viewer = gallery.querySelector<HTMLDialogElement>("[data-gallery-viewer]");
+    const previewImage = preview?.querySelector("img");
+    const viewerImage = viewer?.querySelector("img");
+    if (!preview || !viewer || !previewImage || !viewerImage || !viewer.showModal) continue;
+
+    preview.setAttribute("aria-haspopup", "dialog");
+    const slides = [...gallery.querySelectorAll<HTMLAnchorElement>("[data-gallery-slide]")];
+    const labels = gallery.querySelectorAll<HTMLElement>("[data-gallery-label]");
+    const positions = gallery.querySelectorAll<HTMLElement>("[data-gallery-position]");
+    const controls = gallery.querySelector<HTMLElement>("[data-gallery-controls]");
+    let selected = 0;
+
+    const updateViewer = () => {
+      viewerImage.src = preview.href;
+      viewerImage.alt = previewImage.alt;
+    };
+    const select = (index: number) => {
+      selected = (index + slides.length) % slides.length;
+      const slide = slides[selected];
+      const thumbnail = slide.querySelector("img");
+      preview.href = slide.href;
+      previewImage.src = slide.href;
+      previewImage.alt = thumbnail?.alt ?? "";
+      for (const label of labels) label.textContent = slide.dataset.label ?? "";
+      for (const position of positions) position.textContent = slide.dataset.position ?? "";
+      slides.forEach((item, index) => {
+        if (index === selected) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+      });
+      if (viewer.open) updateViewer();
+    };
+    const modified = (event: MouseEvent) => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+    preview.addEventListener("click", event => {
+      if (modified(event)) return;
+      event.preventDefault();
+      updateViewer();
+      viewer.showModal();
+    });
+    viewer.addEventListener("close", () => preview.focus());
+
+    if (slides.length < 2) continue;
+    if (controls) controls.hidden = false;
+    slides.forEach((slide, index) => slide.addEventListener("click", event => {
+      if (modified(event)) return;
+      event.preventDefault();
+      select(index);
+    }));
+    for (const button of gallery.querySelectorAll<HTMLButtonElement>("[data-gallery-step]")) {
+      button.addEventListener("click", () => select(selected + Number(button.dataset.galleryStep)));
+    }
+    const direction = getComputedStyle(gallery).direction === "rtl" ? -1 : 1;
+    viewer.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      select(selected + direction * (event.key === "ArrowRight" ? 1 : -1));
+    });
+  }
+</script>

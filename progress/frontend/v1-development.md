@@ -387,3 +387,9 @@
 - Awaiting Owner design review before implementing the public page.
 
 - Added a six-image review state under FE-06.4 with the cover, the storefront and seller illustrations, and three Automex sample workflow illustrations. The default preview still shows the cover alone. Playwright checked all six selections, image decoding, previous/next wraparound, keyboard lightbox controls, focus return and page width at 320, 390, 768 and 1440 px.
+
+## 2026-12-03 · FE-06.5 · Shared case study detail pages
+
+- Applied the approved Work detail layout to both brands. The shared page renders the scoped title, cover, rich text, related services, Home quote section and site footer. IntelliCart and Job Prep use their existing workflow illustrations. The gallery uses published images, shows thumbnails and full-size navigation with multiple images, and hides empty media sections. [Plan](../../plans/frontend/v1-development.md#fe-065--implement-the-approved-case-study-design)
+- `npm run check` and `npm run build` passed on Node 24 for Automex and Infinity. The local Astro previews returned 200 for both projects in all four brand and locale combinations and rendered the current published cover and Home quote.
+- Chromium verified the eight compiled routes with captured public project copy and controlled media at 320, 390, 768 and 1440 px. Checked single-image and six-image galleries, empty and video-only states, published order, scoped links, RTL arrows, keyboard navigation, Escape dismissal and focus return. A local MP4 and WebVTT fixture confirmed video loading on playback and caption loading in all four views. Production deployment remains pending.

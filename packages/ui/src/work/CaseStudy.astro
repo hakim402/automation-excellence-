@@ -1,0 +1,97 @@
+---
+import type { Page } from "@automation-excellence/api-contract/content";
+import { parseFragment, serializeOuter } from "parse5";
+import QuotePanel from "../contact/QuotePanel.astro";
+import actions from "../contact/Action.module.css";
+import MediaFigure from "../media/MediaFigure.astro";
+import { scopedMediaUrl, scopedPath } from "../site/routing";
+import type { QuoteContent } from "../site/types";
+import CaseStudyGallery from "./CaseStudyGallery.astro";
+import { caseStudyCopy } from "./case-study-copy";
+import { projectArt } from "./project-art";
+import styles from "./CaseStudy.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "caseStudy" }>;
+  quote?: QuoteContent;
+  quoteHeading: string;
+  workLink?: boolean;
+}
+
+const { page, quote, quoteHeading, workLink } = Astro.props;
+const { locale, title, content, path } = page;
+const copy = caseStudyCopy[locale];
+const demoTitle = title.endsWith(` · ${copy.demo}`) ? title.slice(0, -(copy.demo.length + 3)) : undefined;
+const media = content.media.flatMap(item => {
+  const source = scopedMediaUrl(item.url, locale);
+  return source ? [{ ...item, source }] : [];
+});
+const images = media.filter(item => item.kind === "image");
+const videos = media.filter(item => item.kind === "video");
+const cover = images[0];
+const poster = videos[0] && scopedMediaUrl(videos[0].posterUrl, locale);
+const related = content.relatedServices.filter(service => scopedPath(service.path, locale));
+const project = path.split("/")[3];
+const art = (project === "intellicart" || project === "job-prep") ? projectArt[project] : undefined;
+
+// Preserve Wagtail's sanitized rich text and lay out its first two sections independently.
+const nodes = parseFragment(content.bodyHtml).childNodes;
+const headings = nodes.flatMap((node, index) => node.nodeName === "h2" ? [index] : []);
+const bodyRange = (start: number, end?: number) => nodes.slice(start, end).map(serializeOuter).join("").trim();
+const overview = bodyRange(0, headings[1]);
+const build = headings.length > 1 ? bodyRange(headings[1], headings[2]) : "";
+const outcome = headings.length > 2 ? bodyRange(headings[2]) : "";
+const sections = [
+  overview && { id: "overview", label: copy.overview },
+  build && { id: "what-we-built", label: copy.built },
+  images.length && { id: "gallery", label: copy.gallery },
+  videos.length && { id: "project-videos", label: copy.videos },
+].filter(section => !!section);
+const explore = build ? "what-we-built" : sections[0]?.id;
+---
+<section class:list={[styles.hero, !(cover || poster) && styles.noCover]} aria-labelledby="project-title">
+  <div class:list={[styles.wrap, styles.heroGrid]}>
+    <div>
+      <h1 id="project-title">{demoTitle ? <>{demoTitle}{" "}<span>· {copy.demo}</span></> : title}</h1>
+      {content.summary && <p>{content.summary}</p>}
+      {explore && <a class:list={[actions.base, actions.primary, styles.explore]} href={`#${explore}`}>{copy.explore}<span aria-hidden="true">↓</span></a>}
+    </div>
+    {(cover || poster) && <figure class={styles.cover}>
+      <img src={cover?.source ?? poster} alt={cover?.alt ?? (cover ? "" : videos[0]?.alt ?? "")}
+        width={cover?.width ?? undefined} height={cover?.height ?? undefined} fetchpriority="high" decoding="async" />
+    </figure>}
+  </div>
+</section>
+{(sections.length > 0 || workLink) && <nav class={styles.sectionNav} aria-label={copy.sections}>
+  <div class={styles.wrap}>
+    {sections.map(section => <a href={`#${section.id}`}>{section.label}</a>)}
+    {workLink && <a class={styles.back} href={`/${locale}/work/`}><span class={styles.directional} aria-hidden="true">←</span>{copy.allWork}</a>}
+  </div>
+</nav>}
+{overview && <div class={styles.overview} id="overview" tabindex="-1">
+  <div class:list={[styles.wrap, styles.richText]} set:html={overview} />
+</div>}
+{(build || art) && <div class={styles.build} id={build ? "what-we-built" : undefined} tabindex={build ? -1 : undefined}>
+  <div class={styles.wrap}>
+    {build && <div class={styles.richText} set:html={build} />}
+    {art && <div class={styles.roles}>
+      {[art.start, art.end].map((image, index) => <figure>
+        <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
+        <figcaption>{copy[art.labels][index]}</figcaption>
+      </figure>)}
+    </div>}
+  </div>
+</div>}
+{outcome && <div class={styles.overview}><div class:list={[styles.wrap, styles.richText]} set:html={outcome} /></div>}
+{images.length > 0 && <CaseStudyGallery images={images} locale={locale} />}
+{videos.length > 0 && <section class:list={[styles.videos, styles.wrap]} id="project-videos" tabindex="-1" aria-labelledby="project-video-heading">
+  <h2 id="project-video-heading">{copy.videos}</h2>
+  <div class={styles.players}>
+    {videos.map(media => <MediaFigure media={media} locale={locale} videoPreload="none" />)}
+  </div>
+</section>}
+{related.length > 0 && <section class:list={[styles.related, styles.wrap]} aria-labelledby="project-services">
+  <h2 id="project-services">{copy.related}</h2>
+  <ul>{related.map(service => <li><a href={service.path}>{service.title}</a></li>)}</ul>
+</section>}
+{quote && <QuotePanel contact={quote} locale={locale} headingFallback={quoteHeading} directory videoPreload="none" />}

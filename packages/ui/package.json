@@ -16,7 +16,8 @@
     "./site-types": "./src/site/types.ts"
   },
   "dependencies": {
-    "@automation-excellence/api-contract": "0.0.0"
+    "@automation-excellence/api-contract": "0.0.0",
+    "parse5": "^8.1.1"
   },
   "peerDependencies": {
     "astro": "^6.4.8"

@@ -2,7 +2,7 @@
 import type { ImageMetadata } from "astro";
 import type { Link } from "@automation-excellence/api-contract/content";
 import WorkDirectory from "../work/WorkDirectory.astro";
-import MediaFigure from "../media/MediaFigure.astro";
+import CaseStudy from "../work/CaseStudy.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import ServiceDetail from "../services/ServiceDetail.astro";
 import { serviceQuoteQuery } from "../services/service-routing";
@@ -22,11 +22,9 @@ const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.
 const { locale, status, site, page } = route;
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
 const workDirectory = page?.type === "work" ? page : undefined;
-const hasCustomContent = Astro.slots.has("default") || detailPage !== undefined || workDirectory !== undefined;
+const caseStudy = page?.type === "caseStudy" ? page : undefined;
+const hasCustomContent = Astro.slots.has("default") || detailPage !== undefined || workDirectory !== undefined || caseStudy !== undefined;
 const labels = config.labels[locale] ?? config.labels.en;
-const gallery = page?.type === "caseStudy"
-  ? page.content.media.filter(media => scopedMediaUrl(media.url, locale))
-  : [];
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
 const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
@@ -34,6 +32,7 @@ const heroHeader = !compactHeader && status === 200 && page?.type === "home" && 
 const headerLogo = heroHeader && config.brand === "automex" ? config.logo : logo;
 const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
+const workLink = [...headerLinks, ...footerLinks].some(link => link.path === `/${locale}/work/`);
 const privacyPath = `/${locale}/privacy/`;
 const footerNav = footerLinks.filter(link => link.path !== privacyPath);
 const privacy = footerLinks.find(link => link.path === privacyPath);
@@ -72,22 +71,18 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader || !!workDirectory} quoteInMobileMenu={page?.type === "services" || !!workDirectory || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader || !!workDirectory || !!caseStudy} quoteInMobileMenu={page?.type === "services" || !!workDirectory || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
       {Astro.slots.has("default") ? <slot /> : workDirectory ? (
         <WorkDirectory page={workDirectory} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
+      ) : caseStudy ? (
+        <CaseStudy page={caseStudy} quote={route.directoryQuote} quoteHeading={labels.homeContact} workLink={workLink} />
       ) : detailLinks ? (
         <ServiceDetail page={detailLinks.page} labels={labels} contact={contact} quoteQuery={detailLinks.query} artwork={detailArtwork} />
       ) : <div class={styles.wrap}>
         <h1>{heading}</h1>
         {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}
         {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
-        {gallery.length > 0 && <section class={styles.workExamples} aria-labelledby="work-examples">
-          <h2 id="work-examples">{labels.workExamples}</h2>
-          <div class={styles.gallery}>
-            {gallery.map(media => <MediaFigure media={media} locale={locale} />)}
-          </div>
-        </section>}
         {status !== 200 && <a class={styles.returnHome} href={`/${locale}/`}>{labels.home}</a>}
       </div>}
     </main>
