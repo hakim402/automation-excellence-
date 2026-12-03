@@ -38,7 +38,7 @@
 .sectionNav { border-block: 1px solid var(--color-border); }
 .sectionNav > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(12px, 3.2vw, 48px); }
 .sectionNav a { display: inline-flex; align-items: center; gap: 6px; min-block-size: 48px; font-weight: var(--font-weight-action); }
-.sectionNav a:hover, .related a:hover { color: var(--color-action); }
+.sectionNav a:hover { color: var(--color-action); }
 .back { margin-inline-start: auto; }
 .directional:dir(rtl) { transform: scaleX(-1); }
 .overview, .build, .videos, .related { padding-block: clamp(36px, 5.5vw, 82px); }
@@ -58,7 +58,16 @@
   font: var(--font-weight-heading) clamp(1.85rem, 3.5vw, 3.5rem)/var(--line-height-heading) var(--font-heading);
 }
 .richText :global(img) { max-inline-size: 100%; block-size: auto; }
-.richText :global(a), .related a { text-decoration: underline; text-underline-offset: .18em; }
+.richText :global(a) {
+  color: var(--color-link);
+  background: color-mix(in srgb, var(--color-action) 8%, transparent);
+  font-weight: var(--font-weight-action);
+  text-decoration: none;
+}
+.richText :global(a:hover) {
+  color: var(--color-action);
+  background: color-mix(in srgb, var(--color-action) 16%, transparent);
+}
 .roles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -75,7 +84,17 @@
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 20px; }
 .players :global(video) { max-block-size: 65svh; object-fit: contain; background: var(--color-brand); }
 .related ul { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; }
-.related a { display: inline-flex; align-items: center; min-block-size: 44px; }
+.related a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 9px;
+  color: var(--color-link);
+  font-weight: var(--font-weight-action);
+}
+.related a:hover { border-color: var(--color-action); background: var(--color-action); color: var(--color-on-action); }
 @media (width < 760px) {
   .heroGrid, .overview .richText, .build .richText { grid-template-columns: minmax(0, 1fr); }
   .richText > :global(*), .richText > :global(h2:first-child), .richText > :global(h2:first-child + *) { grid-column: 1; grid-row: auto; }

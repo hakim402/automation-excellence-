@@ -446,6 +446,7 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 1. Use the shared detail layout with published title, summary, rich text, scoped cover and service links. Use the existing project illustrations for the IntelliCart and Job Prep workflow cards. Reuse the Home quote and site footer.
 2. Use published images in order, with a single preview or selectable thumbnails and full-size navigation. Keep published video and caption tracks available through the shared player with deferred loading.
 3. Verify both builds and the eight project routes locally. Check phone and desktop layouts, LTR and RTL, empty and populated media states, keyboard controls and focus return.
+4. Use the brand action color for case study link and gallery hover states. Replace underlines with weight or button outlines and verify keyboard focus in both brands.
 
 ## 7. FE-07 — Build the localized quote form
 
