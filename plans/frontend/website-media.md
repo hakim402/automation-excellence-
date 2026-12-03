@@ -158,3 +158,9 @@ Check the two soundtracks locally. If they contain music and no speech, update t
 **FE-MEDIA-13.** Create one service hero and six capability stills for a fictional bicycle shop. Save the WebPs and prompts locally under assets. Publish the seven images in each brand library and localize their Work Demos for Automex English and Infinity English, Dari and Pashto. Check the service heroes, capability heroes, service cards and gallery images against their live revisions and public delivery. [SVC-01–04 and ADM-01–03](../../requirements/WEBSITE-REQUIREMENTS.md).
 
 **Status** Published and verified on 3 December 2026. [Public checks](../../progress/frontend/website-media.md#ai-and-automation-images-published)
+
+## Cybersecurity service images
+
+**FE-MEDIA-14.** Illustrate the existing live Cybersecurity service and six capability pages with fictional, redacted examples. Save WebPs and prompts in local assets. Use separate brand libraries and localized Work Demos for Automex English and Infinity English, Dari and Pashto. Publish only media placements on the existing live pages and verify the hero images, service cards and galleries. [SVC-02 and ADM-03](../../requirements/WEBSITE-REQUIREMENTS.md).
+
+**Status** Published and verified on 3 December 2026. [Public checks](../../progress/frontend/website-media.md#cybersecurity-images-published)
