@@ -8,7 +8,8 @@ Automex and Infinity are independently deployable Astro server apps with separat
 | --- | --- |
 | `apps/<brand>/src/pages/` | Astro file routes. Each entry binds its brand to shared renderers or HTTP handlers. |
 | `apps/<brand>/src/brand/` | Brand configuration, localized text, theme styles, logos, and Home, service, and video artwork. |
-| [`config/`](config/) | Common Astro server, runtime environment, and preview-session configuration. |
+| `apps/<brand>/public/` | Public favicon and Apple touch icon copied into the build. |
+| [`config/`](config/) | Shared Astro Node adapter, server environment schema, and preview-session configuration. |
 | [`packages/ui/src/site/`](packages/ui/src/site/) | Shared page selection, layout, locale and URL helpers, and language alternates. |
 | [`packages/ui/src/server/`](packages/ui/src/server/) | Server-only Django client, page loading, media delivery, previews, inquiries, and sitemap and robots responses. |
 | [`packages/ui/src/`](packages/ui/src/) | UI grouped by feature. Services separates detail pages from reusable showcase cards and stages. Shared media tools live in `media/`, project artwork in `work/artwork/`, and shared font files in `assets/fonts/`. |
@@ -23,9 +24,9 @@ Automex and Infinity are independently deployable Astro server apps with separat
 
 - Localized server-side routing, shared navigation and footer, and a language switcher that uses published translations of the current Infinity page.
 - CMS-driven Home pages with Hero, Services, Featured Work, and a Contact call to action. The Hero falls back to brand artwork, and Featured Work appears when Wagtail has published case studies for that locale.
-- CMS-driven Services directories with linked service-art heroes, six service cards in publication order, and on-demand video actions. Each brand supplies its own artwork and reuses its localized Home contact panel and site footer.
-- Service and capability pages with full-width published image or video heroes, branded artwork when media is absent, full capability sections in Wagtail order, and approved detail galleries. Quote links carry the current selection to Contact for the FE-07 form.
-- Same-origin `/media/[reference]` delivery for approved placements. The frontend fetches site settings and page data server-side and renders published changes on subsequent requests.
+- CMS-driven Services directories with linked service-art heroes, published service cards in editorial order, and on-demand video actions. Each brand supplies its own artwork and reuses its localized Home contact panel and site footer.
+- Service and capability pages with full-width published image or video heroes, branded artwork when media is absent, full capability sections in Wagtail order, and approved detail galleries. Quote links open the shared dialog with the service or capability preselected. Contact provides a direct form entry.
+- Same-origin `/media/{reference}/` delivery for approved placements. Astro fetches site settings and content from Django on demand. Each app supplies its own canonical URLs, sitemap, robots response, and localized 404 and 503 pages.
 
 ## Run with local Django
 
@@ -51,9 +52,9 @@ Automex and Infinity are independently deployable Astro server apps with separat
 
 Run the Django admin and both frontends against the same local database. The default Wagtail preview targets are Automex on port 4321 and Infinity on port 4322. If the apps use different ports, set `FRONTEND_AUTOMEX_PREVIEW_ORIGIN` and `FRONTEND_INFINITY_PREVIEW_ORIGIN` for Django and restart it.
 
-In the custom admin, open a page, save a draft, and select **Preview**, then **Open preview**. A draft Home video can use a draft Work Demo with a video, poster, and any caption tracks. The preview opens the saved revision on its brand’s frontend. Open a new preview in the admin after the five-minute grant expires.
+In the custom admin, open a page, save a draft, and select **Preview**, then **Open preview**. The matching Astro app exchanges the grant and uses a server session to render the saved revision and its draft media. A draft Home video can use a draft Work Demo with a video, poster, and any caption tracks. Open a new preview in the admin after five minutes.
 
-## Configuration and builds
+## Runtime configuration
 
 | Setting | Purpose |
 | --- | --- |
@@ -64,12 +65,18 @@ In the custom admin, open a page, save a draft, and select **Preview**, then **O
 | `BACKEND_API_TIMEOUT_MS` | Optional request timeout in milliseconds. Defaults to `5000`. Use an integer from `1` through `60000`. |
 | `NODE_EXTRA_CA_CERTS` | Trusted certificate path supplied in the process environment before Node starts. |
 
-Keep backend credentials in server-only settings and out of `PUBLIC_*` variables, browser output, logs, and Git. The build can run without runtime API values. To build and run a standalone app, use its own workspace and port. This example starts Automex.
+Keep backend credentials in server-only settings and out of `PUBLIC_*` variables, browser output, logs, and Git. The build can run without backend credentials. Set them for the running Astro server to load CMS content.
+
+## Build and run a standalone app
+
+From `frontends/`, run `npm run check` to check both apps and their shared packages, and `npm run build` to build both apps. To build and run only Automex on a separate local port, use the commands below. The loopback `SITE_ORIGIN` makes the standalone preview use its own origin for canonical links and the same-origin quote check. Hosted builds use the brand's public origin.
 
 ```sh
-npm run build -w @automation-excellence/automex
-HOST=127.0.0.1 PORT=4321 npm run start -w @automation-excellence/automex
+SITE_ORIGIN=http://127.0.0.1:4361 npm run build -w @automation-excellence/automex
+HOST=127.0.0.1 PORT=4361 npm run start -w @automation-excellence/automex
 ```
+
+Astro generates a separate `dist/` for each app. The `start` command runs `dist/server/entry.mjs` and serves assets from `dist/client/`. Git ignores `dist/`, `.astro/`, and `node_modules/`. Day-to-day development uses `npm run dev`.
 
 ## Working on the frontends
 
