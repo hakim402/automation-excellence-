@@ -58,6 +58,7 @@ export interface SiteConfig {
   labels: Partial<Record<Locale, SiteMessages>> & { en: SiteMessages };
   logo: string;
   socialPreview: string;
+  sitemapStylesheet?: `/${string}.css`;
 }
 
 export type QuoteContent = Extract<Page, { type: "home" }>["content"]["contact"];

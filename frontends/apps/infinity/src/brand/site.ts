@@ -19,6 +19,7 @@ export const siteConfig: SiteConfig = {
   },
   logo: logo.src,
   socialPreview: socialPreview.src,
+  sitemapStylesheet: "/sitemap.css",
 };
 
 export const artwork: SiteArtwork = {

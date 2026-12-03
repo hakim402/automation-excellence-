@@ -24,7 +24,10 @@ export async function serveSitemap(site: URL, config: SiteConfig, getBackend: ()
       ).join("") : "";
       return `  <url>\n    <loc>${xml(new URL(path, site).href)}</loc>\n${languages}  </url>\n`;
     });
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("")}</urlset>\n`, { headers });
+    const stylesheet = config.sitemapStylesheet
+      ? `<?xml-stylesheet type="text/css" href="${xml(config.sitemapStylesheet)}"?>\n`
+      : "";
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${stylesheet}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("")}</urlset>\n`, { headers });
   } catch (error) {
     if (!(error instanceof BackendApiError)) throw error;
     return new Response(null, { status: 503, headers: { ...headers, "Retry-After": "60" } });
