@@ -57,6 +57,7 @@ export interface CaseStudyCard {
   path: Path;
   summary: string;
   cover: Media | null;
+  supportingImages?: [Media, Media] | [];
 }
 
 interface HomeSection {

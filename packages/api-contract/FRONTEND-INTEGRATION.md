@@ -88,6 +88,8 @@ All page variants include `type`, `locale`, `path`, `title`, `seo`, `alternates`
 | `contact` | `/{locale}/contact/` | `bodyHtml`. Render approved contact details from site settings and implement the quote form in Astro. [Example](fixtures/automex-en-contact.json) |
 | `privacy` | `/{locale}/privacy/` | `bodyHtml`. Use the current locale's published privacy content. [Example](fixtures/automex-en-privacy.json) |
 
+Case study cards on Home and Work carry `supportingImages`. The backend supplies a pair of scoped gallery image placements in gallery order when it finds two distinct files besides the cover. An empty list means the pair is unavailable. The frontend also accepts older responses that omit the field. IntelliCart and Job Prep use their illustration pair when published supporting images are unavailable.
+
 | Reusable object | Fields |
 |---|---|
 | `Link` | `label`, `path` |

@@ -106,11 +106,29 @@ def public_title(page):
 
 
 def work_card(page):
+    slots, delivery = page_media(page)
+    cover = first_media(slots, "cover")
+    supporting_images = []
+    if cover:
+        # URLs identify placements. Compare the backing files to skip the same image in multiple slots.
+        seen = {delivery[cover["url"].split("/")[2]].file.name}
+        for item in (asset for demo in slots.get("media", []) for asset in demo["media"]):
+            if item["kind"] != "image":
+                continue
+            name = delivery[item["url"].split("/")[2]].file.name
+            if name in seen:
+                continue
+            seen.add(name)
+            supporting_images.append(item)
+            if len(supporting_images) == 2:
+                break
+
     return {
         "title": public_title(page),
         "path": canonical_path(page),
         "summary": page.summary,
-        "cover": first_media(page_media(page)[0], "cover"),
+        "cover": cover,
+        "supportingImages": supporting_images if len(supporting_images) == 2 else [],
     }
 
 

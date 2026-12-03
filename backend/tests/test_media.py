@@ -221,6 +221,57 @@ class PrivateMediaTests(TestCase):
         self.assertEqual(page_content(study_path)["media"], [clip])
         self.assertEqual(self.get_asset(image["url"]).status_code, 404)
 
+    def test_work_cards_require_two_distinct_published_gallery_images(self):
+        home = self.marketing.get_parent().get_parent().specific
+        work = create_page(actor=self.owner, parent=home, kind=PageKind.WORK, title="Work", slug="work")
+        publish(work, self.owner)
+        study = create_page(actor=self.owner, parent=work, kind=PageKind.CASE_STUDY,
+                            title="IntelliCart", slug="intellicart")
+        images = []
+        for color in ("green", "red"):
+            with BytesIO() as buffer:
+                Image.new("RGB", (80, 60), color).save(buffer, format="PNG")
+                images.append(create_asset(self.owner, self.infinity, color,
+                                           SimpleUploadedFile(f"{color}.png", buffer.getvalue())))
+        cover = self.demo([{"assetId": self.image.pk, "alt": "Cover"}])
+        first = self.demo([
+            {"assetId": self.image.pk, "alt": "Repeated cover"},
+            {"assetId": images[0].pk, "alt": "First supporting image"},
+            {"assetId": self.video.pk, "posterId": self.image.pk},
+        ])
+        duplicate = self.demo([{"assetId": images[0].pk, "alt": "Repeated gallery image"}])
+        second = self.demo([{"assetId": images[1].pk, "alt": "Second supporting image"}])
+        for demo in (cover, first, duplicate, second):
+            publish(demo, self.owner)
+
+        def card_images():
+            for path in ("/ps/", "/ps/work/"):
+                response = self.client.get("/api/v1/page/", {"locale": "ps", "path": path},
+                                           HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}")
+                self.assertEqual(response.status_code, 200)
+                content = response.json()["page"]["content"]
+                items = content["featuredWork"]["items"] if path == "/ps/" else content["items"]
+                yield items[0]["supportingImages"]
+
+        save_draft(study, self.owner, {
+            "media_slots": {"cover": [cover.pk], "media": [first.pk, duplicate.pk]},
+        })
+        publish(study, self.owner)
+        self.assertEqual(list(card_images()), [[], []])
+        save_draft(study, self.owner, {
+            "media_slots": {"cover": [cover.pk], "media": [first.pk, duplicate.pk, second.pk]},
+        })
+        self.assertEqual(list(card_images()), [[], []])
+        publish(study, self.owner)
+        home_images, work_images = card_images()
+        self.assertEqual(home_images, work_images)
+        self.assertEqual([image["alt"] for image in work_images], ["First supporting image", "Second supporting image"])
+        for image in work_images:
+            self.assertEqual(self.get_asset(image["url"]).status_code, 200)
+            self.assertEqual(self.get_asset(image["url"], locale="en").status_code, 404)
+        unpublish(second, self.owner)
+        self.assertEqual(list(card_images()), [[], []])
+
     def test_service_redesign_media_through_workspace_and_public_api(self):
         image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}], caption="Image example")
         video_demo = self.demo([

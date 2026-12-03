@@ -424,6 +424,13 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 2. Share the case study cards with Home Featured Work. Use the published cover and approved supporting art for IntelliCart and Job Prep. Keep the standard card available for other case studies and incomplete media.
 3. Verify both workspaces and all four locale views on desktop and phones, including case study links, keyboard access, RTL mirroring, Home quote and footer, and publication-driven visibility.
 
+### FE-06.3 — Use published Work card images with illustration fallback
+
+**Status** Implemented and verified locally. See the [frontend checks](../../progress/frontend/v1-development.md#2026-12-03--fe-063--published-work-images-and-illustration-fallback). **Scope** IntelliCart and Job Prep on Home and Work for Automex English and Infinity Dari, Pashto and English. **Requirement** [ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). Use the scoped case study cards from [BE-05.5](../backend/v1-development.md#be-055--expose-published-images-for-layered-work-cards) and the FE-06.2 layout.
+
+1. Use the published supporting image pair from the case study card payload. When fewer than two images are available, render the approved illustration pair.
+2. Verify the local routes and both builds. Exercise the fallback and published-image paths with a disposable fixture, including duplicate and video entries and unavailable detail responses.
+
 ## 7. FE-07 — Build the localized quote form
 
 **Status** Planned. **Requirements** SVC-04, INQ-01–INQ-04, API-01. **Depends on** FE-05 for source links, FE-06 for the Contact page, relevant FE-02 form states, and BE-08–BE-09 for integration.

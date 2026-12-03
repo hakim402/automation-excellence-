@@ -175,3 +175,8 @@
 
 - Deployed the shared backend at `0b7a96037a18ed858e2f3701a175e6683e79128b`. Its backend source matched `8a0a5a0cefd41cb247e1dc2b8c2d0e9a0567b7dd`, which remains available for rollback. Verified the restricted PostgreSQL archive `automex_infinity_db-before-0b7a96037a18ed858e2f3701a175e6683e79128b-20261202T140023Z.dump` with `pg_restore` and SHA-256. No migrations were pending. Collected 108 static files. Django reported the two existing HSTS policy warnings.
 - Verified private readiness, authenticated API reads in the four scopes, HTTPS Wagtail login, and the Media Library, title editor, and delete confirmation in both brands. Both preceding frontends passed compatibility and private media delivery checks before the [frontend cutover](../frontend/v1-development.md#fe-104--release-shared-service-and-capability-layouts).
+
+## 2026-12-03 · BE-05.5 · Published supporting images for Work cards
+
+- Shared Home and Work card responses include the first two distinct published gallery images after excluding the cover file. The pair uses the existing scoped media references in editorial order. Incomplete pairs return an empty list. [Backend plan](../../plans/backend/v1-development.md#be-055--expose-published-images-for-layered-work-cards) · [Frontend integration](../frontend/v1-development.md#2026-12-03--fe-063--published-work-images-and-illustration-fallback)
+- All 13 tests passed for `manage.py test tests.test_media tests.test_live_api --noinput` with a disposable local PostgreSQL 14 cluster. The regression test exercised the real Pashto Home and Work responses, a repeated cover and gallery image, video exclusion, draft visibility, file delivery, wrong-locale rejection and gallery demo unpublication.

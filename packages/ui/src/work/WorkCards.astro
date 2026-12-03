@@ -25,20 +25,28 @@ const illustrations = new Map([
 ---
 {items.length > 0 && (
   <ul class:list={[styles.grid, directory && styles.directory]} role="list" data-work-cards>
-    {items.map(({ path, cover, title, summary }, index) => {
+    {items.map(({ path, cover, supportingImages, title, summary }, index) => {
       const source = scopedMediaUrl(cover?.url, locale);
       const artwork = cover?.kind === "image" && source ? illustrations.get(path) : undefined;
+      const images = supportingImages?.flatMap(image => {
+        const src = image.kind === "image" && scopedMediaUrl(image.url, locale);
+        return src && src !== source ? [{ ...image, src }] : [];
+      });
+      const [first, second] = images ?? [];
+      const published = first && second && first.src !== second.src ? [first, second] as const : undefined;
+      const rearImages = published ?? (artwork ? [artwork.start, artwork.end] as const : undefined);
       const eager = directory && index < 2;
       return (
         <li class:list={[styles.card, cardStyles.surface]} data-work-card>
-          {artwork && cover && source ? (
-            <div class={styles.composition} data-project-art={artwork.theme}>
+          {rearImages && cover?.kind === "image" && source ? (
+            <div class={styles.composition} data-project-art={artwork?.theme ?? "gallery"}>
               <img class={styles.front} src={source} alt={cover.alt ?? ""} width={cover.width ?? undefined}
                 height={cover.height ?? undefined} loading={eager ? "eager" : "lazy"} decoding="async" />
-              <img class:list={[styles.side, styles.start]} src={artwork.start.src} alt=""
-                width={artwork.start.width} height={artwork.start.height} loading={eager ? "eager" : "lazy"} decoding="async" />
-              <img class:list={[styles.side, styles.end]} src={artwork.end.src} alt=""
-                width={artwork.end.width} height={artwork.end.height} loading={eager ? "eager" : "lazy"} decoding="async" />
+              {rearImages.map((image, side) => (
+                <img class:list={[styles.side, side === 0 ? styles.start : styles.end]} src={image.src}
+                  alt={"alt" in image ? image.alt ?? "" : ""} width={image.width ?? undefined} height={image.height ?? undefined}
+                  loading={eager ? "eager" : "lazy"} decoding="async" />
+              ))}
             </div>
           ) : cover && source && (
             <div class={styles.cover}>

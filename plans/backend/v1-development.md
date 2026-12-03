@@ -106,6 +106,13 @@ Show the brand’s uploaded videos in the service hero picker. Save the selectio
 
 Case study detail responses omit the published image in the Cover placement. Put the same image used by the Work card first in the case study’s existing `media` array, followed by the media in gallery order. Keep the established scoped asset URLs, captions, and publication checks. Verify mixed galleries, image and video delivery, and revocation when a cover is unpublished.
 
+### BE-05.5 — Expose published images for layered Work cards
+
+**Status** Verified locally. See the [backend checks](../../progress/backend/v1-development.md#2026-12-03--be-055--published-supporting-images-for-work-cards). **Requirements** [ADM-04 and API-01](../../requirements/WEBSITE-REQUIREMENTS.md). **Scope** Automex English and Infinity Dari, Pashto and English. Supports [FE-06.3](../frontend/v1-development.md#fe-063--use-published-work-card-images-with-illustration-fallback).
+
+1. Add `supportingImages` to the Home and Work case study cards. With a published cover, select the first two unique published gallery image files in editorial order, excluding the cover file. Return an empty list when a pair is unavailable.
+2. Check exact selection, duplicates, draft and publication isolation, and scoped delivery. Preserve the case study detail response.
+
 ## 6. BE-06 — Issue scoped draft previews
 
 **Status** Complete for backend fixture acceptance. **Requirements** ADM-01–ADM-02, ADM-08, API-01. **Depends on** BE-02, BE-04, and BE-05.
