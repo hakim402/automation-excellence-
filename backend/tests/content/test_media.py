@@ -20,10 +20,10 @@ from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings
 from apps.content.pages import create_page
 from apps.content.publishing import save_draft, unpublish
 
-from .test_brands import TOKENS
-from .test_publishing import publish
+from tests.admin.test_brands import TOKENS
+from tests.content.test_publishing import publish
 
-DEMO_VIDEO = Path(__file__).parent / "fixtures" / "sample-demo.mp4"
+DEMO_VIDEO = Path(__file__).resolve().parents[1] / "fixtures" / "sample-demo.mp4"
 
 
 @override_settings(

@@ -19,9 +19,9 @@ from apps.content.pages import create_page
 from apps.content.previews import issue_grant
 from apps.content.publishing import Action, history, restore, save_draft
 
-from .test_brands import TOKENS
-from .test_media import DEMO_VIDEO
-from .test_publishing import publish
+from tests.admin.test_brands import TOKENS
+from tests.content.test_media import DEMO_VIDEO
+from tests.content.test_publishing import publish
 
 
 @override_settings(FRONTEND_TOKENS=TOKENS, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])

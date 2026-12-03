@@ -44,6 +44,21 @@ Generate a distinct random value for each frontend token with `.venv/bin/python 
 
 Run `.venv/bin/python manage.py check` to check the Django configuration and `.venv/bin/python manage.py test` for the backend test suite. Run database tests with local development credentials that can create a disposable PostgreSQL test database.
 
+## Backend test suites
+
+Run all tests from `backend/` with `.venv/bin/python manage.py test`. To run an individual group, pass its dotted name, such as `tests.admin`.
+
+| Test package | Coverage |
+|---|---|
+| `tests.admin` | Staff access, brand scope, dashboard, and editorial screens |
+| `tests.content` | Publishing, private media, and permanent deletion |
+| `tests.api` | Shared API contracts and live endpoints |
+| `tests.inquiries` | Quote intake, staff workflow, and delivery |
+| `tests.operations` | Monitoring and operational commands |
+| `tests.integration` | Cross-app launch rehearsal |
+
+Backend fixture files are in `tests/fixtures/`. Shared API contract fixtures live in [packages/api-contract/fixtures/](../packages/api-contract/fixtures/).
+
 ## Staging and production settings
 
 Run Gunicorn from `backend/` with `config.wsgi:application`. Set `DJANGO_SETTINGS_MODULE=config.settings.staging` for staging and `config.settings.production` for production. Set the database variables, a secret key, both frontend tokens, explicit allowed hosts, the HTTPS admin base URL, and any required CSRF trusted origins in the service environment. Use a dedicated database role in hosted environments. Use the appropriate PostgreSQL TLS verification mode and CA for remote connections. Let the trusted reverse proxy overwrite `X-Forwarded-Proto` and keep the Gunicorn listener private.

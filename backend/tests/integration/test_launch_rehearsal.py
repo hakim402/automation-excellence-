@@ -17,9 +17,9 @@ from apps.content.pages import create_page
 from apps.inquiries.delivery import alert_one, deliver_one
 from apps.inquiries.models import Inquiry, NotificationJob
 
-from .test_brands import TOKENS
-from .test_inquiries import content_tree, fixture_quote, post_quote
-from .test_media import DEMO_VIDEO
+from tests.admin.test_brands import TOKENS
+from tests.inquiries.test_inquiries import content_tree, fixture_quote, post_quote
+from tests.content.test_media import DEMO_VIDEO
 
 
 @override_settings(

@@ -17,9 +17,9 @@ from apps.content.pages import create_page
 from apps.content.publishing import unpublish
 from apps.inquiries.models import Inquiry, InquiryReceipt, NotificationJob, QuoteRateWindow
 
-from .test_brands import TOKENS
-from .test_contract import FIXTURES
-from .test_publishing import publish
+from tests.admin.test_brands import TOKENS
+from tests.api.test_contract import FIXTURES
+from tests.content.test_publishing import publish
 
 SETTINGS = {
     "FRONTEND_TOKENS": TOKENS,
