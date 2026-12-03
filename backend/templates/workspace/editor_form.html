@@ -23,7 +23,7 @@
                     </div>
                     {% if title == 'Homepage sections' %}
                         {% for label, section_fields in form.home_sections %}
-                            <details class="workspace-section-disclosure" data-field-section>
+                            <details class="workspace-section-disclosure" data-field-section{% if label == "Hero" %} open{% endif %}>
                                 <summary>{{ label }} {% include 'workspace/icon.html' with icon='down' only %}</summary>
                                 <div class="workspace-form-fields">{% for field in section_fields %}{% include 'workspace/form_field.html' with field=field only %}{% endfor %}</div>
                             </details>

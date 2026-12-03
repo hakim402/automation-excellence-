@@ -205,6 +205,38 @@ class PrivateMediaTests(TestCase):
         self.assertEqual(hero["kind"], "video")
         self.assertEqual(self.get_asset(hero["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
 
+    def test_uploaded_home_hero_video_stays_draft_until_reviewed(self):
+        home = ContentPage.objects.get(brand=self.infinity, kind=PageKind.HOME)
+        editor = reverse("workspace_editor", args=["page", home.pk])
+        self.client.force_login(self.owner)
+
+        def public_hero():
+            response = self.client.get("/api/v1/page/", {"locale": "ps", "path": "/ps/"},
+                                       HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}")
+            return response.json()["page"]["content"]["hero"]["media"]
+
+        self.assertIsNone(public_hero())
+        data = {"revision": home.latest_revision_id, "title": home.title, "media_hero": f"video:{self.video.pk}"}
+        self.assertContains(self.client.post(editor, {**data, "intent": "publish"}), "Save the page as a draft first")
+        self.assertEqual(self.client.post(editor, data).status_code, 302)
+        self.assertIsNone(public_hero())
+        home.refresh_from_db()
+        demo = Demo.objects.get(pk=home.get_latest_revision_as_object().media_slots["hero"][0])
+        self.assertEqual(demo.branch, self.branch)
+        save_draft(demo, self.owner, {"caption": "Reviewed hero", "media_items": [{
+            "assetId": self.video.pk, "posterId": self.image.pk, "speech": True,
+            "tracks": [{"assetId": self.track.pk, "locale": "ps", "label": "Pashto"}],
+        }]})
+        publish(demo, self.owner)
+        self.assertEqual(self.client.post(editor, {
+            **data, "revision": home.latest_revision_id, "media_hero": demo.pk, "intent": "publish",
+        }).status_code, 302)
+        media = public_hero()
+        self.assertEqual(media["kind"], "video")
+        self.assertIsNotNone(media["posterUrl"])
+        self.assertEqual(media["tracks"][0]["locale"], "ps")
+        self.assertEqual(self.get_asset(media["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
+
     def test_case_study_gallery_includes_the_published_cover_and_video(self):
         home = self.marketing.get_parent().get_parent().specific
         work = create_page(actor=self.owner, parent=home, kind=PageKind.WORK, title="Work", slug="work")

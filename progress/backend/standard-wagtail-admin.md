@@ -13,3 +13,9 @@ The scoped editors retain the revision-aware actions in the standard Wagtail she
 ## 2026-12-03 · WA-03 · In-editor media upload
 
 Extended the shared chooser to upload and select assets from the authorized brand. The native dialog retains search, preview, cancellation, and placement-specific selection. The upload uses the existing asset pipeline and validates the field's media type before storing. Chromium verified uploads and selection from both brands' demo editors, including Escape dismissal. All 11 private media tests passed, including wrong-brand and wrong-type upload checks.
+
+## 2026-12-03 · WA-04 · Home hero video
+
+Opened the Hero section by default and reused the service video placement controls for Home. Uploaded videos save as a linked Work Demo draft. Reviewed demos can be selected and published directly. The existing frontend player uses the published poster, captions and on-demand playback.
+
+All 41 scoped editorial, media, deletion, publishing, brand access and authentication tests passed. The new Home regression verifies draft isolation, poster and captions, and HTTP range delivery after publish. Chromium verified local Automex English and Infinity Pashto video playback after clicking, Infinity Dari still artwork and the unconfigured Infinity English fallback.

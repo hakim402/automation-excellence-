@@ -18,6 +18,7 @@ SLOTS = {
     "demos": "Work demos", "cover": "Cover image", "media": "Case study media",
 }
 PLACEMENT_HELP = {
+    (PageKind.HOME, "hero"): "Choose a published Work Demo with an image or video. Leave blank to use the brand artwork.",
     (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
     (PageKind.SERVICE, "featuredVideo"): "Supplies the hero when Hero media is empty.",
     (PageKind.CAPABILITY, "hero"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset.",
@@ -312,12 +313,15 @@ class PageEditorForm(EditorialForm):
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
             initial = draft.media_slots.get(slot, [])
             widget = DemoChoiceSelect if multiple else MediaChoiceSelect
-            label = "Hero media" if slot == "hero" and draft.kind != PageKind.HOME else SLOTS[slot]
-            if draft.kind == PageKind.SERVICE and slot in ("hero", "featuredVideo"):
-                placement = self.service_media_field(slot, choices, videos, previews, label)
+            label = "Hero media" if slot == "hero" else SLOTS[slot]
+            help_text = PLACEMENT_HELP.get((draft.kind, slot), "")
+            accepts_video_upload = (slot == "hero" and draft.kind in (PageKind.HOME, PageKind.SERVICE)
+                                    or slot == "featuredVideo" and draft.kind == PageKind.SERVICE)
+            if accepts_video_upload:
+                placement = self.video_placement_field(choices, videos, previews, label, help_text)
             else:
                 placement = field_type(queryset=choices, required=False, label=label,
-                                       help_text=PLACEMENT_HELP.get((draft.kind, slot), ""),
+                                       help_text=help_text,
                                        widget=widget(attrs={"data-picker": "Work demos"}, previews=previews))
             field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
@@ -340,7 +344,7 @@ class PageEditorForm(EditorialForm):
                             [self["seo_title"], self["search_description"]]))
         self.set_copy_direction(draft.locale_code)
 
-    def service_media_field(self, slot, demos, videos, previews, label):
+    def video_placement_field(self, demos, videos, previews, label, help_text):
         demo_choices = {str(demo.pk): demo for demo in demos}
         video_choices = {f"video:{video.pk}": video for video in videos}
         records = {**video_choices, **demo_choices}
@@ -351,8 +355,8 @@ class PageEditorForm(EditorialForm):
         return forms.TypedChoiceField(
             choices=choices,
             coerce=records.__getitem__, empty_value=None, required=False, label=label,
-            help_text=f"{PLACEMENT_HELP[(PageKind.SERVICE, slot)]} Saving an uploaded video creates a Work Demo draft. "
-                      "Add a caption and publish the demo before publishing the service.",
+            help_text=f"{help_text} Saving an uploaded video creates a Work Demo draft. "
+                      "Add a caption and publish the demo before publishing the page.",
             widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos", "data-upload-kinds": "video", "data-upload-prefix": "video:"}, previews=previews, records=records),
         )
 

@@ -417,7 +417,7 @@ def edit_record(request, kind, obj, form_type, heading):
             if video_demos:
                 buttons = [messages.button(editor_url("demo", demo), f"Open Work Demo: {demo.title}")
                            for demo in video_demos.values()]
-                messages.success(request, "Service draft saved. Add captions and publish the Work Demos before publishing the service.",
+                messages.success(request, "Page draft saved. Review and publish the linked Work Demos before publishing the page.",
                                  buttons=buttons)
             else:
                 messages.success(request, "Published." if publishing else "Draft saved.")
