@@ -116,6 +116,13 @@ Design the directory using the standard header and footer, a compact page introd
 1. Prepare one responsive HTML concept in the [directory inventory](../../designs/public-website/README.md#services-directory-mockups). Use the compact header and a three-panel service-art hero. Give the directory six cards in Home order, local descriptions, service links and available video actions, followed by the Home quote panel and footer.
 2. Check the four localized views at desktop and phone sizes, including RTL order, focus, navigation and deferred media. Present the design to the Owner. The existing directory remains the implemented reference until approval.
 
+### FE-02.6 — Design the Work directory
+
+**Status** Mockup verified locally, awaiting Owner review. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [public Work routes and ADM-04](../../requirements/WEBSITE-REQUIREMENTS.md). **References** FE-04.5 Home Featured Work cards, FE-02.5 Services directory shell and the [public design inventory](../../designs/public-website/README.md#page-inventory).
+
+1. Prepare one responsive HTML review file for the four brand and locale combinations. Use the published IntelliCart and Job Prep Home covers, titles, demo labels, summaries and links. Carry the compact header, Home quote and footer into the design.
+2. Check desktop and mobile presentation, keyboard links, language switching, RTL order and local-script typography. Present the mockup for Owner review before FE-06 implementation.
+
 ## 3. FE-03 — Build the shared layout and locale routing
 
 **Status** Complete and ready for implementation review. The Owner approved the FE-02.3 navigation designs. **Requirements** §1, ADM-05, API-01, API-02. **Depends on** FE-01, the [approved Home navigation and footer references](../../designs/public-website/README.md#current-home-assets), and BE-05 for content and locale resolution.

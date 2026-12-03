@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work · Automex</title>
+<style>
+@font-face {font-family:Space;src:url("../../../../brand-kit/automex/fonts/space-grotesk.woff2");font-weight:300 700;font-display:swap}
+@font-face {font-family:Inter;src:url("../../../../brand-kit/automex/fonts/inter.woff2");font-weight:100 900;font-display:swap}
+@font-face {font-family:Naskh;src:url("../../../../brand-kit/infinity/fonts/noto-naskh-arabic.woff2");font-weight:400 700;font-display:swap}
+* {box-sizing:border-box}
+:root {--ink:#0b2545;--accent:#c9341a;--muted:#43576d;--tint:#faf8f5;--canvas:#fff;--edge:#d9dfe4;--glow:#efdfce;--head:Space,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--measure:min(1160px,90%);color:var(--ink);font-family:var(--body);scroll-behavior:smooth}
+:root[data-brand=infinity] {--ink:#243672;--accent:#1e5fa8;--muted:#415571;--tint:#f2f8fc;--glow:#d3edfb;--edge:#cddde8}
+:root:dir(rtl) {--head:Naskh,serif;--body:Naskh,serif;font-size:18px}
+body,h1,h2,h3,p,figure {margin:0}
+body {background:var(--canvas);line-height:1.55}
+a {text-decoration:none;color:inherit}
+button,select {color:inherit;font:inherit;cursor:pointer}
+img {display:block;max-width:100%}
+h1,h2,h3 {font-family:var(--head);letter-spacing:-.055em;line-height:1.06;font-weight:600;text-wrap:balance}
+:dir(rtl):is(h1,h2,h3) {letter-spacing:normal;line-height:1.4}
+:focus-visible {outline:3px solid #1675bf;outline-offset:4px}
+[hidden] {display:none!important}
+.wrap {width:var(--measure);margin-inline:auto}
+.skip {position:absolute;z-index:10;inset-inline-start:1rem;top:-6rem;padding:12px;background:white}
+.skip:focus {top:1rem}
+.sky {isolation:isolate;overflow:clip;padding-block-start:18px;background:var(--tint)}
+.mast {position:relative;z-index:3;max-width:1010px;min-height:64px;padding:8px clamp(14px,2vw,25px);border:1px solid #0b25450b;border-radius:18px;box-shadow:0 8px 32px #13264309;background:#fff;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.logo {display:inline-flex;align-items:center;min-height:44px}
+.logo img {width:126px;height:38px;object-fit:contain;object-position:left center}
+:dir(rtl) .logo img {object-position:right center}
+nav,.tools {display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
+nav a,.quote-link,.menu,select {display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.86rem}
+nav a:hover,.quote-link,.active {color:var(--accent)}
+nav a.active {text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.quote-link,.pill {display:inline-flex;align-items:center;gap:10px;font-weight:650}
+.menu,select {background:white;border:1px solid var(--edge);border-radius:10px;padding:0 10px}
+.menu {display:none}
+.mobile {position:absolute;top:calc(100% + 6px);inset-inline:0;display:grid;padding:10px 20px;background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:0 10px 30px #0b25451c;gap:0}
+
+.work {background:linear-gradient(to bottom,var(--tint) 0%,var(--tint) 42%,var(--canvas) 90%);padding-block:clamp(42px,6vw,90px) clamp(48px,5.75vw,86px)}
+.intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.94fr);align-items:end;gap:6%;padding-block-end:clamp(24px,3vw,42px)}
+.intro h1 {font-size:clamp(3.85rem,7.5vw,7.2rem);line-height:1;letter-spacing:-.068em}
+.intro h1:dir(rtl) {line-height:1.42;letter-spacing:normal}
+.intro em {color:var(--accent);font-style:normal}
+.intro .lead {align-self:center;max-inline-size:50ch;margin-inline-start:auto;font-size:clamp(1rem,1.27vw,1.2rem);color:var(--muted);text-wrap:pretty}
+.intro .lead:dir(rtl) {font-size:1.15rem;line-height:1.8}
+.work-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin:0;padding:clamp(22px,2.5vw,36px) 0 0;border-block-start:1px solid var(--edge);list-style:none}
+.work-card {position:relative;min-inline-size:0;background:white;border-radius:16px;box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 8%,transparent)}
+[data-brand=infinity] .work-card {background:linear-gradient(145deg,#f0f7fc,#fcfeff 82%)}
+.work-card:is(:hover,:focus-within) {box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+.cover {padding:clamp(10px,1.2vw,16px) clamp(10px,1.2vw,16px) 0}
+.cover img {width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:9px;background:var(--tint)}
+.work-copy {padding:14px clamp(14px,1.7vw,22px) 20px}
+.work-copy h2 {font-size:clamp(1.125rem,.96rem + .55vw,1.425rem);line-height:1.25;letter-spacing:-.025em}
+.work-copy h2:dir(rtl) {line-height:1.45;letter-spacing:normal}
+.work-copy a {display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:10px}
+.work-copy a::after {content:"";position:absolute;inset:0;border-radius:16px}
+.work-card:focus-within {outline:3px solid var(--accent);outline-offset:3px}
+.work-copy a:focus-visible {outline:0}
+.work-copy p {margin-block-start:7px;color:var(--muted);font-size:max(15px,.9em);text-wrap:pretty}
+.work-copy p:dir(rtl) {font-size:1rem;line-height:1.75}
+.arrow {display:inline-block;font:normal 1em/1 system-ui,sans-serif}
+.arrow:dir(rtl) {transform:scaleX(-1)}
+.work-copy .arrow {display:grid;flex:none;place-items:center;width:34px;height:34px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,white);color:var(--accent)}
+.work-card:is(:hover,:focus-within) .arrow {color:white;background:var(--accent)}
+.pill {display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 19px;border-radius:99px;background:var(--accent);color:white;font-size:.86rem;font-weight:650}
+.pill:hover {filter:brightness(.88)}
+.quote h2::before {content:"";display:block;width:26px;height:2px;background:var(--accent);margin-block-end:12px}
+.quote-bg {padding-block:clamp(26px,3.5vw,54px);background:#f3f6fa}
+.quote {display:flex;align-items:center;justify-content:space-between;gap:26px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,4vw,58px);border-radius:22px;background:linear-gradient(116deg,#0b192b 65%,#193654);color:white}
+.quote:after {content:"";position:absolute;z-index:-1;inset-block:-50%;inset-inline-end:-14%;width:32%;border:1px solid #ffffff35;border-inline-start-color:#c9341a80;transform:skewX(-26deg)}
+.quote h2 {font-size:clamp(1.8rem,3vw,2.65rem)}.quote p {max-width:58ch;color:#d7e2ef}.quote a {flex-shrink:0}
+[data-brand=infinity] .quote-bg {background:white}
+[data-brand=infinity] .quote {background:radial-gradient(ellipse at 75% 100%,#d1edfa,transparent 65%),#f0f7fc;color:var(--ink);border:1px solid var(--edge)}
+[data-brand=infinity] .quote p {color:var(--muted)}
+[data-brand=infinity] .quote:after {border:1px solid #357abf40;border-radius:50%;box-shadow:0 0 0 18px #ffffff52}
+.quote p,footer p {margin-block-start:10px;text-wrap:pretty}
+footer {padding:46px 0 18px}
+.foot-body,.foot-end {display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+footer nav {flex-wrap:wrap}
+address {display:flex;gap:4px 18px;flex-wrap:wrap;font-size:.86rem;font-style:normal;margin-block-start:10px}
+.foot-end {align-items:center;border-top:1px solid var(--edge);padding-top:18px;margin-top:30px;font-size:.82rem;color:var(--muted)}
+
+@media(min-width:768px) {
+ .intro h1:dir(rtl) {font-size:clamp(3rem,5.7vw,5.1rem)}
+}
+@media(max-width:920px) {
+ .mast>.desktop,.mast .tools>.quote-link {display:none}
+ .menu {display:inline-flex}
+}
+@media(max-width:767px) {
+ .intro {grid-template-columns:minmax(0,1fr);gap:14px}
+ .intro .lead {margin-inline-start:0}
+ .quote,.foot-body {align-items:flex-start;flex-direction:column}
+}
+@media(max-width:599px) {
+ :root {--measure:calc(100% - 32px)}
+ .mast {min-height:55px;padding:4px 12px}
+ .sky {padding-top:12px}
+ .tools {gap:6px}
+ .logo img {width:105px}
+ .intro h1 {font-size:clamp(2.85rem,12vw,3.85rem)}
+ .work-grid {grid-template-columns:minmax(0,1fr);gap:16px}
+ footer nav {gap:6px 16px}
+}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#title"></a>
+<div class="sky">
+<header class="mast wrap">
+ <a class="logo"><img alt=""></a><nav class="desktop"></nav>
+ <div class="tools"><select id="langs" hidden></select><a class="quote-link"></a><button class="menu" aria-controls="mobile" aria-expanded="false">☰</button></div>
+ <nav class="mobile" id="mobile" hidden></nav>
+</header>
+
+</div>
+<main>
+ <section class="work" aria-labelledby="title"><div class="wrap">
+   <div class="intro"><h1 id="title" tabindex="-1"></h1><p class="lead"></p></div>
+   <ul class="work-grid" role="list"></ul>
+ </div></section>
+<section class="quote-bg"><div class="quote wrap"><div><h2></h2><p></p></div><a class="pill"></a></div></section></main>
+<footer class="wrap"><div class="foot-body"><div><a class="logo"><img alt=""></a><p></p><address></address></div><nav></nav></div><div class="foot-end"><small></small><a></a></div></footer>
+
+<template id="project">
+ <li class="work-card">
+  <div class="cover"><img width="1280" height="720" decoding="async" alt=""></div>
+  <div class="work-copy"><h2><a><span class="name"></span><span class="arrow" aria-hidden="true">→</span></a></h2><p></p></div>
+ </li>
+</template>
+<script type="application/json" id="views">
+{
+  "automex-en": {
+    "brand": "automex",
+    "lang": "en",
+    "page": "Work",
+    "title": [
+      "Our",
+      "work"
+    ],
+    "lead": "See how a shopper places an order, a seller manages a storefront, and a job seeker reviews a practice interview.",
+    "nav": [
+      [
+        "Home",
+        "https://automex.tech/en/"
+      ],
+      [
+        "Services",
+        "https://automex.tech/en/services/"
+      ],
+      [
+        "Work",
+        "https://automex.tech/en/work/"
+      ],
+      [
+        "About",
+        "https://automex.tech/en/about/"
+      ],
+      [
+        "Contact",
+        "https://automex.tech/en/contact/"
+      ]
+    ],
+    "cards": [
+      {
+        "title": "IntelliCart · Demo",
+        "summary": "A marketplace demo with a shopper storefront, a seller dashboard, and backend records for customers, vendors, products, and orders.",
+        "href": "https://automex.tech/en/work/intellicart/",
+        "cover": "https://automex.tech/media/p111.6e11ade9a6b3bd69ad7d833a4d46546637c6fb1c88e0dc7e/?locale=en",
+        "alt": "Illustration of two screens representing a shopper storefront and a seller dashboard."
+      },
+      {
+        "title": "Job Prep · Demo",
+        "summary": "A mock-interview web app demo that takes users from setting up a practice interview to reviewing feedback.",
+        "href": "https://automex.tech/en/work/job-prep/",
+        "cover": "https://automex.tech/media/p112.551d8cac612c46e92388abc88637319526acae8c81caae28/?locale=en",
+        "alt": "Illustration of a microphone and a laptop showing a mock interview and feedback cards."
+      }
+    ],
+    "labels": {
+      "skip": "Skip to content",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "languages": "Languages",
+      "navigation": "Main navigation",
+      "footerLinks": "Footer navigation"
+    },
+    "quote": [
+      "Tell us what you want to build",
+      "Describe what you’d like to build or improve, where the project will be used, and any deadline that affects the work.",
+      "Request a quote",
+      "https://automex.tech/en/contact/"
+    ],
+    "footer": [
+      "Technology services for international businesses.",
+      [
+        [
+          "info@automex.tech",
+          "mailto:info@automex.tech"
+        ],
+        [
+          "+93 77 632 0765",
+          "tel:+93776320765"
+        ]
+      ],
+      "© 2026 Automex",
+      [
+        "Privacy",
+        "https://automex.tech/en/privacy/"
+      ]
+    ]
+  },
+  "infinity-prs": {
+    "brand": "infinity",
+    "lang": "prs",
+    "page": "نمونه‌کارها",
+    "title": [
+      "نمونه‌کارهای",
+      "ما"
+    ],
+    "lead": "دو پروژۀ نمونه را ببینید. یکی خرید و فروش را در یک بازار آنلاین به هم پیوند می‌دهد و دیگری برای تمرین مصاحبۀ کاری و دریافت بازخورد ساخته شده است.",
+    "nav": [
+      [
+        "صفحهٔ اصلی",
+        "https://infinity-solutions.pro/prs/"
+      ],
+      [
+        "خدمات",
+        "https://infinity-solutions.pro/prs/services/"
+      ],
+      [
+        "نمونه‌کارها",
+        "https://infinity-solutions.pro/prs/work/"
+      ],
+      [
+        "دربارهٔ ما",
+        "https://infinity-solutions.pro/prs/about/"
+      ],
+      [
+        "تماس",
+        "https://infinity-solutions.pro/prs/contact/"
+      ]
+    ],
+    "cards": [
+      {
+        "title": "اینتلی‌کارت · نمونه",
+        "summary": "نمونهٔ تجارت الکترونیکی که نشان می‌دهد چگونه فروشگاه مشتریان و محیط فروشندگان می‌توانند از یک سیستم مشترک استفاده کنند.",
+        "href": "https://infinity-solutions.pro/prs/work/intellicart/",
+        "cover": "https://infinity-solutions.pro/media/p225.d56c411018b2fe27a6c39a8129e866826bf9e83314d3dac0/?locale=prs",
+        "alt": "تصویری از دو صفحه که فروشگاه مشتری و داشبورد فروشنده را نشان می‌دهند."
+      },
+      {
+        "title": "جاب‌پرپ · نمونه",
+        "summary": "یک نمونهٔ اپلیکیشن وب که به جویندگان کار امکان می‌دهد مصاحبه را تمرین و بعد از آن بازخورد را مرور کنند.",
+        "href": "https://infinity-solutions.pro/prs/work/job-prep/",
+        "cover": "https://infinity-solutions.pro/media/p227.6840958828947c68f4379c6cf35dc7d886418dae057a9b6f/?locale=prs",
+        "alt": "تصویری از مایکروفون و لپ‌تاپ با نمای مصاحبهٔ تمرینی و کارت‌های بازخورد."
+      }
+    ],
+    "labels": {
+      "skip": "رفتن به محتوای اصلی",
+      "openMenu": "باز کردن فهرست",
+      "closeMenu": "بستن فهرست",
+      "languages": "زبان‌ها",
+      "navigation": "فهرست اصلی",
+      "footerLinks": "پیوندهای پایین صفحه"
+    },
+    "quote": [
+      "پروژهٔ خود را با ما در میان بگذارید",
+      "بگویید چه چیزی را می‌خواهید بسازید یا بهتر کنید و خدمت در کدام ولایت یا شهر افغانستان لازم است.",
+      "درخواست نرخ",
+      "https://infinity-solutions.pro/prs/contact/"
+    ],
+    "footer": [
+      "خدمات تکنالوژی برای کسب‌وکارها و سازمان‌های افغانستان.",
+      [
+        [
+          "info@automex.tech",
+          "mailto:info@automex.tech"
+        ],
+        [
+          "+93 77 632 0765",
+          "tel:+93776320765"
+        ]
+      ],
+      "© 2026 Infinity",
+      [
+        "حریم خصوصی",
+        "https://infinity-solutions.pro/prs/privacy/"
+      ]
+    ]
+  },
+  "infinity-ps": {
+    "brand": "infinity",
+    "lang": "ps",
+    "page": "د کار بېلګې",
+    "title": [
+      "زموږ",
+      "کاري بېلګې"
+    ],
+    "lead": "دوه بېلګه‌ییزې پروژې وګورئ. یوه په انلاین بازار کې پېرودونکي او پلورونکي سره نښلوي او بله د دندې د مرکې د تمرین او ارزونې لپاره جوړه شوې ده.",
+    "nav": [
+      [
+        "کورپاڼه",
+        "https://infinity-solutions.pro/ps/"
+      ],
+      [
+        "خدمتونه",
+        "https://infinity-solutions.pro/ps/services/"
+      ],
+      [
+        "د کار بېلګې",
+        "https://infinity-solutions.pro/ps/work/"
+      ],
+      [
+        "زموږ په اړه",
+        "https://infinity-solutions.pro/ps/about/"
+      ],
+      [
+        "اړیکه",
+        "https://infinity-solutions.pro/ps/contact/"
+      ]
+    ],
+    "cards": [
+      {
+        "title": "اینټلي‌کارټ · بېلګه",
+        "summary": "د برېښنايي سوداګرۍ بېلګه چې د پېرودونکو پلورنځی او د پلورونکو کاري برخه په ګډ سیسټم نښلوي.",
+        "href": "https://infinity-solutions.pro/ps/work/intellicart/",
+        "cover": "https://infinity-solutions.pro/media/p226.52b31c1a6b0cbdbea389857ef70015390374b7cf90d5114e/?locale=ps",
+        "alt": "د دوو پردو انځور چې د پېرودونکي پلورنځی او د پلورونکي ډشبورډ ښيي."
+      },
+      {
+        "title": "جاب‌پرېپ · بېلګه",
+        "summary": "د وېب اپلېکېشن بېلګه چې کار غوښتونکي پکې د مرکې تمرین کوي او وروسته ارزونه ګوري.",
+        "href": "https://infinity-solutions.pro/ps/work/job-prep/",
+        "cover": "https://infinity-solutions.pro/media/p228.9eee1f2baa23d37f8099e6bc29283a0b658a662c5b669f1c/?locale=ps",
+        "alt": "د مایکروفون او لپټاپ انځور چې تمریني مرکه او د ارزونې کارتونه ښيي."
+      }
+    ],
+    "labels": {
+      "skip": "اصلي منځپانګې ته لاړ شئ",
+      "openMenu": "غورنۍ پرانیستل",
+      "closeMenu": "غورنۍ بندول",
+      "languages": "ژبې",
+      "navigation": "اصلي غورنۍ",
+      "footerLinks": "د پاڼې د پای لینکونه"
+    },
+    "quote": [
+      "د خپلې پروژې په اړه راته ووایئ",
+      "ولیکئ چې څه جوړول یا ښه کول غواړئ او خدمت د افغانستان په کوم ولایت یا ښار کې پکار دی.",
+      "د بیې غوښتنه",
+      "https://infinity-solutions.pro/ps/contact/"
+    ],
+    "footer": [
+      "په افغانستان کې د کاروبارونو او ادارو لپاره ټکنالوژیکي خدمتونه.",
+      [
+        [
+          "info@automex.tech",
+          "mailto:info@automex.tech"
+        ],
+        [
+          "+93 77 632 0765",
+          "tel:+93776320765"
+        ]
+      ],
+      "© 2026 Infinity",
+      [
+        "محرمیت",
+        "https://infinity-solutions.pro/ps/privacy/"
+      ]
+    ]
+  },
+  "infinity-en": {
+    "brand": "infinity",
+    "lang": "en",
+    "page": "Work",
+    "title": [
+      "Our",
+      "work"
+    ],
+    "lead": "See how a shopper places an order, a seller manages a storefront, and a job seeker reviews a practice interview.",
+    "nav": [
+      [
+        "Home",
+        "https://infinity-solutions.pro/en/"
+      ],
+      [
+        "Services",
+        "https://infinity-solutions.pro/en/services/"
+      ],
+      [
+        "Work",
+        "https://infinity-solutions.pro/en/work/"
+      ],
+      [
+        "About",
+        "https://infinity-solutions.pro/en/about/"
+      ],
+      [
+        "Contact",
+        "https://infinity-solutions.pro/en/contact/"
+      ]
+    ],
+    "cards": [
+      {
+        "title": "IntelliCart · Demo",
+        "summary": "An e-commerce demo that shows how a customer storefront and a seller workspace can share a marketplace backend.",
+        "href": "https://infinity-solutions.pro/en/work/intellicart/",
+        "cover": "https://infinity-solutions.pro/media/p117.f0fa403f6173df9cc729e475a79956d102fc5bddb21c7805/?locale=en",
+        "alt": "Illustration of two screens representing a shopper storefront and a seller dashboard."
+      },
+      {
+        "title": "Job Prep · Demo",
+        "summary": "A web app demo that gives job seekers a place to practise an interview and review feedback afterward.",
+        "href": "https://infinity-solutions.pro/en/work/job-prep/",
+        "cover": "https://infinity-solutions.pro/media/p118.a15ff7bb9726dbfea05bfbecf54224022d63f55453925104/?locale=en",
+        "alt": "Illustration of a microphone and a laptop showing a mock interview and feedback cards."
+      }
+    ],
+    "labels": {
+      "skip": "Skip to content",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "languages": "Languages",
+      "navigation": "Main navigation",
+      "footerLinks": "Footer navigation"
+    },
+    "quote": [
+      "Tell us about your project",
+      "Share what you want to build or improve and the Afghan province or city where you need the service.",
+      "Request a quote",
+      "https://infinity-solutions.pro/en/contact/"
+    ],
+    "footer": [
+      "Technology services for businesses and organizations in Afghanistan.",
+      [
+        [
+          "info@automex.tech",
+          "mailto:info@automex.tech"
+        ],
+        [
+          "+93 77 632 0765",
+          "tel:+93776320765"
+        ]
+      ],
+      "© 2026 Infinity",
+      [
+        "Privacy",
+        "https://infinity-solutions.pro/en/privacy/"
+      ]
+    ]
+  }
+}
+</script>
+<script>
+const views = JSON.parse(document.querySelector('#views').textContent);
+const key = new URLSearchParams(location.search).get('view');
+const view = Object.hasOwn(views, key) ? views[key] : views['automex-en'];
+const { brand, lang, labels, cards } = view;
+const root = document.documentElement;
+root.lang = lang;
+root.dir = lang === 'en' ? 'ltr' : 'rtl';
+root.dataset.brand = brand;
+const siteName = brand === 'automex' ? 'Automex' : 'Infinity';
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+document.title = view.page + ' · ' + siteName;
+function action(link, label, symbol) {
+  link.textContent = label;
+  const icon = document.createElement('i');
+  icon.className = 'arrow';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = symbol;
+  link.append(icon);
+}
+for (const logo of all('.logo')) {
+  logo.href = view.nav[0][1];
+  logo.ariaLabel = siteName + ' · ' + view.nav[0][0];
+  logo.firstElementChild.src = '../../../../brand-kit/' + brand + '/assets/logo-header.webp';
+  logo.firstElementChild.alt = siteName;
+}
+for (const nav of all('nav')) {
+  nav.ariaLabel = nav.closest('footer') ? labels.footerLinks : labels.navigation;
+  for (const [name, url] of view.nav) {
+    const link = document.createElement('a');
+    link.textContent = name;
+    link.href = url;
+    if (new URL(url).pathname === '/' + lang + '/work/') {
+      link.href = '#title';
+      link.className = 'active';
+      link.setAttribute('aria-current', 'page');
+    }
+    nav.append(link);
+  }
+}
+const menu = $('.menu');
+function toggleMenu(open) {
+  $('#mobile').hidden = !open;
+  menu.setAttribute('aria-expanded', String(open));
+  menu.ariaLabel = open ? labels.closeMenu : labels.openMenu;
+}
+toggleMenu(false);
+menu.onclick = () => toggleMenu($('#mobile').hidden);
+$('#mobile').onclick = () => toggleMenu(false);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#mobile').hidden) { toggleMenu(false); menu.focus(); }
+});
+matchMedia('(max-width:920px)').addEventListener('change', () => toggleMenu(false));
+if (brand === 'infinity') {
+  const select = $('#langs');
+  select.hidden = false;
+  select.ariaLabel = labels.languages;
+  for (const [code, name] of Object.entries({prs:'دری',ps:'پښتو',en:'English'})) {
+    select.add(new Option(name, code, false, code === lang));
+  }
+  select.onchange = () => { location.search = '?view=infinity-' + select.value; };
+}
+$('.skip').textContent = labels.skip;
+const accent = document.createElement('em');
+accent.textContent = view.title[1];
+$('#title').append(view.title[0] + ' ', accent);
+$('.lead').textContent = view.lead;
+for (const link of all('.quote-link,.quote .pill')) {
+  action(link, view.quote[2], '↗');
+  link.href = view.quote[3];
+}
+
+for (const project of cards) {
+  const card = $('#project').content.firstElementChild.cloneNode(true);
+  const image = card.querySelector('img');
+  image.src = project.cover;
+  image.alt = project.alt;
+  card.querySelector('a').href = project.href;
+  card.querySelector('.name').textContent = project.title;
+  card.querySelector('p').textContent = project.summary;
+  $('.work-grid').append(card);
+}
+$('.quote h2').textContent = view.quote[0];
+$('.quote p').textContent = view.quote[1];
+$('footer p').textContent = view.footer[0];
+for (const [name, url] of view.footer[1]) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.textContent = name;
+  link.dir = 'ltr';
+  $('address').append(link);
+}
+$('footer small').textContent = view.footer[2];
+$('.foot-end a').textContent = view.footer[3][0];
+$('.foot-end a').href = view.footer[3][1];
+</script>
+</body>
+</html>

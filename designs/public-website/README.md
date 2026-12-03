@@ -62,6 +62,10 @@ Cybersecurity capability drafts include penetration testing, vulnerability asses
 
 Mobile menu, Infinity language switcher, quote validation, submission confirmation, video playback, and unavailable media are companion states. Save a requested state with its parent page. The Home references include the expanded mobile navigation and Infinity's expanded language control, with published alternatives and the current language indicated.
 
+## Work directory mockup
+
+Open the [Work directory concept](automex/work/work-directory-concept.html) in a local checkout with the brand kit. The default view is Automex English. Use `?view=infinity-prs`, `?view=infinity-ps` or `?view=infinity-en` for Infinity. The single HTML file shows the two published Home Featured Work cards in their locale’s reading order. Covers and case study links use each brand’s public site and require a network connection. Owner review precedes implementation.
+
 ## Services directory mockups
 
 The [responsive directory concept](automex/services/services-directory-concept.html) was approved on December 3. Open the HTML in a local checkout with the brand kit. It defaults to Automex English. Append `?view=infinity-prs`, `?view=infinity-ps` or `?view=infinity-en` to review Infinity. The prototype uses the published directory copy, each brand’s service artwork and the two public service videos available on December 3.
