@@ -1,0 +1,88 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Brand, Page } from "@automation-excellence/api-contract/content";
+import { defaultTreeAdapter, parseFragment, serialize, serializeOuter } from "parse5";
+import actions from "../contact/Action.module.css";
+import QuotePanel from "../contact/QuotePanel.astro";
+import NavigationIcon from "../navigation/NavigationIcon.astro";
+import type { QuoteContent } from "../site/types";
+import { aboutCopy } from "./about-copy";
+import styles from "./AboutPage.module.css";
+
+interface Props {
+  brand: Brand;
+  page: Extract<Page, { type: "about" }>;
+  artwork: ImageMetadata;
+  supportArtwork: ImageMetadata;
+  quote?: QuoteContent;
+  quoteHeading: string;
+}
+
+const { brand, page, artwork, supportArtwork, quote, quoteHeading } = Astro.props;
+const { title, locale, content } = page;
+const copy = brand === "automex" ? aboutCopy.automex.en : aboutCopy.infinity[locale];
+
+const nodes = parseFragment(content.bodyHtml).childNodes;
+const headings = nodes.flatMap((node, index) => node.nodeName === "h2" ? [index] : []);
+const [approachStart, supportStart, extrasStart] = headings;
+const render = (parts: typeof nodes) => parts.map(serializeOuter).join("").trim();
+const introduction = render(nodes.slice(0, approachStart));
+const approach = approachStart === undefined ? [] : nodes.slice(approachStart + 1, supportStart);
+const support = supportStart === undefined ? [] : nodes.slice(supportStart + 1, extrasStart);
+const extras = extrasStart === undefined ? "" : render(nodes.slice(extrasStart));
+
+const servicePath = `/${locale}/services/` as const;
+const last = support.findLastIndex(node => !defaultTreeAdapter.isTextNode(node) || node.value.trim() !== "");
+const paragraph = support[last];
+const children = paragraph && defaultTreeAdapter.isElementNode(paragraph) && paragraph.tagName === "p"
+  ? paragraph.childNodes.filter(node => !defaultTreeAdapter.isTextNode(node) || node.value.trim() !== "")
+  : [];
+const [serviceAnchor] = children;
+const hasServiceButton = children.length === 1 && defaultTreeAdapter.isElementNode(serviceAnchor)
+  && serviceAnchor.tagName === "a" && serviceAnchor.attrs.length === 1 && serviceAnchor.attrs.some(attr => attr.name === "href" && attr.value === servicePath);
+const serviceLabel = hasServiceButton ? serialize(serviceAnchor) : "";
+const supportCopy = render(serviceLabel ? support.filter((_, index) => index !== last) : support);
+---
+<section class={styles.hero} aria-labelledby="about-title" data-about-hero>
+  <div class:list={[styles.wrap, styles.heroGrid]}>
+    <div class={styles.intro}>
+      <h1 id="about-title">{title === "About" ? copy.heading : title}</h1>
+      {introduction && <div class={styles.prose} set:html={introduction} />}
+      {approachStart !== undefined && <a class:list={[actions.base, actions.primary]} href="#approach">
+        {copy.approach}<NavigationIcon name="down" />
+      </a>}
+    </div>
+    <div class={styles.heroArt}>
+      <Image src={artwork} alt="" widths={[360, 600, 900, 1200]}
+        sizes="(max-width: 767px) min(92vw, 580px), min(47vw, 630px)"
+        format="webp" loading="eager" fetchpriority="high" decoding="async" />
+    </div>
+  </div>
+</section>
+{approachStart !== undefined && <section class={styles.band} id="approach" tabindex="-1">
+  <div class={styles.wrap}>
+    <div class={styles.approachIntro}>
+      <Fragment set:html={serializeOuter(nodes[approachStart])} />
+      <div class={styles.prose} set:html={render(approach)} />
+    </div>
+    <ul class={styles.steps} role="list" data-about-steps>
+      {copy.steps.map(([heading, explanation]) => <li><h3>{heading}</h3><p>{explanation}</p></li>)}
+    </ul>
+  </div>
+</section>}
+{supportStart !== undefined && <section class:list={[styles.band, styles.supportBand]} data-about-support>
+  <div class:list={[styles.wrap, styles.supportGrid]}>
+    <Image class={styles.supportArt} src={supportArtwork} alt="" widths={[360, 600, 900]}
+      sizes="(max-width: 767px) 92vw, min(46vw, 600px)" format="webp" loading="lazy" decoding="async" />
+    <div>
+      <Fragment set:html={serializeOuter(nodes[supportStart])} />
+      <div class={styles.prose} set:html={supportCopy} />
+      {serviceLabel && <a class:list={[actions.base, styles.secondary]} href={servicePath}>
+        <span set:html={serviceLabel} /><NavigationIcon name="arrow" />
+      </a>}
+    </div>
+  </div>
+</section>}
+{extras && <div class:list={[styles.wrap, styles.band, styles.prose]} set:html={extras} />}
+{quote && <QuotePanel contact={quote} locale={locale} headingFallback={quoteHeading} videoPreload="none" />}

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./about-page": "./src/about/AboutPage.astro",
     "./capability-page": "./src/services/CapabilityPage.astro",
     "./services-directory": "./src/services/ServicesDirectory.astro",
     "./service-showcase": "./src/services/ServiceShowcase.astro",

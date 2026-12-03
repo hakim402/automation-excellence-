@@ -399,3 +399,9 @@
 
 - Prepared one responsive [Automex English About concept](../../designs/public-website/automex/about/about-concept.html) for [FE-06.6](../../plans/frontend/v1-development.md#fe-066--design-the-automex-about-page). Adapted the published About copy into the introduction, project approach and post-launch support sections. Used the existing Home hero artwork and software illustration, and matched the published Home quote copy and footer.
 - Verified the local HTML with Playwright and Chromium from 320 to 1920 px, including the navigation breakpoint, image decoding, section and quote destinations, visible keyboard focus, and mobile menu dismissal. Reviewed full-page phone and desktop captures. Awaiting Owner review before route implementation or Infinity design.
+
+## 2026-12-03 · FE-06.7 · Shared About page
+
+- Applied the [approved About design](../../plans/frontend/v1-development.md#fe-067--implement-the-approved-about-page-on-both-sites) on both brands. The layout preserves Wagtail’s published copy and adds localized approach cards. Each brand uses its existing Home hero and software artwork, localized Home quote panel, and shared site header and footer.
+- Both Astro checks and production builds passed on Node 24. Chromium checked the four CMS-backed About routes at 320, 390, 640, 768, 1024, 1440 and 1920 px. Verified image decoding, typography, focus, mobile menu, section link, language switching, mirrored layout and card order in Dari and Pashto, and Home quote and footer parity. Reviewed desktop and phone captures. A compiled fixture checked empty copy, missing Home quote data and additional editorial content.
+- Production deployment remains pending.

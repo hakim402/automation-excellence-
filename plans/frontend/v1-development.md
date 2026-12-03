@@ -450,10 +450,17 @@ Verify that the live IntelliCart and Job Prep pages each display their cover and
 
 ### FE-06.6 — Design the Automex About page
 
-**Status** Mockup verified locally and awaiting Owner review. **Scope** One English HTML concept for Automex under [§1 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). Use the public About copy, Automex’s existing brand artwork and the Home quote and footer.
+**Status** Owner approved the verified mockup on 2026-12-03. **Scope** One English HTML concept for Automex under [§1 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). Use the public About copy, Automex’s existing brand artwork and the Home quote and footer.
 
 1. Prepare a responsive [About concept](../../designs/public-website/automex/about/about-concept.html) with the company introduction, how projects are delivered and how Automex supports teams after launch.
 2. Verify layout, artwork, links and keyboard navigation on desktop and phones. Submit the mockup for Owner review before implementing the route or adapting it for Infinity.
+
+### FE-06.7 — Implement the approved About page on both sites
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-03--fe-067--shared-about-page). **Scope** Automex English and Infinity Dari, Pashto, and English. **Requirements** [§1 and ADM-04–ADM-05](../../requirements/WEBSITE-REQUIREMENTS.md). Use the [approved mockup](../../designs/public-website/automex/about/about-concept.html) and the existing About content and Home quote contract.
+
+1. Use a shared About layout with published company copy, brand-specific Home and software artwork, and localized project approach cards. Reuse the compact header, Home quote panel and shared footer.
+2. Check both Astro builds and the four CMS-backed previews on phones and desktops. Verify the Dari and Pashto typography and reading order, keyboard navigation, Services and Contact destinations, and graceful rendering when About copy or the Home quote is unavailable.
 
 ## 7. FE-07 — Build the localized quote form
 

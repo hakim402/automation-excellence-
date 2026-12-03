@@ -2,6 +2,7 @@
 import CapabilityPage from "@automation-excellence/ui/capability-page";
 import ServiceShowcase from "@automation-excellence/ui/service-showcase";
 import ServicesDirectory from "@automation-excellence/ui/services-directory";
+import AboutPage from "@automation-excellence/ui/about-page";
 import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
 import { serviceParent } from "@automation-excellence/ui/service-routing";
@@ -44,6 +45,11 @@ const headerNavigation = [
   <SiteLayout config={siteConfig} route={route} compactHeader>
     <ServicesDirectory page={route.page} labels={labels} quote={route.directoryQuote}
       artwork={heroArtwork} serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : route.page?.type === "about" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <AboutPage brand="infinity" page={route.page} artwork={heroArtwork} supportArtwork={serviceHeroes.software}
+      quote={route.directoryQuote} quoteHeading={labels.homeContact} />
   </SiteLayout>
 ) : service ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
