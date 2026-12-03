@@ -1,0 +1,24 @@
+<form class="brand-picker" method="post" action="{% url 'workspace_select_brand' %}">
+    {% csrf_token %}
+    {% if workspace_section %}<input type="hidden" name="section" value="{{ workspace_section }}">{% endif %}
+    {% if brand_options|length > 1 %}
+        <details class="workspace-popover" data-workspace-popover name="workspace-popover">
+            <summary class="workspace-control workspace-brand-switch">
+                {% include 'workspace/components/branding/label.html' with code=workspace_brand label=workspace_brand_name only %}
+                {% include 'workspace/components/icons/icon.html' with icon='down' only %}
+            </summary>
+            <div class="workspace-popover-panel" aria-label="Brand workspaces">
+                {% for brand in brand_options %}
+                    <button type="submit" name="brand" value="{{ brand.code }}"{% if workspace_brand == brand.code %} aria-current="true"{% endif %}>
+                        {% include 'workspace/components/branding/label.html' with code=brand.code label=brand.name only %}
+                        {% if workspace_brand == brand.code %}{% include 'workspace/components/icons/icon.html' with icon='check' only %}{% endif %}
+                    </button>
+                {% endfor %}
+            </div>
+        </details>
+    {% else %}
+        <span class="workspace-control workspace-brand-switch">
+            {% include 'workspace/components/branding/label.html' with code=workspace_brand label=workspace_brand_name only %}
+        </span>
+    {% endif %}
+</form>

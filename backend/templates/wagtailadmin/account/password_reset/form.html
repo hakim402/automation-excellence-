@@ -1,4 +1,4 @@
-{% extends "workspace/auth_base.html" %}
+{% extends "workspace/layouts/auth.html" %}
 {% load i18n %}
 
 {% block page_title %}{% translate "Forgot password" %}{% endblock %}
@@ -10,13 +10,13 @@
 {% block content %}
     <form method="post"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
         {% csrf_token %}
-        {% include "workspace/auth_errors.html" %}
+        {% include "workspace/auth/errors.html" %}
         {% translate "Email address" as email_label %}
-        {% include "workspace/auth_field.html" with field=form.email label=email_label only %}
+        {% include "workspace/auth/field.html" with field=form.email label=email_label only %}
         {% for field_name, field in form.extra_fields %}
             <div class="login-field">{{ field.as_field_group }}</div>
         {% endfor %}
         <button class="login-submit" type="submit">{% translate "Send reset link" %}</button>
     </form>
-    {% include "workspace/auth_back_to_sign_in.html" %}
+    {% include "workspace/auth/back_to_sign_in.html" %}
 {% endblock %}

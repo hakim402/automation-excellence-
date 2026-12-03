@@ -1,0 +1,24 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}{{ heading }} | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
+{% block content %}
+<div class="website-pages">
+    <header class="website-pages-header">
+        <div><h1 class="workspace-page-heading">{{ heading }}</h1><p>Manage staff accounts and brand permissions.</p></div>
+        <div class="workspace-list-actions">
+            <a class="workspace-primary" href="{% url 'workspace_staff_add' %}">{% include 'workspace/components/icons/icon.html' with icon='plus' only %} Add user</a>
+        </div>
+    </header>
+    <section class="workspace-glass website-pages-panel" aria-label="Staff accounts">
+        {% include 'workspace/components/lists/tabs.html' %}
+        {% include 'workspace/components/lists/toolbar.html' %}
+        <div class="website-pages-content">
+            {% if rows %}
+                {% include 'workspace/components/lists/table.html' with items=rows %}
+                {% include 'workspace/components/lists/pagination.html' with record_label='user' record_plural='s' %}
+            {% else %}{% include 'workspace/components/lists/empty.html' with heading='users' %}{% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

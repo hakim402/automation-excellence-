@@ -163,7 +163,7 @@ class EditorialAdminTests(TestCase):
         self.assertContains(self.client.get(listing, {"q": "missing"}), "No matching website pages")
         self.assertContains(self.client.get(reverse("workspace_records", args=["cases"])), "No case studies yet")
         self.assertEqual(self.client.get(listing, {"brand": "automex"}).status_code, 403)
-        with patch("content.admin_views.website_page_rows", side_effect=OperationalError):
+        with patch("content.admin_ui.views.listings.website_page_rows", side_effect=OperationalError):
             self.assertContains(self.client.get(listing), "Could not load website pages", status_code=503)
         brand_url = reverse("workspace_brand_details", args=["infinity"])
         self.assertContains(self.client.get(brand_url), "infinity-solutions.pro")

@@ -1,0 +1,18 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}{% if account %}Edit staff account{% else %}Add user{% endif %} | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
+{% block content %}
+    <dialog class="workspace-dialog" open data-workspace-dialog aria-labelledby="staff-form-title">
+        <header class="workspace-dialog-header"><h1 id="staff-form-title">{% if account %}Edit staff account{% else %}Add user{% endif %}</h1><p>{{ staff_section_label }}</p></header>
+        <div class="workspace-dialog-body">
+            <form method="post" data-pending>
+                {% csrf_token %}
+                {% include 'workspace/components/forms/errors.html' with form=form only %}
+                <div class="workspace-form-fields workspace-staff-fields">{% for field in form.visible_fields %}{% include 'workspace/components/forms/field.html' with field=field only %}{% endfor %}</div>
+                {% if account %}{% include 'workspace/components/forms/actions.html' with return_url=return_url submit_label='Save user' only %}
+                {% else %}{% include 'workspace/components/forms/actions.html' with return_url=return_url submit_label='Add user' only %}{% endif %}
+            </form>
+        </div>
+    </dialog>
+{% endblock %}

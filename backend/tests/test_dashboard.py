@@ -64,7 +64,7 @@ class DashboardTests(TestCase):
         NotificationJob.objects.filter(inquiry=hidden).update(status=NotificationJob.Status.FAILED)
 
     def dashboard(self):
-        with patch("brands.dashboard.timezone.now", return_value=MONDAY + timedelta(hours=1)):
+        with patch("workspace.metrics.timezone.now", return_value=MONDAY + timedelta(hours=1)):
             return self.client.get(reverse("workspace_home"))
 
     def test_owner_counts_and_drilldowns_match(self):

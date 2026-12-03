@@ -122,7 +122,7 @@ class BrandScopeTests(TestCase):
         self.assertEqual(self.client.post(reverse("workspace_select_brand"), {"brand": "all"}).status_code, 403)
         wordmark = document.select_one(".workspace-product .wordmark")
         self.assertEqual(wordmark.get_text(strip=True), "Automex")
-        self.assertTrue(wordmark.img["src"].endswith("/automex-mark.webp"))
+        self.assertTrue(wordmark.img["src"].endswith("/images/brands/automex/mark.webp"))
         choices = document.select('.brand-picker button[name="brand"]')
         self.assertEqual([choice["value"] for choice in choices], ["automex", "infinity"])
         navigation = document.select_one("#workspace-navigation")
@@ -142,7 +142,7 @@ class BrandScopeTests(TestCase):
             document = BeautifulSoup(self.client.get(home).content, "html.parser")
             wordmark = document.select_one(".workspace-product .wordmark")
             self.assertEqual(wordmark.get_text(strip=True), name)
-            self.assertTrue(wordmark.img["src"].endswith(f"/{brand}-mark.webp"))
+            self.assertTrue(wordmark.img["src"].endswith(f"/images/brands/{brand}/mark.webp"))
             self.assertEqual(document.select_one(".brand-picker .workspace-brand-switch").get_text(strip=True), name)
             self.assertIsNotNone(document.select_one(
                 f'.workspace-account-menu a[href="{reverse("workspace_brand_details", args=[brand])}"]'
@@ -292,8 +292,8 @@ class BrandScopeTests(TestCase):
         sign_in = self.client.get(reverse("wagtailadmin_login"))
         self.assertContains(sign_in, "Sign in")
         self.assertContains(sign_in, "Website Admin")
-        self.assertNotContains(sign_in, "automex.webp")
-        self.assertNotContains(sign_in, "infinity.webp")
+        self.assertNotContains(sign_in, "images/brands/automex/logo.webp")
+        self.assertNotContains(sign_in, "images/brands/infinity/logo.webp")
         self.assertNotContains(sign_in, "login-language")
         login = self.client.post(reverse("wagtailadmin_login"), {
             "username": account.username, "password": "unrelated-password-29573",
@@ -354,7 +354,7 @@ class BrandScopeTests(TestCase):
         account = self.staff["editor"]
 
         page = client.get(reset_url)
-        self.assertTemplateUsed(page, "workspace/auth_base.html")
+        self.assertTemplateUsed(page, "workspace/layouts/auth.html")
         self.assertContains(page, 'for="id_email"')
         self.assertContains(page, f'href="{sign_in_url}"')
         csrf = {"csrfmiddlewaretoken": client.cookies["csrftoken"].value}
@@ -364,7 +364,7 @@ class BrandScopeTests(TestCase):
 
         unknown = client.post(reset_url, {**csrf, "email": "unknown@example.test"}, follow=True)
         self.assertRedirects(unknown, done_url)
-        self.assertTemplateUsed(unknown, "workspace/auth_base.html")
+        self.assertTemplateUsed(unknown, "workspace/layouts/auth.html")
         self.assertEqual(len(mail.outbox), 0)
 
         known = client.post(reset_url, {**csrf, "email": account.email}, follow=True)
@@ -375,7 +375,7 @@ class BrandScopeTests(TestCase):
         reset_link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http://testserver/"))
 
         confirm = client.get(urlsplit(reset_link).path, follow=True)
-        self.assertTemplateUsed(confirm, "workspace/auth_base.html")
+        self.assertTemplateUsed(confirm, "workspace/layouts/auth.html")
         self.assertTrue(confirm.context["validlink"])
         self.assertContains(confirm, 'aria-describedby="id_new_password1_helptext"')
         self.assertContains(confirm, 'id="id_new_password1_helptext"')
@@ -388,10 +388,10 @@ class BrandScopeTests(TestCase):
 
         complete = client.post(confirm_url, {**csrf, "new_password1": password, "new_password2": password}, follow=True)
         self.assertRedirects(complete, complete_url)
-        self.assertTemplateUsed(complete, "workspace/auth_base.html")
+        self.assertTemplateUsed(complete, "workspace/layouts/auth.html")
         self.assertContains(complete, f'href="{sign_in_url}"')
         used_link = client.get(urlsplit(reset_link).path)
-        self.assertTemplateUsed(used_link, "workspace/auth_base.html")
+        self.assertTemplateUsed(used_link, "workspace/layouts/auth.html")
         self.assertFalse(used_link.context["validlink"])
         self.assertContains(used_link, f'href="{reset_url}"')
         self.assertNotContains(used_link, 'name="new_password1"')

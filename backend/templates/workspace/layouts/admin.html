@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Website Admin{% endblock %}</title>
+    {% include 'workspace/components/branding/favicon.html' with code=workspace_brand only %}
+    <link rel="stylesheet" href="{% static 'workspace/css/base.css' %}?v=custom-workspace">
+    <link rel="stylesheet" href="{% static 'workspace/css/layout/ribbon.css' %}?v=custom-workspace">
+    <link rel="stylesheet" href="{% static 'workspace/css/layout/shell.css' %}?v=custom-workspace">
+    {% block styles %}{% endblock %}
+    <script defer src="{% static 'workspace/js/admin.js' %}?v=direct-publish"></script>
+</head>
+<body class="workspace workspace-shell" data-brand="{{ active_brand }}">
+    {% include 'workspace/components/icons/sprite.html' %}
+    {% block extra_sprites %}{% endblock %}
+    <div class="workspace-ribbon" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="workspace-grid">
+        {% include 'workspace/navigation/header.html' %}
+        {% block sidebar %}{% include 'workspace/navigation/sidebar.html' %}{% endblock %}
+        <main id="main" tabindex="-1">
+            {% if messages %}
+                <ul class="workspace-messages" role="status">{% for message in messages %}<li data-level="{{ message.level_tag }}">{{ message }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if workspace_brand != active_brand %}
+                {% for brand in brand_options %}{% if brand.code == active_brand %}
+                    <form class="workspace-scope-notice workspace-glass" method="post" action="{% url 'workspace_select_brand' %}">
+                        {% csrf_token %}
+                        {% if workspace_section %}<input type="hidden" name="section" value="{{ workspace_section }}">{% endif %}
+                        <span>Viewing {{ brand.name }}.</span>
+                        <button class="workspace-control" type="submit" name="brand" value="{{ brand.code }}">Switch workspace to {{ brand.name }}</button>
+                    </form>
+                {% endif %}{% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}Delete inquiry | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
+{% block content %}
+    <dialog class="workspace-dialog workspace-danger-dialog" open data-workspace-dialog aria-labelledby="delete-inquiry-heading">
+        <header class="workspace-dialog-header"><h1 id="delete-inquiry-heading">Delete inquiry</h1><p>{{ inquiry.brand }} · {{ inquiry.created_at }}</p></header>
+        <div class="workspace-dialog-body">
+            <p>Delete the contact data, message, internal notes, and notification records for this inquiry?</p>
+            <form method="post" data-pending>{% csrf_token %}{% include 'workspace/components/forms/actions.html' with return_url=back submit_label='Delete inquiry' only %}</form>
+        </div>
+    </dialog>
+{% endblock %}

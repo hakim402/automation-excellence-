@@ -1,9 +1,0 @@
-{% load static wagtailadmin_tags %}
-<link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/panels/draftail.css' %}">
-{% wagtail_config as rich_text_config %}
-{{ rich_text_config|json_script:"wagtail-config" }}
-<script defer src="{% versioned_static 'wagtailadmin/js/vendor/jquery-3.6.0.min.js' %}"></script>
-<script defer src="{% url 'wagtailadmin_javascript_catalog' %}"></script>
-<script defer src="{% versioned_static 'wagtailadmin/js/vendor.js' %}"></script>
-<script defer src="{% versioned_static 'wagtailadmin/js/draftail.js' %}"></script>
-<script defer src="{% static 'workspace/rich-text.js' %}"></script>
