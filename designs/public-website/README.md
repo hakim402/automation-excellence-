@@ -64,7 +64,9 @@ Mobile menu, Infinity language switcher, quote validation, submission confirmati
 
 ## Services directory mockups
 
-The directory uses the published Services introduction, Home service cards in published order, the standard site header and footer, and the localized quote panel. The cards use the shared one-, two-, and three-column layout. The full-page PNGs show the mobile and desktop review states.
+The [responsive directory concept](automex/services/services-directory-concept.html) is awaiting Owner review. Open the HTML in a local checkout with the brand kit. It defaults to Automex English. Append `?view=infinity-prs`, `?view=infinity-ps` or `?view=infinity-en` to review Infinity. The prototype uses the published directory copy, each brand’s service artwork and the two public service videos available on December 3.
+
+The original directory uses the published Services introduction, Home service cards in published order, the standard site header and footer, and the localized quote panel. The cards use the shared one-, two-, and three-column layout. The full-page PNGs show the mobile and desktop review states.
 
 | Brand and language | Desktop at 1440 px | Mobile at 390 px |
 |---|---|---|

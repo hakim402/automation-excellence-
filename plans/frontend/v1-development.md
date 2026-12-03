@@ -109,6 +109,13 @@ Design the directory using the standard header and footer, a compact page introd
 - Verify the published intro, card copy, order, service links, and Contact destination for all four brand and language combinations.
 - Review desktop and mobile PNGs for both brands and each Infinity language. Check RTL direction, keyboard focus in the design prototype, and grid changes at the Home breakpoints.
 
+### FE-02.5 — Refresh the Services directory concept
+
+**Status** Mockup verified locally, awaiting Owner design review. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [SVC-01](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). **Design references** FE-04.8 Home and FE-05.14–15 service details.
+
+1. Prepare one responsive HTML concept in the [directory inventory](../../designs/public-website/README.md#services-directory-mockups). Use the compact header and a three-panel service-art hero. Give the directory six cards in Home order, local descriptions, service links and available video actions, followed by the Home quote panel and footer.
+2. Check the four localized views at desktop and phone sizes, including RTL order, focus, navigation and deferred media. Present the design to the Owner. The existing directory remains the implemented reference until approval.
+
 ## 3. FE-03 — Build the shared layout and locale routing
 
 **Status** Complete and ready for implementation review. The Owner approved the FE-02.3 navigation designs. **Requirements** §1, ADM-05, API-01, API-02. **Depends on** FE-01, the [approved Home navigation and footer references](../../designs/public-website/README.md#current-home-assets), and BE-05 for content and locale resolution.
