@@ -152,3 +152,9 @@ Check the two soundtracks locally. If they contain music and no speech, update t
 **FE-MEDIA-12.** Prepare one service cover and seven capability images for a fictional property-services company. Store WebPs and prompts under local assets. Upload to each brand library, publish localized demos and their service hero, capability hero, service card and gallery placements in Automex English and Infinity English, Dari and Pashto. Verify live revisions, image delivery and browser rendering. [SVC-01–04 and ADM-01–03](../../requirements/WEBSITE-REQUIREMENTS.md).
 
 **Status** Published and verified on 3 December 2026. [Public checks](../../progress/frontend/website-media.md#mobile-app-development-images-published)
+
+## AI and Automation service images
+
+**FE-MEDIA-13.** Create one service hero and six capability stills for a fictional bicycle shop. Save the WebPs and prompts locally under assets. Publish the seven images in each brand library and localize their Work Demos for Automex English and Infinity English, Dari and Pashto. Check the service heroes, capability heroes, service cards and gallery images against their live revisions and public delivery. [SVC-01–04 and ADM-01–03](../../requirements/WEBSITE-REQUIREMENTS.md).
+
+**Status** Published and verified on 3 December 2026. [Public checks](../../progress/frontend/website-media.md#ai-and-automation-images-published)
