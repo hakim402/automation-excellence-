@@ -21,9 +21,7 @@
 .content > .wrap > h1 { margin: 0; overflow-wrap: anywhere; color: var(--color-heading); font: var(--font-weight-heading) clamp(1.85rem, 1.35rem + 2vw, 3rem)/var(--line-height-heading) var(--font-heading); }
 .summary, .body { max-inline-size: 62ch; margin-block: 14px 0; overflow-wrap: anywhere; }
 .body a { color: var(--color-heading); text-decoration: underline; }
-.body a:hover, .returnHome:hover { color: var(--color-action); }
-.returnHome { color: var(--color-heading); }
-.returnHome { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 12px; }
+.body a:hover { color: var(--color-action); }
 .footer { border-block-start: 1px solid var(--color-border); }
 .footerMain { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 14px clamp(20px, 4vw, 48px); padding-block: clamp(18px, 2.6vw, 32px); }
 .logo { display: inline-flex; align-items: center; min-block-size: 44px; inline-size: 162px; }
@@ -39,4 +37,56 @@
 @media (max-width: 720px) {
   .footerMain { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .footerLinks { max-inline-size: none; }
+}
+
+.errorPage {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  padding-block: clamp(44px, 10vw, 128px);
+}
+
+.errorPage > p:first-child {
+  margin: 0 0 10px;
+  color: var(--color-action);
+  font-weight: 700;
+}
+
+.errorPage h1 {
+  margin: 0;
+  color: var(--color-heading);
+  font: var(--font-weight-heading) clamp(2.2rem, 5vw, 4.25rem)/var(--line-height-heading) var(--font-heading);
+  text-wrap: balance;
+}
+
+.errorPage > p + h1 + p {
+  max-inline-size: 50ch;
+  margin-block: 14px 20px;
+  color: var(--color-text-muted);
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.errorActions a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: var(--font-weight-action);
+}
+
+.errorActions a:hover { color: var(--color-action); }
+.errorActions .errorPrimary {
+  padding-inline: 18px;
+  border-radius: 99px;
+  color: var(--color-on-action);
+  background: var(--color-action);
+}
+
+.errorActions .errorPrimary:hover {
+  color: var(--color-on-action);
+  background: var(--color-action-hover);
 }

@@ -8,6 +8,8 @@ import QuotePanel from "../contact/QuotePanel.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
 import type { QuoteContent } from "../site/types";
 import { aboutCopy } from "./about-copy";
+import BrandArtworkStage from "../services/BrandArtworkStage.astro";
+import showcase from "../services/ServiceShowcase.module.css";
 import styles from "./AboutPage.module.css";
 
 interface Props {
@@ -15,13 +17,18 @@ interface Props {
   page: Extract<Page, { type: "about" }>;
   artwork: ImageMetadata;
   supportArtwork: ImageMetadata;
+  secondaryArtwork: ImageMetadata;
   quote?: QuoteContent;
   quoteHeading: string;
 }
 
-const { brand, page, artwork, supportArtwork, quote, quoteHeading } = Astro.props;
+const { brand, page, artwork, supportArtwork, secondaryArtwork, quote, quoteHeading } = Astro.props;
 const { title, locale, content } = page;
 const copy = brand === "automex" ? aboutCopy.automex.en : aboutCopy.infinity[locale];
+
+const heading = title === "About" ? copy.heading : title;
+const words = heading.trim().split(/\s+/);
+const accentStart = Math.max(0, words.length - 1);
 
 const nodes = parseFragment(content.bodyHtml).childNodes;
 const headings = nodes.flatMap((node, index) => node.nodeName === "h2" ? [index] : []);
@@ -44,22 +51,20 @@ const hasServiceButton = children.length === 1 && defaultTreeAdapter.isElementNo
 const serviceLabel = hasServiceButton ? serialize(serviceAnchor) : "";
 const supportCopy = render(serviceLabel ? support.filter((_, index) => index !== last) : support);
 ---
-<section class={styles.hero} aria-labelledby="about-title" data-about-hero>
-  <div class:list={[styles.wrap, styles.heroGrid]}>
-    <div class={styles.intro}>
-      <h1 id="about-title">{title === "About" ? copy.heading : title}</h1>
-      {introduction && <div class={styles.prose} set:html={introduction} />}
-      {approachStart !== undefined && <a class:list={[actions.base, actions.primary]} href="#approach">
-        {copy.approach}<NavigationIcon name="down" />
-      </a>}
+<div class={showcase.showcase}>
+  <section class={showcase.hero} aria-labelledby="about-title" data-about-hero>
+    <div class={showcase.wrap}>
+      <h1 id="about-title">
+        {words.slice(0, accentStart).join(" ")}{accentStart > 0 && " "}<span class={showcase.accent}>{words[accentStart]}</span>
+      </h1>
+      {introduction && <div class:list={[showcase.lead, styles.prose]} set:html={introduction} />}
+      {approachStart !== undefined && <div class={showcase.actions}>
+        <a class={showcase.button} href="#approach">{copy.approach}<NavigationIcon name="down" /></a>
+      </div>}
     </div>
-    <div class={styles.heroArt}>
-      <Image src={artwork} alt="" widths={[360, 600, 900, 1200]}
-        sizes="(max-width: 767px) min(92vw, 580px), min(47vw, 630px)"
-        format="webp" loading="eager" fetchpriority="high" decoding="async" />
-    </div>
-  </div>
-</section>
+    <BrandArtworkStage artwork={artwork} supporting={[supportArtwork, secondaryArtwork]} />
+  </section>
+</div>
 {approachStart !== undefined && <section class={styles.band} id="approach" tabindex="-1">
   <div class={styles.wrap}>
     <div class={styles.approachIntro}>

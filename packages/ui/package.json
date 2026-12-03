@@ -12,9 +12,12 @@
     "./media-figure": "./src/media/MediaFigure.astro",
     "./quote-panel": "./src/contact/QuotePanel.astro",
     "./service-routing": "./src/services/service-routing.ts",
+    "./site-seo": "./src/site/seo.ts",
     "./site-layout": "./src/site/SiteLayout.astro",
     "./site-routing": "./src/site/routing.ts",
-    "./site-types": "./src/site/types.ts"
+    "./site-types": "./src/site/types.ts",
+    "./contact-page": "./src/contact/ContactPage.astro",
+    "./inquiry-server": "./src/contact/inquiry-server.ts"
   },
   "dependencies": {
     "@automation-excellence/api-contract": "0.0.0",

@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import styles from "./ServiceShowcase.module.css";
+
+interface Props {
+  artwork: ImageMetadata;
+  supporting: [ImageMetadata, ImageMetadata];
+}
+
+const { artwork, supporting } = Astro.props;
+---
+<div class:list={[styles.stage, styles.brandStage]} aria-hidden="true">
+  {supporting.map(image => (
+    <div class={styles.wing}><Image src={image} width={360} alt="" /></div>
+  ))}
+  <div class:list={[styles.frame, styles.containArtwork]}>
+    <Image src={artwork} width={720} alt="" loading="eager" fetchpriority="high" />
+  </div>
+</div>

@@ -54,10 +54,10 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
           <div class={showcase.actions}>
             {serviceCards.length > 0
               ? <a class={showcase.button} href="#home-services">{labels.exploreServices}<span aria-hidden="true">↓</span></a>
-              : servicesAction && <a class={showcase.button} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
+              : servicesAction && <a class={showcase.button} data-quote-trigger href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>}
             {heroAction && (serviceCards.length > 0 || servicesAction?.path !== heroAction.path) &&
               <a class={serviceCards.length > 0 || servicesAction ? showcase.plain : showcase.button}
-                href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
+                data-quote-trigger href={heroAction.path}>{heroAction.label}<NavigationIcon name="arrow" /></a>}
           </div>
         )}
       </div>
@@ -80,7 +80,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
             ))}
           </div>}
           {servicesAction && <div class={styles.servicesAction}>
-            <a class={showcase.plain} href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>
+            <a class={showcase.plain} data-quote-trigger href={servicesAction.path}>{servicesAction.label}<NavigationIcon name="arrow" /></a>
           </div>}
         </div>
       </section>
@@ -96,7 +96,7 @@ const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale
             <h2 id="home-work">{featuredWork.heading || labels.homeWork}</h2>
             {featuredWork.summary && <p>{featuredWork.summary}</p>}
           </div>
-          {workAction && <a class:list={[actionStyles.base, styles.outline]} href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
+          {workAction && <a class:list={[actionStyles.base, styles.outline]} data-quote-trigger href={workAction.path}>{workAction.label}<NavigationIcon name="arrow" /></a>}
         </div>
         {featuredWork.media && <div class={styles.sectionMedia}><MediaFigure media={featuredWork.media} locale={locale} hideImageCaption /></div>}
         <WorkCards items={workCards} locale={locale} />

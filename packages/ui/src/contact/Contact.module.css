@@ -1,0 +1,23 @@
+.band { background:var(--color-canvas); border-block:1px solid var(--color-border); }
+.channels { display:flex; }
+.channels > a { flex:1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:clamp(18px,2.8vw,37px) clamp(12px,3vw,44px); min-inline-size:0; }
+.channels > a + a { border-inline-start:1px solid var(--color-border); }
+.channels small { display:block; color:var(--color-text-muted); }
+.channels bdi { color:var(--color-heading); font:600 clamp(1rem,2.2vw,1.9rem)/1.5 var(--font-heading); overflow-wrap:anywhere; }
+.channels a:hover bdi,.choices a:hover { color:var(--color-action); }
+.channels span { border:1px solid var(--color-border); border-radius:50%; display:grid; place-items:center; inline-size:38px; block-size:38px; flex:none; color:var(--color-action); }
+.channels span:dir(rtl) { transform:scaleX(-1); }
+.catalog { padding-block:clamp(40px,6vw,84px); }
+.catalog h2::before { content:"";display:block;width:28px;height:2px;background:var(--color-accent);margin-block-end:14px; }
+.catalog section > p { margin-block:12px 24px; }
+.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.choices a { display:flex; align-items:center; gap:12px; padding:10px; background:var(--color-canvas); border:1px solid var(--color-border); border-radius:14px; }
+.choices img { inline-size:clamp(44px,5vw,65px); block-size:auto; border-radius:8px; }
+.choices span { margin-inline-start:auto; color:var(--color-action); }
+.guidance { border-block-start:1px solid var(--color-border); margin-block-start:24px; padding-block:12px; color:var(--color-text-muted); }
+.guidance summary { font-weight:600; color:var(--color-heading); padding-block:8px; }
+.guidance div { max-inline-size:68ch; }
+.guidance div :is(h2,h3) { font-size:1.25em; margin-block:20px 8px; }
+.guidance h2::before { display:none; }
+@media(max-width:820px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.channels{flex-direction:column}.channels > a{padding:16px 0}.channels > a + a{border-inline-start:0;border-block-start:1px solid var(--color-border)}}

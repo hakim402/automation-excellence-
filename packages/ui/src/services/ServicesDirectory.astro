@@ -47,7 +47,7 @@ if (cards.length && firstParagraph) {
       {lead && <div class:list={[styles.lead, shared.copy]} set:html={lead} />}
       {(cards.length > 0 || contact) && <div class={shared.actions}>
         {cards.length > 0 && <a class={shared.button} href="#service-catalog">{labels.exploreServices} <span aria-hidden="true">↓</span></a>}
-        {contact && <a class={styles.quoteLink} href={contact.path}>{contact.label} <span class={shared.directionalArrow} aria-hidden="true">↗</span></a>}
+        {contact && <a class={styles.quoteLink} data-quote-trigger href={contact.path}>{contact.label} <span class={shared.directionalArrow} aria-hidden="true">↗</span></a>}
       </div>}
     </div>
     {panels.length > 0 && <div class={styles.stage} data-count={panels.length}>

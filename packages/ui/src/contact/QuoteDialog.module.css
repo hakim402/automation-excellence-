@@ -1,0 +1,108 @@
+.dialog {
+  inline-size: min(690px, calc(100% - 28px));
+  max-block-size: 90dvh;
+  padding: 0;
+  color: var(--color-heading);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: 0 22px 90px #03142655;
+  overscroll-behavior: contain;
+  font: 400 .925rem/1.45 var(--font-body);
+}
+.dialog:dir(rtl) { font-size: 1rem; line-height: 1.65; }
+.dialog::backdrop { background: #06172bc7; }
+:global(html:has(dialog#quote[open])) { overflow: hidden; }
+
+.bar {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px clamp(16px, 3vw, 28px);
+  padding-inline-end: clamp(7px, 2vw, 18px);
+  background: var(--color-canvas);
+  border-block-end: 1px solid var(--color-border);
+}
+.bar img { inline-size: 100px; block-size: 30px; object-fit: contain; }
+/* The published Infinity wordmark uses a white matte. */
+:global([data-brand="infinity"]) .bar img { mix-blend-mode: multiply; }
+.dialog button { cursor: pointer; color: inherit; font-family: inherit; }
+.bar button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.bar button:hover, .actions a:hover { color: var(--color-action); }
+
+.body { padding: clamp(16px, 3vw, 28px); }
+.body h2 {
+  margin: 0;
+  font: 600 clamp(1.55rem, 3vw, 2.25rem)/1.15 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.body h2:dir(rtl) { line-height: 1.4; }
+.body h2:focus { outline: none; }
+.body p { margin: 7px 0 16px; color: var(--color-text-muted); }
+.body fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.body fieldset + fieldset { margin-block-start: 18px; }
+.body legend { padding: 0; margin-block-end: 9px; font: 600 1.15em/1.5 var(--font-heading); }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 14px; }
+.grid label { display: grid; align-content: start; gap: 4px; min-inline-size: 0; font-weight: 600; }
+.grid small { font-size: .87em; color: var(--color-text-muted); font-weight: 400; }
+.wide { grid-column: 1 / -1; }
+.grid :is(input, textarea, select) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 41px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  font: inherit;
+  font-weight: 400;
+  scroll-margin-block-start: 64px;
+}
+.grid textarea { resize: vertical; }
+.grid [aria-invalid=true] { border-color: #ab3322; }
+.grid small[data-error] { color: #a32916; }
+.grid small:empty { display: none; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-block-start: 16px; }
+.dialog .primary {
+  border: 0;
+  border-radius: 99px;
+  padding: 8px 18px;
+  min-block-size: 44px;
+  color: var(--color-on-action);
+  background: var(--color-action);
+  font-size: inherit;
+  font-weight: 600;
+}
+.dialog .primary:hover { background: var(--color-action-hover); }
+.dialog :disabled { opacity: .65; cursor: wait; }
+.actions a { font-weight: 600; }
+
+@media (max-width: 560px) {
+  .dialog {
+    max-block-size: 96dvh;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid :is(input, textarea, select) { min-block-size: 44px; font-size: 1rem; }
+}

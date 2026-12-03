@@ -57,8 +57,10 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
       return { status: content.reason.status === 404 ? 404 : 503, locale, site };
     }
     const result = content.value;
-    if (result?.kind === "redirect" && scopedPath(result.to, locale)) {
-      const target = new URL(result.to, url);
+    const canonical = result?.kind === "redirect" ? result.to
+      : result?.kind === "page" && result.page.locale === locale ? result.page.path : undefined;
+    if (scopedPath(canonical, locale) && (result?.kind === "redirect" || !url.pathname.endsWith("/"))) {
+      const target = new URL(canonical, url);
       return new Response(null, { status: 301, headers: { Location: target.pathname + url.search, "Cache-Control": "no-store" } });
     }
     if (site && result?.kind === "page" && result.page?.locale === locale && scopedPath(result.page.path, locale)) {

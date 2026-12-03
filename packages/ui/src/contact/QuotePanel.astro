@@ -29,7 +29,7 @@ const headingId = actionQuery ? "service-contact" : directory ? "directory-conta
         <h2 id={headingId}>{heading || headingFallback}</h2>
         {summary && <p>{summary}</p>}
       </div>
-      {contactAction && <a class:list={[styles.action, actionStyles.base, actionStyles.primary]} href={actionQuery ? `${contactAction.path}?${actionQuery}` : contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
+      {contactAction && <a class:list={[styles.action, actionStyles.base, actionStyles.primary]} data-quote-trigger href={actionQuery ? `${contactAction.path}?${actionQuery}` : contactAction.path}>{contactAction.label}<NavigationIcon name="arrow" /></a>}
       {media && <div class={styles.contactMedia}>
         <MediaFigure media={media} locale={locale} hideImageCaption videoPreload={videoPreload} videoPosterFallback={videoPosterFallback} />
       </div>}

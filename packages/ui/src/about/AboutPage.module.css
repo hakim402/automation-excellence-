@@ -1,55 +1,16 @@
 .wrap { inline-size: var(--site-container); margin-inline: auto; }
-.hero, .supportBand { background: var(--service-showcase-canvas, var(--color-surface)); }
-.hero {
-  --art-frame: #071525;
-  --art-edge: #a3bdd34d;
-}
-:global([data-brand="infinity"]) .hero {
-  --art-frame: #d5e8f8;
-  --art-edge: #739dbb66;
-}
-.heroGrid, .supportGrid {
+.supportBand { background: var(--service-showcase-canvas, var(--color-surface)); }
+.supportGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   align-items: center;
   gap: clamp(24px, 6vw, 88px);
 }
-.heroGrid { padding-block: clamp(38px, 6vw, 90px) clamp(34px, 5.5vw, 78px); }
-.intro h1 {
-  max-inline-size: 14ch;
-  margin: 0;
-  color: var(--color-heading);
-  font: var(--font-weight-heading) clamp(3rem, 7.3vw, 7rem)/1 var(--font-heading);
-  letter-spacing: -.07em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.intro h1:dir(rtl) { letter-spacing: normal; line-height: var(--line-height-heading); }
-.intro .prose { margin-block: 18px 24px; font-size: clamp(1rem, 1.5vw, 1.25rem); }
-.intro .prose:empty { margin: 0; }
-.intro > a { margin-block-start: 2px; }
-.heroArt {
-  position: relative;
-  padding: clamp(14px, 1.75vw, 24px);
-  border-radius: 26px;
-  background: var(--art-frame);
-  box-shadow: 0 22px 54px -36px var(--color-heading);
-}
-.heroArt::after {
-  position: absolute;
-  inset: 8px;
-  border: 1px solid var(--art-edge);
-  border-radius: 20px;
-  content: "";
-  pointer-events: none;
-}
-.heroArt img, .supportArt {
+.supportArt {
   display: block;
   inline-size: 100%;
   block-size: auto;
   object-fit: cover;
 }
-.heroArt img { aspect-ratio: 1.23; border-radius: 14px; }
 .band { padding-block: clamp(44px, 6.4vw, 94px); }
 .approachIntro {
   display: grid;
@@ -116,9 +77,7 @@
 }
 .secondary:hover { --action-border: var(--color-action); color: var(--color-on-action); background: var(--color-action); }
 @media (width < 768px) {
-  .heroGrid, .approachIntro, .supportGrid { grid-template-columns: minmax(0, 1fr); }
-  .intro h1 { max-inline-size: none; font-size: clamp(2.7rem, 10vw, 4.5rem); }
-  .heroArt { max-inline-size: 580px; }
+  .approachIntro, .supportGrid { grid-template-columns: minmax(0, 1fr); }
   .supportArt { order: 1; }
 }
 @media (width < 641px) { .steps { grid-template-columns: minmax(0, 1fr); } }

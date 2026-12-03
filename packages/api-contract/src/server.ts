@@ -1,6 +1,6 @@
 import { Agent, fetch } from "undici";
 import type { Locale, PageResult, Path } from "./content";
-import type { Site } from "./site";
+import type { Site, Sitemap } from "./site";
 
 interface BackendConfig {
   origin?: string;
@@ -35,20 +35,22 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
 
   const dispatcher = socketPath ? new Agent({ connect: { socketPath } }) : undefined;
 
-  async function request(url: URL, media?: MediaRequest) {
+  async function request(url: URL, media?: MediaRequest, inquiry?: string) {
     try {
       const headers: Record<string, string> = { Accept: media ? "*/*" : "application/json", Authorization: `Bearer ${token}` };
+      if (inquiry !== undefined) headers["Content-Type"] = "application/json";
       if (media) headers["Accept-Encoding"] = "identity";
       if (media?.range) headers.Range = media.range;
       const response = await fetch(url, {
-        method: media?.method ?? "GET",
+        method: inquiry !== undefined ? "POST" : media?.method ?? "GET",
+        body: inquiry,
         dispatcher,
         headers,
         cache: "no-store",
         redirect: "error",
         signal: media?.signal ?? AbortSignal.timeout(timeoutMs),
       });
-      if (!response.ok && !(media && response.status === 416)) {
+      if (!response.ok && !(media && response.status === 416) && !(inquiry !== undefined && [400, 409, 422, 429].includes(response.status))) {
         await response.body?.cancel();
         throw new BackendApiError(response.status);
       }
@@ -69,6 +71,18 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
   }
 
   return {
+    async submitInquiry(body: string) {
+      const upstream = await request(new URL("/api/v1/inquiries/", base), undefined, body);
+      const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+      const retry = upstream.headers.get("Retry-After");
+      if (retry) headers.set("Retry-After", retry);
+      return new Response(upstream.body, { status: upstream.status, headers });
+    },
+    getSitemap(locale: Locale) {
+      const url = new URL("/api/v1/sitemap/", base);
+      url.searchParams.set("locale", locale);
+      return getJson<Sitemap>(url);
+    },
     getSite(locale: Locale) {
       const url = new URL("/api/v1/site/", base);
       url.searchParams.set("locale", locale);

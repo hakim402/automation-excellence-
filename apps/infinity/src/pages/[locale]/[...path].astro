@@ -2,6 +2,7 @@
 import CapabilityPage from "@automation-excellence/ui/capability-page";
 import ServiceShowcase from "@automation-excellence/ui/service-showcase";
 import ServicesDirectory from "@automation-excellence/ui/services-directory";
+import ContactPage from "@automation-excellence/ui/contact-page";
 import AboutPage from "@automation-excellence/ui/about-page";
 import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
@@ -19,6 +20,7 @@ const route = await resolveRoute(siteConfig, Astro.params.locale, Astro.url, get
 if (route instanceof Response) return route;
 Astro.response.status = route.status;
 Astro.response.headers.set("Cache-Control", "no-store");
+if (route.status === 503) Astro.response.headers.set("Retry-After", "60");
 
 const { page, locale } = route;
 const service = page?.type === "service" ? page : undefined;
@@ -46,9 +48,15 @@ const headerNavigation = [
     <ServicesDirectory page={route.page} labels={labels} quote={route.directoryQuote}
       artwork={heroArtwork} serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
   </SiteLayout>
+) : route.page?.type === "contact" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ContactPage page={route.page} site={route.site!} config={siteConfig} artwork={heroArtwork}
+      serviceArtwork={serviceHeroes} backend={getBackend()} />
+  </SiteLayout>
 ) : route.page?.type === "about" ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>
     <AboutPage brand="infinity" page={route.page} artwork={heroArtwork} supportArtwork={serviceHeroes.software}
+      secondaryArtwork={serviceHeroes["digital-marketing"]}
       quote={route.directoryQuote} quoteHeading={labels.homeContact} />
   </SiteLayout>
 ) : service ? (

@@ -94,7 +94,7 @@ const previews = Array.from(new Map(
       {content.goal && <p class={styles.lead}>{content.goal}</p>}
       <div class={styles.actions}>
         {capabilities.length > 0 && <a class={styles.button} href="#capabilities">{messages.exploreCapabilities} <span aria-hidden="true">↓</span></a>}
-        <a class={styles.plain} href={quotePath}>{brand === "automex" ? "Discuss a project" : messages.discussProject} <span class={styles.directionalArrow} aria-hidden="true">↗</span></a>
+        <a class={styles.plain} data-quote-trigger href={quotePath}>{brand === "automex" ? "Discuss a project" : messages.discussProject} <span class={styles.directionalArrow} aria-hidden="true">↗</span></a>
       </div>
     </div>
     <ShowcaseStage still={still} hero={hero} messages={messages} videoLabel={marketing ? "Play campaign film" : undefined} />

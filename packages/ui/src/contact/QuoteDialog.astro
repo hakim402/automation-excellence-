@@ -1,0 +1,49 @@
+---
+import type { Brand, Locale, Path } from "@automation-excellence/api-contract/content";
+import { contactCopy } from "./copy";
+import styles from "./QuoteDialog.module.css";
+interface Props { locale: Locale; brand: Brand; logo: string; source: Path; quoteLabel: string; detailTitle?: string }
+const { locale, brand, logo, source, quoteLabel, detailTitle } = Astro.props;
+const t = contactCopy[locale];
+const contactFields = [
+  { name:"name", label:t.name, type:"text", auto:"name", max:120, required:true },
+  { name:"email", label:t.email, type:"email", auto:"email", max:254, required:true },
+  { name:"company", label:t.company, type:"text", auto:"organization", max:160, required:false },
+  { name:"phone", label:t.phone, type:"tel", auto:"tel", max:60, required:false },
+];
+---
+<dialog id="quote" class={styles.dialog} aria-labelledby="quote-title" data-source={source} data-detail-title={detailTitle} data-copy={JSON.stringify(t)} data-label={quoteLabel}>
+  <div class={styles.bar}><img src={logo} alt={brand === "automex" ? "Automex" : "Infinity"} /><button type="button" data-close aria-label={t.close}>×</button></div>
+  <div class={styles.body}>
+    <form method="dialog" id="quote-request" novalidate>
+      <h2 id="quote-title" tabindex="-1">{quoteLabel}</h2>
+      <p>{t.intro}</p>
+      <p role="status" data-status hidden></p>
+      <button type="button" data-retry hidden>{t.retry}</button>
+      <fieldset><legend>{t.project}</legend><div class={styles.grid}>
+        {brand === "automex" ? <label>{t.country}<select name="countryCode" required aria-describedby="quote-location-error"><option value="">{t.select}</option></select>
+          <small data-error="location" id="quote-location-error"></small></label> : <>
+          <small class={styles.wide}>{t.locationHelp}</small>
+          <label>{t.province}<input name="province" maxlength="100" aria-describedby="quote-location-error" /><small data-error="location" id="quote-location-error"></small></label>
+          <label>{t.city}<input name="city" maxlength="100" aria-describedby="quote-location-error" /></label>
+        </>}
+        <label><span>{t.service} <small>({t.optional})</small></span><select name="serviceKey" aria-describedby="quote-service-error"><option value="">{t.select}</option></select><small id="quote-service-error" data-error="serviceKey"></small></label>
+        <label data-capability hidden><span>{t.capability} <small>({t.optional})</small></span><select name="capabilityRef" aria-describedby="quote-cap-error"><option value="">{t.select}</option></select><small id="quote-cap-error" data-error="capabilityRef"></small></label>
+        <label class={styles.wide}>{t.description}<textarea name="description" rows="3" maxlength="6000" required aria-describedby="quote-description-error"></textarea><small data-error="description" id="quote-description-error"></small></label>
+      </div></fieldset>
+      <fieldset><legend>{t.details}</legend><div class={styles.grid}>
+        {contactFields.map(f => <label><span>{f.label} {!f.required && <small>({t.optional})</small>}</span>
+          <input name={f.name} type={f.type} autocomplete={f.auto} maxlength={f.max} required={f.required} dir={["email","tel"].includes(f.type) ? "ltr" : "auto"} aria-describedby={`quote-${f.name}-error`}/>
+          <small data-error={f.name} id={`quote-${f.name}-error`}></small></label>)}
+      </div></fieldset>
+      <div class={styles.actions}><button class={styles.primary} type="submit">{quoteLabel}</button><a href={`/${locale}/privacy/`}>{t.privacy}</a></div>
+      <p role="status" data-result hidden></p>
+    </form>
+    <div data-confirm hidden><h2 tabindex="-1" id="quote-received">{t.thanks}</h2><p>{t.received}</p><button class={styles.primary} type="button" data-close>{t.close}</button></div>
+  </div>
+</dialog>
+<script>
+  import { setupQuote } from "./quote-dialog";
+  const dialog = document.querySelector<HTMLDialogElement>("#quote");
+  if (dialog) setupQuote(dialog);
+</script>

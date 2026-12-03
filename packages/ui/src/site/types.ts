@@ -25,6 +25,9 @@ export interface InterfaceMessages {
   viewCapability: string;
   notFound: string;
   unavailable: string;
+  notFoundDetail: string;
+  unavailableDetail: string;
+  retryPage: string;
   footerSummary: string;
 }
 
@@ -55,6 +58,7 @@ export interface SiteConfig {
   defaultLocale: Locale;
   labels: Partial<Record<Locale, InterfaceMessages>> & { en: InterfaceMessages };
   logo: string;
+  socialPreview: string;
 }
 
 export type QuoteContent = Extract<Page, { type: "home" }>["content"]["contact"];

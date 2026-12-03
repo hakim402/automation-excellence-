@@ -1,0 +1,18 @@
+---
+import type { Page } from "@automation-excellence/api-contract/content";
+import styles from "./PrivacyPage.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "privacy" }>;
+}
+
+const { page } = Astro.props;
+---
+<article class={styles.notice} aria-labelledby="privacy-title">
+  <header class={styles.header}>
+    <div class={styles.column}>
+      <h1 id="privacy-title">{page.title}</h1>
+    </div>
+  </header>
+  <div class:list={[styles.column, styles.prose]} set:html={page.content.bodyHtml} />
+</article>

@@ -56,7 +56,7 @@ const previews = [
       {content.summary && <p class={styles.lead}>{content.summary}</p>}
       <div class={styles.actions}>
         {demos.length > 0 && <a class={styles.action} href="#work-examples">{messages.exploreExamples} <span aria-hidden="true">↓</span></a>}
-        <a class={demos.length ? styles.textAction : styles.action} href={quotePath}>
+        <a class={demos.length ? styles.textAction : styles.action} data-quote-trigger href={quotePath}>
           {isSeo ? "Discuss SEO" : messages.discussCapability} <span class={styles.directionalArrow} aria-hidden="true">↗</span>
         </a>
       </div>

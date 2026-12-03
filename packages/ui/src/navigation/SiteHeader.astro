@@ -35,7 +35,7 @@ const canOpenMenu = links.length > 0 || (quoteInMobileMenu && quote !== undefine
     )}
     <div class={styles.actions}>
       {alternates.length > 0 && <LanguageSwitcher locale={locale} alternates={alternates} labels={labels} minimal={minimalLanguageSwitcher} />}
-      {quote && <a class:list={[styles.quote, styles.desktopQuote]} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
+      {quote && <a class:list={[styles.quote, styles.desktopQuote]} data-quote-trigger href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>}
       {canOpenMenu && <button type="button" class={styles.menuButton} data-site-disclosure data-open-label={labels.openMenu} data-close-label={labels.closeMenu} aria-expanded="false" aria-controls="site-mobile-panel" aria-label={labels.openMenu}><NavigationIcon name="menu" /></button>}
     </div>
   </div>
@@ -50,7 +50,7 @@ const canOpenMenu = links.length > 0 || (quoteInMobileMenu && quote !== undefine
       </div>}
       {quote && quoteInMobileMenu && (
         <div class={styles.mobileAction}>
-          <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>
+          <a class={styles.quote} data-quote-trigger href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>
         </div>
       )}
     </nav>

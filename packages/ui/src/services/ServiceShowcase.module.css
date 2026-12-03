@@ -479,3 +479,9 @@ a.frame::after {
   .directoryCard[data-layout] { display: flex; grid-column: auto; }
   .directoryCard .cardText { padding: 19px; }
 }
+
+.brandStage { max-inline-size: 960px; }
+.brandStage .frame { inline-size: 54%; }
+@media (max-width: 560px) {
+  .brandStage .frame { inline-size: 61%; }
+}

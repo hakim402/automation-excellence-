@@ -1,0 +1,63 @@
+.notice {
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+
+.column {
+  inline-size: min(var(--site-container), 45rem);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.header {
+  padding-block: clamp(26px, 5vw, 60px);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--color-heading);
+  font: var(--font-weight-heading) clamp(2.25rem, 5vw, 4.25rem)/var(--line-height-heading) var(--font-heading);
+}
+
+.header h1::before {
+  display: block;
+  inline-size: 28px;
+  block-size: 2px;
+  margin-block-end: 14px;
+  background: var(--color-accent);
+  content: "";
+}
+
+.prose {
+  padding-block: clamp(24px, 4vw, 48px) clamp(36px, 6vw, 72px);
+  line-height: 1.7;
+}
+
+.prose :global(p) { margin-block: 0 1em; }
+
+.prose :global(h2),
+.prose :global(h3) {
+  margin-block: 1.35em .35em;
+  color: var(--color-heading);
+  font: var(--font-weight-heading) clamp(1.25rem, 3vw, 1.6rem)/var(--line-height-heading) var(--font-heading);
+}
+
+.prose > :global(:first-child) { margin-block-start: 0; }
+.prose > :global(:last-child) { margin-block-end: 0; }
+
+.prose :global(a) {
+  color: var(--color-link);
+  font-weight: var(--font-weight-action);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.prose :global(a:hover) { color: var(--color-action-hover); }
+
+.prose :global(a:only-child) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

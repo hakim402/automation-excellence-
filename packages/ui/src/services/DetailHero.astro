@@ -30,7 +30,7 @@ const video = media?.kind === "video" ? media : undefined;
         {parent && <a class={styles.back} href={parent.path}><NavigationIcon name="back" />{parent.label}</a>}
         <h1 id="service-heading">{title}</h1>
         {lead && <p>{lead}</p>}
-        <a class:list={[actions.base, actions.primary, styles.quote]} href={`${quote.path}?${quoteQuery}`}>{quote.label}<NavigationIcon name="arrow" /></a>
+        <a class:list={[actions.base, actions.primary, styles.quote]} data-quote-trigger href={`${quote.path}?${quoteQuery}`}>{quote.label}<NavigationIcon name="arrow" /></a>
       </div>
       {!media && artwork && (
         <Image class={styles.artwork} src={artwork} alt="" widths={[320, 560, 880]} sizes="(width < 768px) min(80vw, 380px), min(43vw, 560px)" format="webp" loading="eager" />
