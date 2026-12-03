@@ -7,11 +7,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from wagtail.models import Revision
 
-from brands.admin_views import workspace_context
+from workspace.context import workspace_context
 from brands.registry import LANGUAGES
 
-from .models import ContentPage
-from .previews import issue_grant
+from content.models import ContentPage
+from content.previews import issue_grant
 
 
 @never_cache

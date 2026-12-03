@@ -4,7 +4,7 @@ from PIL import Image
 from wagtail.admin.forms.account import AvatarPreferencesForm
 from wagtail.admin.views.account import AccountView, AvatarSettingsPanel
 
-from .admin_views import workspace_context
+from workspace.context import workspace_context
 
 
 class WorkspaceAvatarForm(AvatarPreferencesForm):

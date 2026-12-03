@@ -2,8 +2,9 @@ from django.urls import path
 from django.views.decorators.cache import never_cache
 from wagtail.admin.auth import require_admin_access
 
-from .account import WorkspaceAccountView, account_avatar
-from .admin_views import home, workspace_access
+from workspace.account import WorkspaceAccountView, account_avatar
+from workspace.dashboard import home
+from workspace.access import workspace_access
 
 urlpatterns = [
     path("", home, name="workspace_home"),

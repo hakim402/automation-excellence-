@@ -1,5 +1,7 @@
-from django import forms
-from django.contrib.auth import get_user_model
+from brands.models import Role
+from brands.permissions import can_manage_inquiries, eligible_inquiry_users, require_owner
+from brands.registry import LANGUAGES, SITES
+from content.catalog import ServiceKey
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -7,32 +9,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
+from inquiries.admin_ui.forms import AssignmentForm, NoteForm
+from inquiries.models import Inquiry, InquiryEvent, NotificationJob
+from inquiries.workflow import add_note, delete_inquiry, requeue, update_inquiry
 from wagtail.admin import messages
-
-from brands.admin_views import listing_brand, workspace_context, workspace_section_unavailable
-from brands.list_ui import choice_filter
-from brands.models import Role
-from brands.permissions import can_manage_inquiries, eligible_inquiry_users, require_owner
-from brands.registry import LANGUAGES, SITES
-from content.catalog import ServiceKey
-
-from .models import Inquiry, InquiryEvent, NotificationJob
-from .workflow import add_note, delete_inquiry, requeue, update_inquiry
-
-
-class AssignmentForm(forms.Form):
-    assignee = forms.ModelChoiceField(label="Assigned to", queryset=get_user_model().objects.none(), required=False, empty_label="Unassigned")
-    status = forms.ChoiceField(choices=Inquiry.Status.choices)
-
-    def __init__(self, *args, inquiry, **kwargs):
-        super().__init__(*args, label_suffix="", initial={"status": inquiry.status, "assignee": inquiry.assignee_id}, **kwargs)
-        users = eligible_inquiry_users(inquiry.brand_id).order_by("first_name", "last_name", "username")
-        self.fields["assignee"].queryset = users
-        self.fields["assignee"].label_from_instance = lambda user: user.get_full_name() or user.username
-
-
-class NoteForm(forms.Form):
-    note = forms.CharField(max_length=2000, widget=forms.Textarea(attrs={"rows": 3, "dir": "auto"}))
+from workspace.context import listing_brand, workspace_context, workspace_section_unavailable
+from workspace.lists import choice_filter
 
 
 def permitted_inquiry_brands(context):

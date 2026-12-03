@@ -1,22 +1,32 @@
-from django import forms
-from django.urls import reverse
-
 from brands.registry import LANGUAGES
-
-from .admin_rich_text import WorkspaceBodyField, WorkspaceDraftail
-from .catalog import ServiceKey
-from .media import GALLERY_SLOTS, MEDIA_SLOTS
-from .models import (
-    HOME_SECTIONS, PARENT_KIND, BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind,
-    VARIABLE_SLUGS, validate_rich_text_links,
+from content.admin_ui.forms.editorial import EditorialForm
+from content.admin_ui.rich_text import WorkspaceBodyField, WorkspaceDraftail
+from content.admin_ui.widgets import CreationSelect, DemoChoiceSelect, MediaChoiceSelect
+from content.catalog import ServiceKey
+from content.media import GALLERY_SLOTS, MEDIA_SLOTS
+from content.models import (
+    ContentPage,
+    Demo,
+    HOME_SECTIONS,
+    MediaAsset,
+    PARENT_KIND,
+    PageKind,
+    VARIABLE_SLUGS,
+    validate_rich_text_links,
 )
-from .pages import ordered_capabilities, ordered_services
+from content.pages import ordered_capabilities, ordered_services
+from django import forms
+
 
 SECTIONS = {"hero": "Hero", "services": "Services", "featuredWork": "Featured work", "contact": "Contact"}
+
+
 SLOTS = {
     **SECTIONS, "featuredVideo": "Featured video", "servicePreview": "Media on the parent service",
     "demos": "Work demos", "cover": "Cover image", "media": "Case study media",
 }
+
+
 PLACEMENT_HELP = {
     (PageKind.HOME, "hero"): "Choose a published Work Demo with an image or video. Leave blank to use the brand artwork.",
     (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
@@ -25,42 +35,9 @@ PLACEMENT_HELP = {
     (PageKind.CAPABILITY, "servicePreview"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset or the capability hero.",
     (PageKind.CAPABILITY, "demos"): "Choose the examples to show in the gallery on the capability detail page.",
 }
+
+
 PAGE_EDITOR_HEADINGS = {PageKind.SERVICE: "Service overview", PageKind.CAPABILITY: "Capability details", PageKind.CASE_STUDY: "Case study details"}
-
-
-class MediaChoiceSelect(forms.Select):
-    def __init__(self, attrs=None, *, previews=None, records=None):
-        super().__init__(attrs)
-        self.previews = previews or {}
-        self.records = records or {}
-
-    def create_option(self, *args, **kwargs):
-        option = super().create_option(*args, **kwargs)
-        value = option["value"]
-        instance = getattr(value, "instance", None) or self.records.get(value)
-        asset = instance if isinstance(instance, MediaAsset) else None
-        if isinstance(instance, Demo):
-            option["attrs"].update({"data-caption": instance.caption,
-                                    "data-demo-url": reverse("workspace_editor", args=["demo", instance.pk])})
-            asset = self.previews.get(instance.pk)
-        if asset:
-            option["attrs"].update({"data-kind": asset.kind, "data-preview": reverse("workspace_asset", args=[asset.pk])})
-        return option
-
-
-class DemoChoiceSelect(MediaChoiceSelect, forms.SelectMultiple):
-    pass
-
-
-class CreationSelect(forms.Select):
-    def __init__(self, attrs, option_data):
-        super().__init__(attrs)
-        self.option_data = option_data
-
-    def create_option(self, *args, **kwargs):
-        option = super().create_option(*args, **kwargs)
-        option["attrs"].update(self.option_data.get(str(option["value"]), {}))
-        return option
 
 
 class CreatePageForm(forms.Form):
@@ -195,37 +172,6 @@ class CreatePageForm(forms.Form):
         ):
             self.add_error("translation", "Choose a translation source with the same parent, page type, and service.")
         return data
-
-
-class EditorialForm(forms.Form):
-    revision = forms.IntegerField(required=False, min_value=1, widget=forms.HiddenInput)
-
-    def __init__(self, *args, record, draft, **kwargs):
-        self.record = record
-        self.draft = draft
-        self.simple_fields = []
-        self.groups = []
-        super().__init__(*args, initial={"revision": record.latest_revision_id}, **kwargs)
-        self.label_suffix = ""
-        self.setup()
-
-    def field(self, name, field, initial=None):
-        self.fields[name] = field
-        self.initial[name] = initial
-        return self[name]
-
-    def simple(self, name, field):
-        self.simple_fields.append(name)
-        self.field(name, field, getattr(self.draft, name))
-
-    def changes(self):
-        return {name: self.cleaned_data[name] for name in self.simple_fields}
-
-    def set_copy_direction(self, locale):
-        if locale != "en":
-            for name, field in self.fields.items():
-                if isinstance(field.widget, forms.TextInput | forms.Textarea) and name != "slug":
-                    field.widget.attrs["dir"] = "rtl"
 
 
 class PageEditorForm(EditorialForm):
@@ -410,122 +356,3 @@ class PageEditorForm(EditorialForm):
                 if ids:
                     changes["media_slots"][key] = ids
         return changes
-
-
-class SettingsForm(EditorialForm):
-    def setup(self):
-        self.link_fields = {}
-        if isinstance(self.draft, BrandSettings):
-            self.simple("site_name", forms.CharField(max_length=100))
-            self.simple("public_email", forms.EmailField(required=False))
-            self.simple("public_phone", forms.CharField(required=False, max_length=50))
-            images = MediaAsset.objects.filter(brand_id=self.draft.brand_id, kind=MediaAsset.Kind.IMAGE)
-            logo = self.field("logo", forms.ModelChoiceField(queryset=images, required=False,
-                              widget=MediaChoiceSelect(attrs={"data-picker": "Images", "data-upload-kinds": "image"})), self.draft.logo_asset_id)
-            self.groups.append(("Public site details", [self[name] for name in self.simple_fields]))
-            self.groups.append(("Brand assets", [logo]))
-        elif isinstance(self.draft, LocaleSettings):
-            self.simple("seo_title", forms.CharField(required=False, max_length=120))
-            self.simple("seo_description", forms.CharField(required=False, max_length=240))
-            self.groups.append(("Search defaults", [self[name] for name in self.simple_fields]))
-            choices = ContentPage.objects.filter(
-                brand_id=self.draft.brand_id, locale_id=self.draft.branch.page.locale_id,
-            ).order_by("title")
-            for name, heading in (("header_links", "Header navigation"), ("footer_links", "Footer navigation")):
-                current = getattr(self.draft, name)
-                fields = []
-                indexes = range(min(16, len(current) + 2))
-                self.link_fields[name] = list(indexes)
-                for index in indexes:
-                    initial = current[index] if index < len(current) else {}
-                    fields.extend([
-                        self.field(f"{name}_{index}_label", forms.CharField(required=False, label=f"Link {index + 1} label"),
-                                   initial.get("label")),
-                        self.field(f"{name}_{index}_page", forms.ModelChoiceField(queryset=choices, required=False,
-                                   label=f"Link {index + 1} destination"), initial.get("pageId")),
-                    ])
-                self.groups.append((heading, fields))
-            self.set_copy_direction(self.draft.branch.page.locale.language_code)
-
-    def clean(self):
-        data = super().clean()
-        for name, indexes in self.link_fields.items():
-            for index in indexes:
-                label = f"{name}_{index}_label"
-                if bool(data.get(label)) != bool(data.get(f"{name}_{index}_page")):
-                    self.add_error(label, "Set both the link label and its destination.")
-        return data
-
-    def changes(self):
-        changes = super().changes()
-        if isinstance(self.draft, BrandSettings):
-            logo = self.cleaned_data["logo"]
-            changes["logo_asset_id"] = logo.pk if logo else None
-        else:
-            for name, indexes in self.link_fields.items():
-                changes[name] = [
-                    {"label": self.cleaned_data[f"{name}_{index}_label"], "pageId": page.pk}
-                    for index in indexes if (page := self.cleaned_data[f"{name}_{index}_page"])
-                ]
-        return changes
-
-
-class DemoForm(EditorialForm):
-    def setup(self):
-        self.simple("title", forms.CharField(max_length=180))
-        self.simple("caption", forms.CharField(required=False, max_length=220))
-        self.simple("description", forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3})))
-        self.simple("origin", forms.ChoiceField(choices=Demo.Origin.choices))
-        self.simple("approval_reference", forms.CharField(required=False, max_length=220))
-        self.groups.append(("Demo details and permission", [self[name] for name in self.simple_fields]))
-        media = MediaAsset.objects.filter(brand_id=self.draft.brand_id).order_by("title")
-        self.media_count = min(16, len(self.draft.media_items) + 1)
-        for index in range(self.media_count):
-            original = self.draft.media_items[index] if index < len(self.draft.media_items) else {}
-            prefix = f"asset_{index}"
-            fields = [
-                self.field(prefix, forms.ModelChoiceField(queryset=media.exclude(kind=MediaAsset.Kind.CAPTIONS),
-                           required=False, label="Media asset", widget=MediaChoiceSelect(attrs={"data-picker": "Media files", "data-upload-kinds": "image video"})), original.get("assetId")),
-                self.field(f"{prefix}_alt", forms.CharField(required=False, label="Image alternative text"), original.get("alt")),
-                self.field(f"{prefix}_decorative", forms.BooleanField(required=False, label="Decorative image"), original.get("decorative")),
-                self.field(f"{prefix}_poster", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.IMAGE),
-                           required=False, label="Video poster", widget=MediaChoiceSelect(attrs={"data-picker": "Images", "data-upload-kinds": "image"})), original.get("posterId")),
-                self.field(f"{prefix}_speech", forms.BooleanField(required=False, label="Video contains speech"), original.get("speech")),
-            ]
-            selected = {track["locale"]: track["assetId"] for track in original.get("tracks", [])}
-            for code, display in LANGUAGES.items():
-                fields.append(self.field(
-                    f"{prefix}_{code}", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.CAPTIONS), required=False,
-                                                               label=f"{display} captions", widget=MediaChoiceSelect(attrs={
-                                                                   "data-picker": "Captions", "data-upload-kinds": "captions",
-                                                               })), selected.get(code),
-                ))
-            self.groups.append((f"Media {index + 1}", fields))
-        self.set_copy_direction(self.draft.locale_code)
-
-    def changes(self):
-        changes = super().changes()
-        changes["media_items"] = []
-        data = self.cleaned_data
-        for index in range(self.media_count):
-            prefix = f"asset_{index}"
-            asset = data[prefix]
-            if not asset:
-                continue
-            poster = data[f"{prefix}_poster"]
-            item = {"assetId": asset.pk, "alt": data[f"{prefix}_alt"], "decorative": data[f"{prefix}_decorative"]}
-            if asset.kind == MediaAsset.Kind.VIDEO:
-                item.update(posterId=poster.pk if poster else None, speech=data[f"{prefix}_speech"], tracks=[
-                    {"assetId": track.pk, "locale": code, "label": name}
-                    for code, name in LANGUAGES.items() if (track := data[f"{prefix}_{code}"])
-                ])
-            changes["media_items"].append(item)
-        return changes
-
-
-class MediaTitleForm(forms.Form):
-    title = forms.CharField(max_length=180)
-
-
-class UploadForm(MediaTitleForm):
-    file = forms.FileField(help_text="JPEG, PNG, WebP, MP4, or WebVTT")

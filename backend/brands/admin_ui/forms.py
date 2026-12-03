@@ -2,8 +2,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
-from .models import Role
-from .registry import SITES
+from brands.models import Role
+from brands.registry import SITES
 
 
 class StaffForm(forms.Form):

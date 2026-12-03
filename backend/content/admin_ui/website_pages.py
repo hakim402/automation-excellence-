@@ -2,9 +2,9 @@ from django.urls import reverse
 
 from brands.registry import LANGUAGES, SITES
 
-from .editorial_lists import editorial_value, live_note, page_state, with_editorial_revision
-from .models import VARIABLE_SLUGS, ContentPage, PageKind
-from .pages import live_pages
+from content.admin_ui.editorial_lists import editorial_value, live_note, page_state, with_editorial_revision
+from content.models import VARIABLE_SLUGS, ContentPage, PageKind
+from content.pages import live_pages
 
 
 def translation_create_url(page, locale):

@@ -2,20 +2,24 @@ from django.urls import path, reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 
-from . import admin_views
+from brands.admin_ui.staff import staff_edit, staff_list
+from content.admin_ui.views.settings import brand_details
+from workspace.access import workspace_access
+from workspace.dashboard import dashboard_records
+from workspace.switching import select_brand
 
 
 @hooks.register("register_admin_urls")
 def workspace_urls():
     return [
-        path(route, admin_views.workspace_access(view), name=name)
+        path(route, workspace_access(view), name=name)
         for route, view, name in (
-            ("workspace/dashboard/<slug:listing>/", admin_views.dashboard_records, "workspace_dashboard_records"),
-            ("workspace/select/", admin_views.select_brand, "workspace_select_brand"),
-            ("workspace/brands/<slug:code>/", admin_views.brand_details, "workspace_brand_details"),
-            ("workspace/staff/", admin_views.staff_list, "workspace_staff_list"),
-            ("workspace/staff/add/", admin_views.staff_edit, "workspace_staff_add"),
-            ("workspace/staff/<int:account_id>/", admin_views.staff_edit, "workspace_staff_edit"),
+            ("workspace/dashboard/<slug:listing>/", dashboard_records, "workspace_dashboard_records"),
+            ("workspace/select/", select_brand, "workspace_select_brand"),
+            ("workspace/brands/<slug:code>/", brand_details, "workspace_brand_details"),
+            ("workspace/staff/", staff_list, "workspace_staff_list"),
+            ("workspace/staff/add/", staff_edit, "workspace_staff_add"),
+            ("workspace/staff/<int:account_id>/", staff_edit, "workspace_staff_edit"),
         )
     ]
 

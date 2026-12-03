@@ -6,9 +6,9 @@ from django.urls import reverse
 
 from brands.registry import LANGUAGES, SITES
 
-from .catalog import ServiceKey
-from .models import ContentPage, MediaAsset, PageKind, ReviewEvent
-from .pages import ordered_services
+from content.catalog import ServiceKey
+from content.models import ContentPage, MediaAsset, PageKind, ReviewEvent
+from content.pages import ordered_services
 
 
 def with_editorial_revision(query):

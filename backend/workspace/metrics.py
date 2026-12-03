@@ -11,8 +11,8 @@ from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, Rev
 from content.pages import live_pages
 from inquiries.models import Inquiry, NotificationJob
 
-from .models import Brand, Role
-from .registry import LANGUAGES, SITES
+from brands.models import Brand, Role
+from brands.registry import LANGUAGES, SITES
 
 EDITORIAL_MODELS = {ContentPage: "page", Demo: "demo", BrandSettings: "identity", LocaleSettings: "locale"}
 
