@@ -353,7 +353,7 @@ class PageEditorForm(EditorialForm):
             coerce=records.__getitem__, empty_value=None, required=False, label=label,
             help_text=f"{PLACEMENT_HELP[(PageKind.SERVICE, slot)]} Saving an uploaded video creates a Work Demo draft. "
                       "Add a caption and publish the demo before publishing the service.",
-            widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos"}, previews=previews, records=records),
+            widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos", "data-upload-kinds": "video", "data-upload-prefix": "video:"}, previews=previews, records=records),
         )
 
     def video_uploads(self):
@@ -417,7 +417,7 @@ class SettingsForm(EditorialForm):
             self.simple("public_phone", forms.CharField(required=False, max_length=50))
             images = MediaAsset.objects.filter(brand_id=self.draft.brand_id, kind=MediaAsset.Kind.IMAGE)
             logo = self.field("logo", forms.ModelChoiceField(queryset=images, required=False,
-                              widget=MediaChoiceSelect(attrs={"data-picker": "Images"})), self.draft.logo_asset_id)
+                              widget=MediaChoiceSelect(attrs={"data-picker": "Images", "data-upload-kinds": "image"})), self.draft.logo_asset_id)
             self.groups.append(("Public site details", [self[name] for name in self.simple_fields]))
             self.groups.append(("Brand assets", [logo]))
         elif isinstance(self.draft, LocaleSettings):
@@ -481,18 +481,20 @@ class DemoForm(EditorialForm):
             prefix = f"asset_{index}"
             fields = [
                 self.field(prefix, forms.ModelChoiceField(queryset=media.exclude(kind=MediaAsset.Kind.CAPTIONS),
-                           required=False, label="Media asset", widget=MediaChoiceSelect(attrs={"data-picker": "Media files"})), original.get("assetId")),
+                           required=False, label="Media asset", widget=MediaChoiceSelect(attrs={"data-picker": "Media files", "data-upload-kinds": "image video"})), original.get("assetId")),
                 self.field(f"{prefix}_alt", forms.CharField(required=False, label="Image alternative text"), original.get("alt")),
                 self.field(f"{prefix}_decorative", forms.BooleanField(required=False, label="Decorative image"), original.get("decorative")),
                 self.field(f"{prefix}_poster", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.IMAGE),
-                           required=False, label="Video poster", widget=MediaChoiceSelect(attrs={"data-picker": "Images"})), original.get("posterId")),
+                           required=False, label="Video poster", widget=MediaChoiceSelect(attrs={"data-picker": "Images", "data-upload-kinds": "image"})), original.get("posterId")),
                 self.field(f"{prefix}_speech", forms.BooleanField(required=False, label="Video contains speech"), original.get("speech")),
             ]
             selected = {track["locale"]: track["assetId"] for track in original.get("tracks", [])}
             for code, display in LANGUAGES.items():
                 fields.append(self.field(
                     f"{prefix}_{code}", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.CAPTIONS), required=False,
-                                                               label=f"{display} captions"), selected.get(code),
+                                                               label=f"{display} captions", widget=MediaChoiceSelect(attrs={
+                                                                   "data-picker": "Captions", "data-upload-kinds": "captions",
+                                                               })), selected.get(code),
                 ))
             self.groups.append((f"Media {index + 1}", fields))
         self.set_copy_direction(self.draft.locale_code)

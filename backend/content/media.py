@@ -38,7 +38,7 @@ def valid_id(value):
     return type(value) is int and 0 < value <= 2**63 - 1
 
 
-def create_asset(actor, brand, title, upload):
+def create_asset(actor, brand, title, upload, *, kinds=None):
     if not can_edit(actor, brand.pk):
         raise PermissionDenied
     if not title.strip() or len(title) > 180:
@@ -77,6 +77,8 @@ def create_asset(actor, brand, title, upload):
         except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as error:
             raise ValidationError("Upload a valid image, MP4 video, or WebVTT caption track.") from error
 
+    if kinds is not None and asset.kind not in kinds:
+        raise ValidationError("This media type is not allowed in this field.")
     upload.seek(0)
     try:
         with transaction.atomic():

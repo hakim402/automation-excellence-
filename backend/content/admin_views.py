@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import OperationalError, transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -348,6 +348,28 @@ def add_record(request, kind, code, locale=None):
         "return_url": reverse("workspace_records", args=[listing], query={"brand": brand.pk}),
         "submit_label": submit_label, "creation_kind": kind, "workspace_nav_listing": listing,
     })
+
+
+@never_cache
+@require_POST
+def upload_asset(request, code):
+    if not can_edit(request.user, code):
+        raise PermissionDenied
+    brand = get_object_or_404(Brand, pk=code)
+    form = UploadForm(request.POST, request.FILES)
+    kinds = set(request.POST.get("kinds", "").split())
+    if not kinds or not kinds.issubset(MediaAsset.Kind.values):
+        return JsonResponse({"error": "Choose an allowed media type."}, status=400)
+    if not form.is_valid():
+        return JsonResponse({"error": " ".join(error for errors in form.errors.values() for error in errors)}, status=400)
+    try:
+        asset = create_asset(request.user, brand, form.cleaned_data["title"], form.cleaned_data["file"], kinds=kinds)
+    except ValidationError as error:
+        return JsonResponse({"error": " ".join(error.messages)}, status=400)
+    return JsonResponse({
+        "id": asset.pk, "title": asset.title, "kind": asset.kind,
+        "preview": reverse("workspace_asset", args=[asset.pk]),
+    }, status=201)
 
 
 def edit_record(request, kind, obj, form_type, heading):

@@ -4,6 +4,11 @@ if (picker?.showModal) {
     const search = picker.querySelector("#picker-search");
     const choices = picker.querySelector("[data-picker-choices]");
     const preview = picker.querySelector("[data-picker-preview]");
+    const upload = picker.querySelector("[data-picker-upload]");
+    const uploadForm = upload.querySelector("form");
+    const uploadStatus = upload.querySelector("[data-upload-status]");
+    const formats = { image: ".jpg,.jpeg,.png,.webp", video: ".mp4", captions: ".vtt" };
+    let uploading = false;
     let select;
     let selected;
     let active;
@@ -104,6 +109,12 @@ if (picker?.showModal) {
             picker.returnValue = "";
             picker.querySelector("[data-picker-placement]").textContent = field.labels[0]?.textContent.trim() ?? field.dataset.picker;
             search.value = "";
+            const kinds = (field.dataset.uploadKinds || "").split(" ").filter(Boolean);
+            upload.hidden = !kinds.length;
+            upload.open = false;
+            uploadForm.reset();
+            uploadForm.elements.file.accept = kinds.map(kind => formats[kind]).join(",");
+            uploadStatus.textContent = "";
             renderChoices();
             renderPreview();
             picker.showModal();
@@ -111,6 +122,49 @@ if (picker?.showModal) {
         });
         field.after(opener);
     }
+    uploadForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (uploading) return;
+        const field = select;
+        const payload = new FormData(uploadForm);
+        payload.set("kinds", field.dataset.uploadKinds);
+        const button = event.submitter;
+        uploading = true;
+        button.disabled = true;
+        uploadStatus.textContent = "Uploading…";
+        try {
+            const response = await fetch(uploadForm.action, {method: "POST", body: payload});
+            const asset = await response.json();
+            if (!response.ok) throw new Error(asset.error || "Upload failed.");
+            for (const candidate of document.querySelectorAll("select[data-upload-kinds]")) {
+                if (!candidate.dataset.uploadKinds.split(" ").includes(asset.kind)) continue;
+                const value = (candidate.dataset.uploadPrefix || "") + asset.id;
+                const option = new Option(asset.title, value);
+                option.dataset.kind = asset.kind;
+                option.dataset.preview = asset.preview;
+                candidate.add(option);
+                if (candidate === field) {
+                    active = option;
+                    if (!field.multiple) selected.clear();
+                    selected.add(value);
+                }
+            }
+            uploadForm.reset();
+            search.value = "";
+            renderChoices();
+            renderPreview();
+            uploadStatus.textContent = "Uploaded. Use selection to attach it to this record.";
+        } catch (error) {
+            uploadStatus.textContent = error.message;
+        } finally {
+            button.disabled = false;
+            uploading = false;
+        }
+    });
+    picker.addEventListener("cancel", event => { if (uploading) event.preventDefault(); });
+    picker.querySelector('form[method="dialog"]').addEventListener("submit", event => {
+        if (uploading) event.preventDefault();
+    });
     search.addEventListener("input", renderChoices);
     picker.addEventListener("close", () => {
         clearPreview();

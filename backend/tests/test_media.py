@@ -16,7 +16,7 @@ from brands.models import Brand, Role
 from brands.staff import save_staff
 from content.catalog import ServiceKey
 from content.media import create_asset, page_media
-from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, PageKind, PreviewGrant
+from content.models import BrandSettings, ContentPage, Demo, LocaleSettings, MediaAsset, PageKind, PreviewGrant
 from content.pages import create_page
 from content.publishing import save_draft, unpublish
 
@@ -92,6 +92,28 @@ class PrivateMediaTests(TestCase):
         publish(page, self.owner)
         page.refresh_from_db()
         return page_media(page)[0][slot][0]["media"][0]
+
+    def test_editor_upload_dialog_reuses_scoped_asset_validation(self):
+        editor = save_staff(actor=self.owner, account=None, assignments={("infinity", Role.EDITOR)}, data={
+            "email": "dialog-editor@example.test", "first_name": "Media", "last_name": "Editor",
+            "is_active": True, "temporary_password": "dialog-editor-fixture-password",
+        })
+        self.client.force_login(editor)
+
+        def upload(brand, kinds):
+            return self.client.post(reverse("workspace_upload_asset", args=[brand]), {
+                "title": "Dialog video", "kinds": kinds,
+                "file": SimpleUploadedFile("dialog.mp4", DEMO_VIDEO.read_bytes()),
+            })
+
+        self.assertEqual(upload("automex", "video").status_code, 403)
+        self.assertEqual(upload("infinity", "image").status_code, 400)
+        self.assertFalse(MediaAsset.objects.filter(title="Dialog video").exists())
+        response = upload("infinity", "video")
+        self.assertEqual(response.status_code, 201)
+        asset = MediaAsset.objects.get(pk=response.json()["id"])
+        self.assertEqual((asset.brand_id, asset.kind), ("infinity", MediaAsset.Kind.VIDEO))
+        self.assertEqual(response.json()["preview"], reverse("workspace_asset", args=[asset.pk]))
 
     def test_edit_media_title_is_scoped_and_preserves_the_published_photo(self):
         editor = save_staff(actor=self.owner, account=None, assignments={("infinity", Role.EDITOR)}, data={

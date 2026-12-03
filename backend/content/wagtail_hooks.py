@@ -17,6 +17,7 @@ def editorial_urls():
         ("workspace/edit/<slug:kind>/<int:record_id>/", admin_views.editor, "workspace_editor"),
         ("workspace/edit/<slug:kind>/<int:record_id>/<slug:action>/", admin_views.editorial_action, "workspace_editorial_action"),
         ("workspace/delete/<slug:kind>/<int:record_id>/", admin_views.editorial_delete, "workspace_editorial_delete"),
+        ("workspace/assets/upload/<slug:code>/", admin_views.upload_asset, "workspace_upload_asset"),
         ("workspace/assets/<int:record_id>/", admin_views.asset, "workspace_asset"),
         ("workspace/assets/<int:record_id>/edit/", admin_views.edit_asset, "workspace_edit_asset"),
         ("workspace/settings/<slug:code>/", admin_views.public_settings, "workspace_public_settings"),
