@@ -3,18 +3,18 @@ import type { ImageMetadata } from "astro";
 import type { Page } from "@automation-excellence/api-contract/content";
 import QuotePanel from "../contact/QuotePanel.astro";
 import { scopedPath } from "../site/routing";
-import type { DetailMessages, QuoteContent } from "../site/types";
-import ShowcaseCard from "./ShowcaseCard.astro";
-import ShowcasePreview from "./ShowcasePreview.astro";
+import type { SiteMessages, QuoteContent } from "../site/types";
+import ShowcaseCard from "./showcase/ShowcaseCard.astro";
+import ShowcasePreview from "./showcase/ShowcasePreview.astro";
 import { loadServiceCards, type ServiceCardAssets } from "./service-cards";
-import { showcaseLayout } from "./showcase-layout";
-import shared from "./ServiceShowcase.module.css";
+import { showcaseLayout } from "./showcase/showcase-layout";
+import shared from "./showcase/Showcase.module.css";
 import styles from "./ServicesDirectory.module.css";
 
 interface Props extends ServiceCardAssets {
   page: Extract<Page, { type: "services" }>;
   artwork: ImageMetadata;
-  labels: DetailMessages;
+  labels: SiteMessages;
   quote?: QuoteContent;
 }
 

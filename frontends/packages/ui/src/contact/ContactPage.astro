@@ -8,8 +8,8 @@ import { parseFragment, serializeOuter } from "parse5";
 import type { SiteConfig } from "../site/types";
 import { contactCopy } from "./copy";
 import { quoteServices, quoteCapabilities } from "./inquiry-server";
-import BrandArtworkStage from "../services/BrandArtworkStage.astro";
-import showcase from "../services/ServiceShowcase.module.css";
+import BrandArtworkStage from "../services/showcase/BrandArtworkStage.astro";
+import showcase from "../services/showcase/Showcase.module.css";
 import styles from "./Contact.module.css";
 
 interface Props {
@@ -29,7 +29,7 @@ const displayName = locale === "prs" ? "اینفینیتی" : brandName;
 const nodes = parseFragment(page.content.bodyHtml).childNodes;
 const leadIndex = nodes.findIndex(node => node.nodeName === "p");
 const intro = leadIndex < 0 ? "" : serializeOuter(nodes[leadIndex]);
-const guidance = nodes.filter((_, i) => i !== leadIndex).map(serializeOuter).join("").trim();
+const guidance = nodes.filter((_, i) => i !== leadIndex).map(node => serializeOuter(node)).join("").trim();
 let services: Awaited<ReturnType<typeof quoteServices>> = [];
 let seo: Awaited<ReturnType<typeof quoteCapabilities>>[number] | undefined;
 try {

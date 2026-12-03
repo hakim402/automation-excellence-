@@ -2,7 +2,17 @@
 
 Automex and Infinity are independently deployable Astro server apps with separate brands and a shared Django/Wagtail backend. The app workspaces are in `apps/automex/` and `apps/infinity/`. They use one npm lockfile. Run workspace commands from `frontends/` with Node.js 24 (`.nvmrc`). From the repository root, use `npm --prefix frontends` with the same commands.
 
-The fonts, styles, and artwork required to build both apps are in the [shared UI assets](packages/ui/src/assets/).
+## Source layout
+
+| Path | What belongs there |
+| --- | --- |
+| `apps/<brand>/src/pages/` | Astro file routes. Each entry binds its brand to shared renderers or HTTP handlers. |
+| `apps/<brand>/src/brand/` | Brand configuration, localized text, theme styles, logos, and Home, service, and video artwork. |
+| [`config/`](config/) | Common Astro server, runtime environment, and preview-session configuration. |
+| [`packages/ui/src/site/`](packages/ui/src/site/) | Shared page selection, header and footer layout, locale routing, SEO, and preview flow. |
+| [`packages/ui/src/server/`](packages/ui/src/server/) | Shared route handlers and the server-only Django client. |
+| [`packages/ui/src/`](packages/ui/src/) | UI grouped by feature. Services separates detail pages from reusable showcase cards and stages. Shared media tools live in `media/`, project artwork in `work/artwork/`, and shared font files in `assets/fonts/`. |
+| [`packages/api-contract/`](packages/api-contract/) | Django API types, transport, and response fixtures. |
 
 | App | npm workspace | Local address | Locales and root redirect | Canonical origin |
 | --- | --- | --- | --- | --- |
@@ -63,5 +73,5 @@ HOST=127.0.0.1 PORT=4321 npm run start -w @automation-excellence/automex
 
 ## Working on the frontends
 
-- Use each app’s `src/pages/`, `src/i18n/`, and `src/server/api.ts` for brand routing, locales, and server configuration. Put reusable UI in [packages/ui](packages/ui/) and API types and fixtures in [packages/api-contract](packages/api-contract/).
+- For a page type change, start in [ContentPage.astro](packages/ui/src/site/ContentPage.astro), then edit the component for that feature. Put typography and artwork specific to one brand in that app’s `src/brand/`.
 - Run `npm run check` and `npm run build` from `frontends/`. For shared layout or navigation changes, check desktop and mobile layouts, keyboard navigation, and English LTR plus Dari and Pashto RTL. For CMS integration, use published records and verify that browser requests stay on the frontend origin.

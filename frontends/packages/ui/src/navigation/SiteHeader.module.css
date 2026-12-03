@@ -1,39 +1,5 @@
 .header { --header-link-active: var(--color-action); position: relative; z-index: 2; border-block-end: 1px solid var(--color-border); background: var(--color-canvas); }
 :global([data-brand="automex"]) .header { border-color: transparent; background: var(--color-surface); }
-.heroHeader {
-  --header-glass: linear-gradient(105deg, #ffffffcc, #f0f7fcc9);
-  --header-panel: #f8fcfff5;
-  --header-panel-current: #dcecf9;
-  --header-link: var(--color-heading);
-  --header-border: var(--color-border);
-  --header-focus: var(--color-focus);
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  border: 0;
-  background: transparent;
-}
-:global([data-brand="automex"]) .heroHeader {
-  --header-glass: linear-gradient(105deg, #07121fdd, #15263bd4);
-  --header-panel: #101e30f5;
-  --header-panel-current: #26364d;
-  --header-link: #f3f6fb;
-  --header-link-active: color-mix(in srgb, var(--color-action) 62%, white);
-  --header-quote: white;
-  --header-border: #ffffff33;
-  --header-focus: white;
-  background: transparent;
-}
-.heroHeader::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--header-glass);
-  backdrop-filter: blur(20px);
-}
-:global([data-brand="automex"]) .heroHeader::before { mask-image: linear-gradient(to bottom, black 55%, transparent); }
-:global([data-brand="infinity"]) .heroHeader .logo img { mix-blend-mode: multiply; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(12px, 1.4vw, 18px); inline-size: var(--site-container); min-block-size: var(--site-header-height); margin-inline: auto; }
 .logo { display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; inline-size: min(100%, 162px); }
 :global([data-brand="infinity"]) .logo { inline-size: min(100%, 181px); }
@@ -47,15 +13,6 @@
 .quote:dir(rtl) { font-size: 18px; }
 :global([data-brand="automex"]) .desktopQuote { background: var(--color-canvas); border-color: var(--color-border); color: var(--color-brand); }
 .quote:hover { background: var(--color-action-hover); }
-:global([data-brand="automex"]) .heroHeader .logo img { filter: brightness(0) invert(1); }
-.heroHeader .desktop a { color: var(--header-link); }
-:global([data-brand]) .heroHeader .desktopQuote {
-  border: 0;
-  color: var(--header-quote, var(--header-link));
-  background: none;
-}
-:global([data-brand]) .heroHeader .desktopQuote:hover { color: var(--header-link-active); }
-.heroHeader :is(a, button):focus-visible { outline-color: var(--header-focus); }
 .menuButton, .mobile { display: none; }
 @media (width < 1024px) {
   .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -70,35 +27,6 @@
   .mobileLinks a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 48px; padding: 8px 12px; border-radius: 8px; color: var(--color-heading); font-size: var(--font-size-control); font-weight: var(--font-weight-action); }
   .mobileLinks a:focus-visible { outline-offset: -2px; }
   .mobile .quote { display: flex; justify-content: space-between; min-block-size: 48px; margin-block-start: 8px; }
-  .heroHeader .menuButton { border-color: var(--header-border); color: var(--header-link); background: transparent; }
-  .heroHeader .menuButton:is(:hover, [aria-expanded="true"]) { border-color: var(--header-focus); background: var(--header-panel-current); }
-  :global([data-brand="automex"]) .heroHeader .menuButton { border-color: #ffffff52; color: white; background: #ffffff0d; }
-  :global([data-brand="automex"]) .heroHeader .menuButton:is(:hover, [aria-expanded="true"]) { border-color: #ffffff9c; background: #ffffff24; }
-  .heroHeader .mobile {
-    position: absolute;
-    inset-block-start: calc(100% + 8px);
-    inset-inline-end: var(--site-gutter);
-    inline-size: min(100% - 2 * var(--site-gutter), 23rem);
-    max-block-size: calc(100svh - var(--site-header-height) - 24px);
-    margin: 0;
-    padding: 10px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-color: var(--header-border);
-    background: var(--header-panel);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 16px 40px #102c582e;
-  }
-  :global([data-brand="automex"]) .heroHeader .mobile { box-shadow: 0 16px 40px #0006; }
-  .heroHeader .mobileLinks { gap: 3px; }
-  .heroHeader .mobileLinks a { color: var(--header-link); overflow-wrap: anywhere; }
-  .heroHeader .mobileLinks + .mobileAction {
-    margin-block-start: 10px;
-    padding-block-start: 10px;
-    border-block-start: 1px solid var(--header-border);
-  }
-  .heroHeader .mobile .quote { margin-block-start: 0; overflow-wrap: anywhere; }
-  .heroHeader .mobile .quote:focus-visible { outline-offset: -4px; }
 }
 
 :global([data-brand]) .compact {

@@ -8,8 +8,8 @@ import QuotePanel from "../contact/QuotePanel.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
 import type { QuoteContent } from "../site/types";
 import { aboutCopy } from "./about-copy";
-import BrandArtworkStage from "../services/BrandArtworkStage.astro";
-import showcase from "../services/ServiceShowcase.module.css";
+import BrandArtworkStage from "../services/showcase/BrandArtworkStage.astro";
+import showcase from "../services/showcase/Showcase.module.css";
 import styles from "./AboutPage.module.css";
 
 interface Props {
@@ -33,7 +33,7 @@ const accentStart = Math.max(0, words.length - 1);
 const nodes = parseFragment(content.bodyHtml).childNodes;
 const headings = nodes.flatMap((node, index) => node.nodeName === "h2" ? [index] : []);
 const [approachStart, supportStart, extrasStart] = headings;
-const render = (parts: typeof nodes) => parts.map(serializeOuter).join("").trim();
+const render = (parts: typeof nodes) => parts.map(node => serializeOuter(node)).join("").trim();
 const introduction = render(nodes.slice(0, approachStart));
 const approach = approachStart === undefined ? [] : nodes.slice(approachStart + 1, supportStart);
 const support = supportStart === undefined ? [] : nodes.slice(supportStart + 1, extrasStart);

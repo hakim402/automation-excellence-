@@ -1,13 +1,13 @@
 ---
 import type { Alternate, Locale } from "@automation-excellence/api-contract/content";
-import type { InterfaceMessages } from "../site/types";
+import type { SiteMessages } from "../site/types";
 import NavigationIcon from "./NavigationIcon.astro";
 import styles from "./LanguageSwitcher.module.css";
 
 interface Props {
   locale: Locale;
   alternates: Alternate[];
-  labels: InterfaceMessages;
+  labels: SiteMessages;
   minimal?: boolean;
 }
 

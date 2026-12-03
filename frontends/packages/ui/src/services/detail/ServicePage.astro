@@ -1,0 +1,147 @@
+---
+import type { ImageMetadata } from "astro";
+import type { Brand, Page } from "@automation-excellence/api-contract/content";
+import QuotePanel from "../../contact/QuotePanel.astro";
+import { serviceQuoteQuery } from "../service-routing";
+import { scopedPath } from "../../site/routing";
+import type { SiteMessages, QuoteContent } from "../../site/types";
+import { fallbackPoster, mediaPreview, type VideoPosters } from "../../media/media-preview";
+import { serviceCardMedia } from "./service-card-media";
+import ShowcaseCard from "../showcase/ShowcaseCard.astro";
+import ShowcasePreview from "../showcase/ShowcasePreview.astro";
+import ShowcaseStage from "../showcase/ShowcaseStage.astro";
+import { showcaseLayout } from "../showcase/showcase-layout";
+import styles from "../showcase/Showcase.module.css";
+
+interface Props {
+  page: Extract<Page, { type: "service" }>;
+  artwork: ImageMetadata;
+  brand: Brand;
+  messages: SiteMessages;
+  posters: VideoPosters;
+  getPage: Parameters<typeof serviceCardMedia>[3];
+  homeQuote?: QuoteContent;
+}
+
+const { page, artwork, brand, messages, posters, getPage, homeQuote } = Astro.props;
+const { locale, title, content } = page;
+const { serviceKey } = content;
+const marketing = brand === "automex" && serviceKey === "digital-marketing";
+const featuredHero = serviceKey === "digital-marketing";
+const contactPath = `/${locale}/contact/` as const;
+const quoteQuery = serviceQuoteQuery(page);
+const quotePath = `${contactPath}?${quoteQuery}`;
+const quote = homeQuote ?? {
+  heading: messages.discussProject,
+  summary: "",
+  action: { label: messages.quote, path: contactPath },
+  media: null,
+};
+const conjunction = title.lastIndexOf(locale === "en" ? " & " : " و ");
+const accentStart = conjunction >= 0 || marketing || locale !== "en" ? conjunction : title.lastIndexOf(" ");
+const capabilityKinds: Readonly<Record<string, string>> = {
+  seo: "seo",
+  "content-marketing": "content",
+  "paid-advertising": "paid",
+  "social-media-marketing": "social",
+  "email-marketing": "email",
+  "branding-graphic-design": "brand",
+  "video-marketing": "video",
+  "marketing-analytics-reporting": "analytics",
+};
+const illustrationPieces: Readonly<Record<string, number>> = {
+  content: 1, paid: 3, social: 15, email: 3, brand: 3, analytics: 5,
+};
+
+const filmTitle = marketing ? "Campaign film" : messages.featuredVideo;
+const featured = mediaPreview(content.featuredVideo, locale, "service-featured-media", filmTitle, posters);
+const hero = mediaPreview(content.heroMedia, locale, "service-hero-media", messages.featuredMedia, posters) ?? (featuredHero ? featured : undefined);
+const still = hero?.still ?? artwork.src;
+const capabilities = await Promise.all(content.capabilities.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
+  const slug = item.path.split("/").at(-2) ?? "";
+  const kind = marketing && Object.hasOwn(capabilityKinds, slug) ? capabilityKinds[slug] : "";
+  const id = `service-capability-${index + 1}`;
+  const { image, video } = await serviceCardMedia(item, locale, serviceKey, getPage);
+  const placement = mediaPreview(item.previewMedia, locale, `${id}-media`, item.title, posters);
+  const film = placement?.media.kind === "video" ? placement : mediaPreview(video, locale, `${id}-film`, item.title, posters);
+  return { ...item, id, kind, placement, image: mediaPreview(image, locale, `${id}-image`, item.title, posters), film };
+}));
+const exampleImage = marketing
+  ? (capabilities.find(item => item.kind === "seo" && item.placement?.media.kind === "image")
+    ?? capabilities.find(item => item.placement?.media.kind === "image"))?.placement
+  : capabilities.find(item => item.image)?.image;
+const capabilityVideo = marketing
+  ? capabilities.find(item => item.kind === "video" && item.placement?.media.kind === "video")?.placement
+  : capabilities.find(item => item.film)?.film;
+const exampleVideo = [hero, featured, capabilityVideo].find(item => item?.media.kind === "video");
+const examples = [
+  exampleImage,
+  exampleVideo && { ...exampleVideo, title: marketing ? filmTitle : exampleVideo.title },
+].filter(example => example !== undefined);
+const previews = Array.from(new Map(
+  [hero, ...examples, ...capabilities.map(item => item.film)]
+    .filter(item => item !== undefined)
+    .map(item => [item.id, item]),
+).values());
+
+---
+<article class={styles.showcase} aria-labelledby="service-title" data-service-showcase data-media-gallery>
+  <section class={styles.hero}>
+    <div class={styles.wrap}>
+      <h1 id="service-title">
+        {accentStart < 0 ? title : <>{title.slice(0, accentStart)}{" "}<span class={styles.accent}>{title.slice(accentStart + 1)}</span></>}
+      </h1>
+      {content.goal && <p class={styles.lead}>{content.goal}</p>}
+      <div class={styles.actions}>
+        {capabilities.length > 0 && <a class={styles.button} href="#capabilities">{messages.exploreCapabilities} <span aria-hidden="true">↓</span></a>}
+        <a class={styles.plain} data-quote-trigger href={quotePath}>{brand === "automex" ? "Discuss a project" : messages.discussProject} <span class={styles.directionalArrow} aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <ShowcaseStage still={still} hero={hero} messages={messages} videoLabel={marketing ? "Play campaign film" : undefined} />
+  </section>
+
+  {content.bodyHtml && (
+    <section id="overview" class:list={[styles.wrap, styles.overview]} aria-labelledby="service-overview">
+      <h2 id="service-overview">{marketing ? "From search to inquiry" : messages.serviceOverview}</h2>
+      <div class={styles.copy} set:html={content.bodyHtml} />
+    </section>
+  )}
+
+  {capabilities.length > 0 && (
+    <section id="capabilities" class={styles.catalog} aria-labelledby="service-capabilities">
+      <div class={styles.wrap}>
+        <h2 id="service-capabilities">{marketing ? "Marketing capabilities" : messages.capabilities}</h2>
+        <div class={styles.spread}>
+          {capabilities.map((item, index) => {
+            const illustration = illustrationPieces[item.kind] ? item.kind : "content";
+            return <ShowcaseCard id={item.id} path={item.path} title={item.title} summary={item.summary}
+              layout={showcaseLayout(index, capabilities.length)} kind={item.kind} messages={messages}
+              image={item.image?.still} video={item.film} illustration={{ name: illustration, pieces: illustrationPieces[illustration] }} />;
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {examples.length > 0 && (
+    <section id="work-examples" class:list={[styles.wrap, styles.work]} aria-labelledby="service-work">
+      <h2 id="service-work">{messages.workExamples}</h2>
+      <div class={styles.examples}>
+        {examples.map(example => (
+          <a class={styles.example} href={example.source} data-preview={example.id}>
+            <img src={example.still} loading="lazy" decoding="async" alt="" />
+            <span>
+              <strong>{example.title} <span class:list={[example.media.kind === "image" && styles.directionalArrow]} aria-hidden="true">{example.media.kind === "video" ? "▷" : "↗"}</span></strong>
+              {example.media.caption && <small>{example.media.caption}</small>}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <ShowcasePreview locale={locale} titleId="service-preview-title" closeLabel={messages.closePreview} previews={previews} />
+</article>
+<QuotePanel contact={quote} locale={locale} headingFallback={messages.homeContact}
+  actionQuery={quote.action?.path === contactPath ? quoteQuery : undefined}
+  videoPreload="none" videoPosterFallback={quote.media?.kind === "video" ? fallbackPoster(quote.media, posters) : undefined} />

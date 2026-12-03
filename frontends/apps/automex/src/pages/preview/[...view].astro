@@ -1,13 +1,13 @@
 ---
-import ContentPage from "../../components/ContentPage.astro";
+import ContentPage from "@automation-excellence/ui/content-page";
 import PreviewError from "@automation-excellence/ui/preview-error";
-import { previewHeaders, resolvePreview } from "@automation-excellence/ui/site-preview";
-import { siteConfig } from "../../i18n/locales";
-import { getBackend } from "../../server/api";
+import { loadPreviewPage } from "@automation-excellence/ui/routes";
+import { artwork, siteConfig } from "../../brand/site";
+import "../../brand/styles/site.css";
 
-const preview = await resolvePreview(siteConfig, Astro.params.view, Astro, getBackend);
+const preview = await loadPreviewPage(Astro, siteConfig);
 if (preview instanceof Response) return preview;
-for (const [name, value] of Object.entries(previewHeaders)) Astro.response.headers.set(name, value);
-if ("status" in preview) Astro.response.status = preview.status;
 ---
-{"route" in preview ? <ContentPage route={preview.route} /> : <PreviewError locale={preview.locale} status={preview.status} />}
+{"route" in preview
+  ? <ContentPage route={preview.route} config={siteConfig} artwork={artwork} />
+  : <PreviewError locale={preview.locale} status={preview.status} />}

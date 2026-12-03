@@ -1,7 +1,8 @@
-import type { Brand, Locale, Page } from "@automation-excellence/api-contract/content";
+import type { ImageMetadata } from "astro";
+import type { Brand, Locale, Page, ServiceKey } from "@automation-excellence/api-contract/content";
 import type { Site } from "@automation-excellence/api-contract/site";
 
-export interface InterfaceMessages {
+export interface SiteMessages {
   skip: string;
   navigation: string;
   footerLinks: string;
@@ -29,9 +30,7 @@ export interface InterfaceMessages {
   unavailableDetail: string;
   retryPage: string;
   footerSummary: string;
-}
 
-export interface DetailMessages extends InterfaceMessages {
   servicesTitle: string;
   serviceCatalog: string;
   exploreServices: string;
@@ -56,7 +55,7 @@ export interface SiteConfig {
   brand: Brand;
   name: string;
   defaultLocale: Locale;
-  labels: Partial<Record<Locale, InterfaceMessages>> & { en: InterfaceMessages };
+  labels: Partial<Record<Locale, SiteMessages>> & { en: SiteMessages };
   logo: string;
   socialPreview: string;
 }
@@ -65,6 +64,12 @@ export type QuoteContent = Extract<Page, { type: "home" }>["content"]["contact"]
 
 export type ContentRoute = {
   locale: Locale;
-  site?: Site;
   preview?: boolean;
-} & ({ status: 200; page: Page; directoryQuote?: QuoteContent } | { status: 404 | 503; page?: never; directoryQuote?: never });
+} & ({ status: 200; site: Site; page: Page; directoryQuote?: QuoteContent } | { status: 404 | 503; site?: Site; page?: never; directoryQuote?: never });
+
+export interface SiteArtwork {
+  home: ImageMetadata;
+  services: Record<ServiceKey, ImageMetadata>;
+  portraitPoster: string;
+  landscapePoster?: string;
+}

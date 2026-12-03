@@ -1,7 +1,4 @@
-import type { APIRoute } from "astro";
-import { servePreviewMedia } from "@automation-excellence/ui/site-preview";
-import { siteConfig } from "../../../../i18n/locales";
-import { getBackend } from "../../../../server/api";
+import { endpoints } from "../../../../brand/endpoints";
 
-export const GET: APIRoute = context => servePreviewMedia(siteConfig, context, getBackend);
+export const GET = endpoints.previewMedia;
 export const HEAD = GET;

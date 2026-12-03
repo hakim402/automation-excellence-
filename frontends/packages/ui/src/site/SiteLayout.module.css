@@ -19,9 +19,6 @@
 .content { flex: 1; padding-block: clamp(30px, 5vw, 72px); background: var(--color-surface); }
 .customContent { padding-block: 0; background: var(--color-canvas); }
 .content > .wrap > h1 { margin: 0; overflow-wrap: anywhere; color: var(--color-heading); font: var(--font-weight-heading) clamp(1.85rem, 1.35rem + 2vw, 3rem)/var(--line-height-heading) var(--font-heading); }
-.summary, .body { max-inline-size: 62ch; margin-block: 14px 0; overflow-wrap: anywhere; }
-.body a { color: var(--color-heading); text-decoration: underline; }
-.body a:hover { color: var(--color-action); }
 .footer { border-block-start: 1px solid var(--color-border); }
 .footerMain { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 14px clamp(20px, 4vw, 48px); padding-block: clamp(18px, 2.6vw, 32px); }
 .logo { display: inline-flex; align-items: center; min-block-size: 44px; inline-size: 162px; }

@@ -1,0 +1,33 @@
+---
+import type { Locale } from "@automation-excellence/api-contract/content";
+import MediaFigure from "../../media/MediaFigure.astro";
+import { isPortrait, type mediaPreview } from "../../media/media-preview";
+import MediaPreviewScript from "../../media/MediaPreviewScript.astro";
+import styles from "./Showcase.module.css";
+
+interface Props {
+  locale: Locale;
+  titleId: string;
+  closeLabel: string;
+  previews: NonNullable<ReturnType<typeof mediaPreview>>[];
+}
+
+const { locale, titleId, closeLabel, previews } = Astro.props;
+---
+{previews.length > 0 && (
+  <dialog class={styles.dialog} aria-labelledby={titleId} data-media-dialog>
+    <header>
+      <h2 id={titleId}></h2>
+      <form method="dialog"><button type="submit" aria-label={closeLabel} autofocus>×</button></form>
+    </header>
+    <div data-preview-content></div>
+  </dialog>
+)}
+{previews.map(item => (
+  <template id={item.id} data-title={item.title}>
+    <div class:list={[{ [styles.portrait]: item.media.kind === "video" && isPortrait(item.media) }]}>
+      <MediaFigure media={item.media} locale={locale} priority videoPreload="none" videoPosterFallback={item.posterFallback} />
+    </div>
+  </template>
+))}
+<MediaPreviewScript />

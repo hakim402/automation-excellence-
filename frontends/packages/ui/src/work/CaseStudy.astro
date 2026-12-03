@@ -37,7 +37,7 @@ const art = (project === "intellicart" || project === "job-prep") ? projectArt[p
 // Preserve Wagtail's sanitized rich text and lay out its first two sections independently.
 const nodes = parseFragment(content.bodyHtml).childNodes;
 const headings = nodes.flatMap((node, index) => node.nodeName === "h2" ? [index] : []);
-const bodyRange = (start: number, end?: number) => nodes.slice(start, end).map(serializeOuter).join("").trim();
+const bodyRange = (start: number, end?: number) => nodes.slice(start, end).map(node => serializeOuter(node)).join("").trim();
 const overview = bodyRange(0, headings[1]);
 const build = headings.length > 1 ? bodyRange(headings[1], headings[2]) : "";
 const outcome = headings.length > 2 ? bodyRange(headings[2]) : "";

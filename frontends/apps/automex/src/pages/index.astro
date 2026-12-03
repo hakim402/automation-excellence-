@@ -1,5 +1,5 @@
 ---
-import { siteConfig } from "../i18n/locales";
+import { siteConfig } from "../brand/site";
 
 return Astro.redirect(`/${siteConfig.defaultLocale}/${Astro.url.search}`, 301);
 ---

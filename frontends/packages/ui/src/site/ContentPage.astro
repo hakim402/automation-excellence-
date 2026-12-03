@@ -1,0 +1,67 @@
+---
+import AboutPage from "../about/AboutPage.astro";
+import ContactPage from "../contact/ContactPage.astro";
+import HomePage from "../home/HomePage.astro";
+import { scopedMediaUrl, getHomeQuote } from "./routing";
+import { getBackend } from "../server/backend";
+import ServicesDirectory from "../services/ServicesDirectory.astro";
+import CapabilityPage from "../services/detail/CapabilityPage.astro";
+import ServicePage from "../services/detail/ServicePage.astro";
+import { serviceParent } from "../services/service-routing";
+import CaseStudy from "../work/CaseStudy.astro";
+import WorkDirectory from "../work/WorkDirectory.astro";
+import PrivacyPage from "./PrivacyPage.astro";
+import SiteLayout from "./SiteLayout.astro";
+import type { ContentRoute, SiteArtwork, SiteConfig } from "./types";
+
+interface Props {
+  route: ContentRoute;
+  config: SiteConfig;
+  artwork: SiteArtwork;
+}
+
+const { route, config, artwork } = Astro.props;
+const { page, locale, site } = route;
+const labels = config.labels[locale] ?? config.labels.en;
+const detail = page?.type === "service" || page?.type === "capability" ? page : undefined;
+const hero = detail ? artwork.services[detail.content.serviceKey] ?? artwork.home : artwork.home;
+const posters = { landscape: artwork.landscapePoster ?? hero.src, portrait: artwork.portraitPoster };
+
+const homeQuote = detail && !route.preview
+  ? await getHomeQuote(getBackend(), locale)
+  : route.directoryQuote;
+
+const capability = page?.type === "capability" ? page : undefined;
+const parent = capability && serviceParent(capability);
+const backLabel = config.brand === "automex"
+  ? capability?.content.serviceKey === "digital-marketing" ? "← Digital Marketing" : `← ${labels.backToService}`
+  : labels.backToService;
+const headerNavigation = capability ? [
+  parent && { path: parent, label: backLabel },
+  capability.content.bodyHtml ? { path: "#capability-overview" as const, label: labels.overview } : undefined,
+  capability.content.demos.some(demo => demo.media.some(media => scopedMediaUrl(media.url, locale)))
+    ? { path: "#work-examples" as const, label: labels.workExamples } : undefined,
+].filter(link => link !== undefined) : undefined;
+
+const workLink = [...(site?.headerLinks ?? []), ...(site?.footerLinks ?? [])]
+  .some(link => link.path === `/${locale}/work/`);
+---
+<SiteLayout config={config} route={route} headerNavigation={headerNavigation}>
+  {page?.type === "home" && <HomePage page={page} artwork={artwork.home} labels={labels}
+    serviceArtwork={artwork.services} posters={posters} getPage={getBackend().getPage} />}
+  {page?.type === "services" && <ServicesDirectory page={page} labels={labels} quote={route.directoryQuote}
+    artwork={artwork.home} serviceArtwork={artwork.services} posters={posters} getPage={getBackend().getPage} />}
+  {route.status === 200 && page?.type === "contact" && <ContactPage page={page} site={route.site}
+    config={config} artwork={artwork.home} serviceArtwork={artwork.services} backend={getBackend()} />}
+  {page?.type === "about" && <AboutPage brand={config.brand} page={page} artwork={artwork.home}
+    supportArtwork={artwork.services.software} secondaryArtwork={artwork.services["digital-marketing"]}
+    quote={route.directoryQuote} quoteHeading={labels.homeContact} />}
+  {page?.type === "service" && <ServicePage page={page} artwork={hero} homeQuote={homeQuote}
+    brand={config.brand} messages={labels} posters={posters} getPage={getBackend().getPage} />}
+  {capability && <CapabilityPage page={capability} artwork={hero} homeQuote={homeQuote}
+    brand={config.brand} messages={labels} posters={posters} />}
+  {page?.type === "work" && <WorkDirectory page={page} quote={route.directoryQuote} quoteHeading={labels.homeContact} />}
+  {page?.type === "caseStudy" && <CaseStudy page={page} quote={route.directoryQuote}
+    quoteHeading={labels.homeContact} workLink={workLink} />}
+  {page?.type === "privacy" && <PrivacyPage page={page} />}
+</SiteLayout>

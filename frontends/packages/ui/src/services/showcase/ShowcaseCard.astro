@@ -1,0 +1,43 @@
+---
+import type { Path } from "@automation-excellence/api-contract/content";
+import type { SiteMessages } from "../../site/types";
+import type { mediaPreview } from "../../media/media-preview";
+import type { showcaseLayout } from "./showcase-layout";
+import styles from "./Showcase.module.css";
+
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  path: Path;
+  layout: ReturnType<typeof showcaseLayout>;
+  messages: SiteMessages;
+  image?: string;
+  video?: ReturnType<typeof mediaPreview>;
+  directory?: boolean;
+  kind?: string;
+  illustration?: { name: string; pieces: number };
+}
+
+const { id, title, summary, path, layout, messages, image, video, kind, directory, illustration } = Astro.props;
+---
+<section class:list={[styles.card, directory && styles.directoryCard]} data-capability={kind} data-layout={layout} aria-labelledby={id}>
+  <div class={styles.visual} aria-hidden="true">
+    {image ? <img src={image} loading="lazy" decoding="async" alt="" /> : illustration && (
+      <span class={styles.illustration} data-art={illustration.name}>
+        {Array.from({ length: illustration.pieces }, () => <i></i>)}
+      </span>
+    )}
+  </div>
+  <div class={styles.cardText}>
+    <h3 id={id}>{title}</h3>
+    {(directory || layout !== "stack") && summary && <p class={styles.summary}>{summary}</p>}
+    <div class={styles.cardTools}>
+      <a class={styles.readMore} href={path} aria-label={`${messages.readMore} · ${title}`}>
+        {messages.readMore} <span class={styles.directionalArrow} aria-hidden="true">↗</span>
+      </a>
+      {video && <a class={styles.playVideo} href={video.source} data-preview={video.id}
+        aria-label={`${messages.playVideo} · ${title}`}><i class={styles.triangle} aria-hidden="true"></i> {messages.playVideo}</a>}
+    </div>
+  </div>
+</section>

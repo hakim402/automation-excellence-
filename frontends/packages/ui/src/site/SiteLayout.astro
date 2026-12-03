@@ -1,12 +1,7 @@
 ---
-import type { ImageMetadata } from "astro";
 import type { Link } from "@automation-excellence/api-contract/content";
-import WorkDirectory from "../work/WorkDirectory.astro";
-import CaseStudy from "../work/CaseStudy.astro";
-import PrivacyPage from "./PrivacyPage.astro";
 import QuoteDialog from "../contact/QuoteDialog.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
-import ServiceDetail from "../services/ServiceDetail.astro";
 import { serviceQuoteQuery } from "../services/service-routing";
 import { scopedMediaUrl, scopedPath, supportedLocale } from "./routing";
 import type { ContentRoute, SiteConfig } from "./types";
@@ -16,28 +11,22 @@ import styles from "./SiteLayout.module.css";
 interface Props {
   config: SiteConfig;
   route: ContentRoute;
-  detailArtwork?: ImageMetadata;
-  compactHeader?: boolean;
   headerNavigation?: { label: string; path: Link["path"] | `#${string}` }[];
 }
 
-const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.props;
+const { config, route, headerNavigation } = Astro.props;
 const { locale, status, site, page, preview } = route;
 const previewLabel = { en: "Draft preview", prs: "پیش‌نمایش پیش‌نویس", ps: "د مسودې مخکتنه" }[locale];
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
-const workDirectory = page?.type === "work" ? page : undefined;
-const caseStudy = page?.type === "caseStudy" ? page : undefined;
-const privacyPage = page?.type === "privacy" ? page : undefined;
-const hasCustomContent = Astro.slots.has("default") || !!(detailPage || workDirectory || caseStudy || privacyPage);
+const hasContent = status === 200;
+const quoteInMobileMenu = !page || page.type === "services" || page.type === "about" ||
+  page.type === "work" || page.type === "caseStudy" || page.type === "privacy";
 const labels = config.labels[locale] ?? config.labels.en;
 const direction = locale === "en" ? "ltr" : "rtl";
 const siteName = site?.siteName || config.name;
 const logo = scopedMediaUrl(site?.logo?.url, locale) ?? config.logo;
-const heroHeader = !compactHeader && status === 200 && page?.type === "home" && Astro.slots.has("default");
-const headerLogo = heroHeader && config.brand === "automex" ? config.logo : logo;
 const headerLinks = site?.headerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
 const footerLinks = site?.footerLinks.filter(link => scopedPath(link.path, locale)) ?? [];
-const workLink = [...headerLinks, ...footerLinks].some(link => link.path === `/${locale}/work/`);
 const privacyPath = `/${locale}/privacy/`;
 const footerNav = footerLinks.filter(link => link.path !== privacyPath);
 const privacy = footerLinks.find(link => link.path === privacyPath);
@@ -50,9 +39,8 @@ const homeActions = page?.type === "home" ? [page.content.contact.action, page.c
 const homeQuote = [...homeActions, route.directoryQuote?.action].find(action => action?.path === contactPath);
 const hasContact = homeQuote || [...headerLinks, ...footerLinks].some(link => link.path === contactPath);
 const contact: Link = { label: homeQuote?.label || labels.quote, path: contactPath };
-const detailLinks = detailPage ? { page: detailPage, query: serviceQuoteQuery(detailPage) } : undefined;
 const quote: Link | undefined = hasContact
-  ? detailLinks ? { ...contact, path: `${contactPath}?${detailLinks.query}` } : contact
+  ? detailPage ? { ...contact, path: `${contactPath}?${serviceQuoteQuery(detailPage)}` } : contact
   : undefined;
 const navigation = quote ? headerLinks.filter(link => link.path !== contact.path || link.label !== contact.label) : headerLinks;
 const homeHeading = page?.type === "home" ? page.content.hero.heading : undefined;
@@ -95,8 +83,10 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
     {preview && <p class={styles.previewNotice}>{previewLabel}</p>}
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader || !!(workDirectory || caseStudy || privacyPage)} quoteInMobileMenu={page?.type === "services" || page?.type === "about" || !!workDirectory || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
-    <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={logo}
+      links={headerNavigation ?? navigation} quote={quote} alternates={alternates} compact={hasContent}
+      quoteInMobileMenu={quoteInMobileMenu} minimalLanguageSwitcher={hasContent} />
+    <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasContent }]}>
       {status !== 200 ? (
         <section class:list={[styles.wrap, styles.errorPage]} aria-labelledby="error-title">
           <p aria-hidden="true">{status}</p>
@@ -109,19 +99,7 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
               <a href={`/${locale}/services/`}>{labels.backToServices}</a>}
           </div>
         </section>
-      ) : Astro.slots.has("default") ? <slot /> : workDirectory ? (
-        <WorkDirectory page={workDirectory} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
-      ) : caseStudy ? (
-        <CaseStudy page={caseStudy} quote={route.directoryQuote} quoteHeading={labels.homeContact} workLink={workLink} />
-      ) : privacyPage ? (
-        <PrivacyPage page={privacyPage} />
-      ) : detailLinks ? (
-        <ServiceDetail page={detailLinks.page} labels={labels} contact={contact} quoteQuery={detailLinks.query} artwork={detailArtwork} />
-      ) : <div class={styles.wrap}>
-        <h1>{heading}</h1>
-        {page?.type === "home" && page.content.hero.summary && <p class={styles.summary}>{page.content.hero.summary}</p>}
-        {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
-      </div>}
+      ) : <slot />}
     </main>
     {!preview && (page || quote) && <QuoteDialog locale={locale} brand={config.brand} logo={logo} source={page?.path ?? contactPath} detailTitle={detailPage?.title} quoteLabel={labels.quote} />}
     <footer class={styles.footer}>

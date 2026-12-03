@@ -1,13 +1,10 @@
 ---
-import ContentPage from "../../components/ContentPage.astro";
-import { resolveRoute } from "@automation-excellence/ui/site-routing";
-import { siteConfig } from "../../i18n/locales";
-import { getBackend } from "../../server/api";
+import ContentPage from "@automation-excellence/ui/content-page";
+import { loadPublishedPage } from "@automation-excellence/ui/routes";
+import { artwork, siteConfig } from "../../brand/site";
+import "../../brand/styles/site.css";
 
-const route = await resolveRoute(siteConfig, Astro.params.locale, Astro.url, getBackend);
+const route = await loadPublishedPage(Astro, siteConfig);
 if (route instanceof Response) return route;
-Astro.response.status = route.status;
-Astro.response.headers.set("Cache-Control", "no-store");
-if (route.status === 503) Astro.response.headers.set("Retry-After", "60");
 ---
-<ContentPage route={route} />
+<ContentPage route={route} config={siteConfig} artwork={artwork} />

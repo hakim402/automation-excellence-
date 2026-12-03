@@ -10,7 +10,7 @@ const contactFields = [
   { name:"email", label:t.email, type:"email", auto:"email", max:254, required:true },
   { name:"company", label:t.company, type:"text", auto:"organization", max:160, required:false },
   { name:"phone", label:t.phone, type:"tel", auto:"tel", max:60, required:false },
-];
+] as const;
 ---
 <dialog id="quote" class={styles.dialog} aria-labelledby="quote-title" data-source={source} data-detail-title={detailTitle} data-copy={JSON.stringify(t)} data-label={quoteLabel}>
   <div class={styles.bar}><img src={logo} alt={brand === "automex" ? "Automex" : "Infinity"} /><button type="button" data-close aria-label={t.close}>×</button></div>

@@ -4,22 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./about-page": "./src/about/AboutPage.astro",
-    "./capability-page": "./src/services/CapabilityPage.astro",
-    "./services-directory": "./src/services/ServicesDirectory.astro",
-    "./service-showcase": "./src/services/ServiceShowcase.astro",
-    "./home-page": "./src/home/HomePage.astro",
-    "./media-figure": "./src/media/MediaFigure.astro",
-    "./quote-panel": "./src/contact/QuotePanel.astro",
-    "./service-routing": "./src/services/service-routing.ts",
-    "./site-seo": "./src/site/seo.ts",
-    "./site-preview": "./src/site/preview.ts",
+    "./content-page": "./src/site/ContentPage.astro",
     "./preview-error": "./src/site/PreviewError.astro",
-    "./site-layout": "./src/site/SiteLayout.astro",
-    "./site-routing": "./src/site/routing.ts",
     "./site-types": "./src/site/types.ts",
-    "./contact-page": "./src/contact/ContactPage.astro",
-    "./inquiry-server": "./src/contact/inquiry-server.ts"
+    "./routes": "./src/server/routes.ts",
+    "./messages/en": "./src/site/messages/en.json",
+    "./fonts": "./src/assets/fonts/fonts.css"
   },
   "dependencies": {
     "@automation-excellence/api-contract": "0.0.0",

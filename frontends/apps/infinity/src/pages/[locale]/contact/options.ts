@@ -1,7 +1,3 @@
-import type { APIRoute } from "astro";
-import { quoteOptions } from "@automation-excellence/ui/inquiry-server";
-import { siteConfig } from "../../../i18n/locales";
-import { getBackend } from "../../../server/api";
+import { endpoints } from "../../../brand/endpoints";
 
-export const GET: APIRoute = ({ request, params }) =>
-  quoteOptions(request, params.locale, siteConfig, getBackend);
+export const GET = endpoints.quoteOptions;

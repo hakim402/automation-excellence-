@@ -1,7 +1,4 @@
-import type { APIRoute } from "astro";
-import { serveMedia } from "@automation-excellence/ui/site-routing";
-import { siteConfig } from "../../i18n/locales";
-import { getBackend } from "../../server/api";
+import { endpoints } from "../../brand/endpoints";
 
-export const GET: APIRoute = ({ params, request }) => serveMedia(siteConfig, request, params.reference, "GET", getBackend);
-export const HEAD: APIRoute = ({ params, request }) => serveMedia(siteConfig, request, params.reference, "HEAD", getBackend);
+export const GET = endpoints.getMedia;
+export const HEAD = endpoints.headMedia;

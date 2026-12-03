@@ -8,20 +8,20 @@ import actionStyles from "../contact/Action.module.css";
 import QuotePanel from "../contact/QuotePanel.astro";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
-import ShowcaseCard from "../services/ShowcaseCard.astro";
-import ShowcasePreview from "../services/ShowcasePreview.astro";
-import ShowcaseStage from "../services/ShowcaseStage.astro";
-import { fallbackPoster, mediaPreview } from "../services/media-preview";
-import { showcaseLayout } from "../services/showcase-layout";
-import showcase from "../services/ServiceShowcase.module.css";
-import { scopedMediaUrl, scopedPath } from "../site/routing";
-import type { DetailMessages } from "../site/types";
+import ShowcaseCard from "../services/showcase/ShowcaseCard.astro";
+import ShowcasePreview from "../services/showcase/ShowcasePreview.astro";
+import ShowcaseStage from "../services/showcase/ShowcaseStage.astro";
+import { fallbackPoster, mediaPreview } from "../media/media-preview";
+import { showcaseLayout } from "../services/showcase/showcase-layout";
+import showcase from "../services/showcase/Showcase.module.css";
+import { scopedPath } from "../site/routing";
+import type { SiteMessages } from "../site/types";
 import styles from "./HomePage.module.css";
 
 interface Props extends ServiceCardAssets {
   page: Extract<Page, { type: "home" }>;
   artwork: ImageMetadata;
-  labels: DetailMessages;
+  labels: SiteMessages;
 }
 
 const { page, artwork, labels, serviceArtwork, posters, getPage } = Astro.props;

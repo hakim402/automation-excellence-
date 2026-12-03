@@ -1,5 +1,5 @@
 ---
-import type { CaseStudyCard, Locale } from "@automation-excellence/api-contract/content";
+import type { CaseStudyCard, Locale, Path } from "@automation-excellence/api-contract/content";
 import cardStyles from "../cards/Card.module.css";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
@@ -15,10 +15,10 @@ interface Props {
 
 const { items, locale, directory } = Astro.props;
 const Heading = directory ? "h2" : "h3";
-const illustrations = new Map([
-  [`/${locale}/work/intellicart/`, projectArt.intellicart],
-  [`/${locale}/work/job-prep/`, projectArt["job-prep"]],
-]);
+type ProjectArtwork = (typeof projectArt)[keyof typeof projectArt];
+const illustrations = new Map<Path, ProjectArtwork>(Object.entries(projectArt).map(
+  ([slug, artwork]) => [`/${locale}/work/${slug}/`, artwork],
+));
 ---
 {items.length > 0 && (
   <ul class:list={[styles.grid, directory && styles.directory]} role="list" data-work-cards>

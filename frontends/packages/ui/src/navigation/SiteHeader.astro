@@ -1,6 +1,6 @@
 ---
 import type { Alternate, Link, Locale, Path } from "@automation-excellence/api-contract/content";
-import type { InterfaceMessages } from "../site/types";
+import type { SiteMessages } from "../site/types";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import NavigationIcon from "./NavigationIcon.astro";
 import styles from "./SiteHeader.module.css";
@@ -8,22 +8,21 @@ import styles from "./SiteHeader.module.css";
 interface Props {
   locale: Locale;
   path?: Path;
-  labels: InterfaceMessages;
+  labels: SiteMessages;
   siteName: string;
   logo: string;
   links: { label: string; path: Path | `#${string}` }[];
   quote?: Link;
   alternates: Alternate[];
-  heroHeader?: boolean;
   compact?: boolean;
   quoteInMobileMenu?: boolean;
   minimalLanguageSwitcher?: boolean;
 }
 
-const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, compact, quoteInMobileMenu = !compact, minimalLanguageSwitcher = heroHeader } = Astro.props;
+const { locale, path, labels, siteName, logo, links, quote, alternates, compact, quoteInMobileMenu = !compact, minimalLanguageSwitcher } = Astro.props;
 const canOpenMenu = links.length > 0 || (quoteInMobileMenu && quote !== undefined);
 ---
-<header class:list={[styles.header, { [styles.heroHeader]: heroHeader, [styles.compact]: compact, [styles.quoteInMenu]: quoteInMobileMenu }]} data-site-header>
+<header class:list={[styles.header, { [styles.compact]: compact, [styles.quoteInMenu]: quoteInMobileMenu }]} data-site-header>
   <div class={styles.bar}>
     <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}>
       <img src={logo} alt={siteName} />
