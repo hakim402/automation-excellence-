@@ -146,3 +146,9 @@ Check the two soundtracks locally. If they contain music and no speech, update t
 **FE-MEDIA-11.** Create seven landscape stills for a fictional lighting workshop, one service cover and one image for each of the six published capabilities. Keep the source WebPs in the ignored local assets folder. Use separate brand libraries and localized Work Demos for Automex English and Infinity English, Dari and Pashto. Publish the service hero and each capability hero, service preview and gallery through the Wagtail workflow. Preserve existing galleries and featured videos. Verify exact revisions and image delivery on the public routes. Requirements SVC-01–04 and ADM-01–03.
 
 **Status** Published and verified on 3 December 2026. [Publication checks](../../progress/frontend/website-media.md#software-development-images-published)
+
+## Mobile App Development service images
+
+**FE-MEDIA-12.** Prepare one service cover and seven capability images for a fictional property-services company. Store WebPs and prompts under local assets. Upload to each brand library, publish localized demos and their service hero, capability hero, service card and gallery placements in Automex English and Infinity English, Dari and Pashto. Verify live revisions, image delivery and browser rendering. [SVC-01–04 and ADM-01–03](../../requirements/WEBSITE-REQUIREMENTS.md).
+
+**Status** Published and verified on 3 December 2026. [Public checks](../../progress/frontend/website-media.md#mobile-app-development-images-published)
