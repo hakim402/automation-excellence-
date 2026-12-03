@@ -4,7 +4,6 @@ import type { Link } from "@automation-excellence/api-contract/content";
 import MediaFigure from "../media/MediaFigure.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import ServiceDetail from "../services/ServiceDetail.astro";
-import ServicesDirectory from "../services/ServicesDirectory.astro";
 import { serviceQuoteQuery } from "../services/service-routing";
 import { scopedMediaUrl, scopedPath, supportedLocale } from "./routing";
 import type { ContentRoute, SiteConfig } from "./types";
@@ -21,7 +20,7 @@ interface Props {
 const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.props;
 const { locale, status, site, page } = route;
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
-const hasCustomContent = Astro.slots.has("default") || page?.type === "services" || detailPage !== undefined;
+const hasCustomContent = Astro.slots.has("default") || detailPage !== undefined;
 const labels = config.labels[locale] ?? config.labels.en;
 const gallery = page?.type === "caseStudy"
   ? page.content.media.filter(media => scopedMediaUrl(media.url, locale))
@@ -42,7 +41,7 @@ const alternates = page?.alternates.filter(alternate =>
 
 const contactPath = `/${locale}/contact/` as const;
 const homeActions = page?.type === "home" ? [page.content.contact.action, page.content.hero.action] : [];
-const homeQuote = homeActions.find(action => action?.path === contactPath);
+const homeQuote = [...homeActions, route.directoryQuote?.action].find(action => action?.path === contactPath);
 const hasContact = homeQuote || [...headerLinks, ...footerLinks].some(link => link.path === contactPath);
 const contact: Link = { label: homeQuote?.label || labels.quote, path: contactPath };
 const detailLinks = detailPage ? { page: detailPage, query: serviceQuoteQuery(detailPage) } : undefined;
@@ -71,11 +70,9 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
-    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader} minimalLanguageSwitcher={hasCustomContent} />
+    <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader} quoteInMobileMenu={page?.type === "services" || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
-      {Astro.slots.has("default") ? <slot /> : page?.type === "services" ? (
-        <ServicesDirectory page={page} quote={route.directoryQuote} quoteHeading={labels.homeContact} />
-      ) : detailLinks ? (
+      {Astro.slots.has("default") ? <slot /> : detailLinks ? (
         <ServiceDetail page={detailLinks.page} labels={labels} contact={contact} quoteQuery={detailLinks.query} artwork={detailArtwork} />
       ) : <div class={styles.wrap}>
         <h1>{heading}</h1>

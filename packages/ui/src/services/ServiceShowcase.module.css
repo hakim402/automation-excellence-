@@ -449,3 +449,33 @@ a.frame::after {
   mask-image: linear-gradient(to right, transparent, #000 12% 88%, transparent);
 }
 :global([data-brand="infinity"]) .containArtwork { --showcase-art-backdrop: #d6e9fa; }
+
+/* The directory keeps a description on every card and showcases its service artwork. */
+.directoryCard .playVideo { background: var(--color-canvas); }
+.directoryCard .visual { min-block-size: 0; aspect-ratio: 2.25; }
+@media (width > 650px) {
+  .directoryCard:is([data-layout="feature"], [data-layout="closing"]) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1.08fr 1fr;
+    min-block-size: 245px;
+  }
+  .directoryCard[data-layout="feature"]:nth-child(5) .visual { order: 1; }
+  .directoryCard[data-layout="closing"] { grid-template-columns: 1fr 1.55fr; min-block-size: 180px; }
+  .directoryCard[data-layout="lead"] {
+    display: flex; grid-column: auto; grid-row: span 2;
+  }
+  .directoryCard[data-layout="lead"] .visual { flex: 1; }
+  .directoryCard[data-layout="stack"] { display: grid; grid-template-columns: .78fr 1fr; }
+  .directoryCard[data-layout="stack"] .cardText { padding: 18px; }
+  .directoryCard .visual { aspect-ratio: auto; }
+  .directoryCard[data-layout="feature"] .cardText { padding: clamp(18px, 2.6vw, 40px); }
+}
+@media (650px < width <= 920px) {
+  .directoryCard[data-layout="stack"] { grid-template-columns: 1fr; }
+  .directoryCard[data-layout="stack"] .visual { min-block-size: 120px; }
+}
+@media (width <= 650px) {
+  .directoryCard[data-layout] { display: flex; grid-column: auto; }
+  .directoryCard .cardText { padding: 19px; }
+}

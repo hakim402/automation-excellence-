@@ -1,4 +1,5 @@
 ---
+import ServicesDirectory from "@automation-excellence/ui/services-directory";
 import HomePage from "@automation-excellence/ui/home-page";
 import SiteLayout from "@automation-excellence/ui/site-layout";
 import { serviceParent } from "@automation-excellence/ui/service-routing";
@@ -40,6 +41,11 @@ const headerNavigation = [
   <SiteLayout config={siteConfig} route={route} compactHeader>
     <HomePage page={route.page} artwork={heroArtwork} labels={messages}
       serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : route.page?.type === "services" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ServicesDirectory page={route.page} labels={messages} quote={route.directoryQuote}
+      artwork={heroArtwork} serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
   </SiteLayout>
 ) : service ? (
   <SiteLayout config={siteConfig} route={route} compactHeader>

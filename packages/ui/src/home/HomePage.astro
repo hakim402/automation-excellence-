@@ -1,8 +1,8 @@
 ---
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import type { Link, Page, ServiceKey } from "@automation-excellence/api-contract/content";
-import { BackendApiError, type createBackendClient } from "@automation-excellence/api-contract/server";
+import type { Link, Page } from "@automation-excellence/api-contract/content";
+import { loadServiceCards, type ServiceCardAssets } from "../services/service-cards";
 import cardStyles from "../cards/Card.module.css";
 import actionStyles from "../contact/Action.module.css";
 import QuotePanel from "../contact/QuotePanel.astro";
@@ -11,20 +11,17 @@ import NavigationIcon from "../navigation/NavigationIcon.astro";
 import ShowcaseCard from "../services/ShowcaseCard.astro";
 import ShowcasePreview from "../services/ShowcasePreview.astro";
 import ShowcaseStage from "../services/ShowcaseStage.astro";
-import { fallbackPoster, mediaPreview, type VideoPosters } from "../services/media-preview";
+import { fallbackPoster, mediaPreview } from "../services/media-preview";
 import { showcaseLayout } from "../services/showcase-layout";
 import showcase from "../services/ServiceShowcase.module.css";
 import { scopedMediaUrl, scopedPath } from "../site/routing";
 import type { DetailMessages } from "../site/types";
 import styles from "./HomePage.module.css";
 
-interface Props {
+interface Props extends ServiceCardAssets {
   page: Extract<Page, { type: "home" }>;
   artwork: ImageMetadata;
   labels: DetailMessages;
-  serviceArtwork: Record<ServiceKey, ImageMetadata>;
-  posters: VideoPosters;
-  getPage: ReturnType<typeof createBackendClient>["getPage"];
 }
 
 const { page, artwork, labels, serviceArtwork, posters, getPage } = Astro.props;
@@ -41,28 +38,7 @@ const heroPreview = mediaPreview(hero.media, locale, "home-hero-media", heading,
 const still = heroPreview?.still ?? (await getImage({ src: artwork, width: 968, format: "webp" })).src;
 const heroImage = heroPreview?.media.kind === "image" ? heroPreview.media : null;
 const containArtwork = !heroPreview || !!heroImage && (!heroImage.height || (heroImage.width ?? 0) / heroImage.height < 1.5);
-const serviceCards = await Promise.all(
-  services.items.filter(item => scopedPath(item.path, locale)).map(async (item, index) => {
-    const id = `home-service-${index + 1}`;
-    const art = serviceArtwork[item.serviceKey]?.src ?? artwork.src;
-    const cardPosters = { ...posters, landscape: art };
-    try {
-      const result = await getPage(locale, item.path);
-      if (result.kind === "page" && result.page.type === "service" &&
-          result.page.locale === locale && result.page.path === item.path &&
-          result.page.content.serviceKey === item.serviceKey) {
-        const { heroMedia, featuredVideo } = result.page.content;
-        const image = mediaPreview(heroMedia, locale, `${id}-hero`, item.title, cardPosters);
-        const featured = mediaPreview(featuredVideo, locale, `${id}-video`, item.title, cardPosters);
-        const video = [image, featured].find(asset => asset?.media.kind === "video");
-        return { ...item, id, image: image?.still ?? video?.still ?? art, video };
-      }
-    } catch (error) {
-      if (!(error instanceof BackendApiError)) throw error;
-    }
-    return { ...item, id, image: art, video: undefined };
-  }),
-);
+const serviceCards = await loadServiceCards(services.items, locale, "home", artwork, { serviceArtwork, posters, getPage });
 const previews = [heroPreview, ...serviceCards.map(item => item.video)].filter(item => item !== undefined);
 const workCards = featuredWork.items.filter(item => scopedPath(item.path, locale));
 ---

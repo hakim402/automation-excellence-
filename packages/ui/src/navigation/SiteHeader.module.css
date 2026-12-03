@@ -126,6 +126,7 @@
 }
 :global([data-brand]) .compact .desktopQuote:hover { color: var(--color-brand); }
 @media (width < 1024px) {
+  :global([data-brand]) .compact.quoteInMenu .desktopQuote { display: none; }
   .compact .mobile {
     position: absolute;
     inset-block-start: calc(100% + 6px);

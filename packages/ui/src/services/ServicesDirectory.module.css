@@ -1,30 +1,78 @@
-.directory {
-  padding-block: clamp(34px, 4.4vw, 68px) clamp(36px, 4.8vw, 72px);
-  overflow-wrap: anywhere;
-  background: var(--color-surface);
+.wrap { inline-size: min(1160px, 90%); margin-inline: auto; }
+.hero { padding-block: clamp(42px, 4.7vw, 78px) clamp(26px, 3.5vw, 55px); }
+.hero h1 { font-size: clamp(3.5rem, 7.5vw, 7rem); }
+.hero h1 span, .quoteLink { color: var(--color-action); }
+.hero .lead { max-inline-size: 62ch; margin: 16px auto 0; font-size: clamp(1rem, 1.25vw, 1.15rem); }
+.lead:dir(rtl) { font-size: var(--font-size-body); }
+.quoteLink { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; font-weight: 650; }
+.quoteLink:hover { color: var(--color-brand); }
+.stage {
+  display: grid;
+  grid-template-columns: 1fr 1.64fr 1fr;
+  align-items: center;
+  gap: clamp(5px, .9vw, 15px);
+  inline-size: min(1330px, 96%);
+  margin: clamp(28px, 3vw, 48px) auto 0;
+  padding-inline: 1.2%;
 }
-.wrap { inline-size: var(--site-container); margin-inline: auto; }
-.heading:not(:last-child) { margin-block-end: clamp(26px, 3.2vw, 44px); }
-.heading h1 {
-  max-inline-size: 22ch;
-  margin: 0;
-  color: var(--color-heading);
-  font: var(--font-weight-heading) clamp(2rem, 1.45rem + 2.5vw, 3.75rem)/1.1 var(--font-heading);
-  letter-spacing: -.045em;
-  text-wrap: balance;
+.stage[data-count="1"] { grid-template-columns: minmax(0, 580px); justify-content: center; }
+.stage[data-count="2"] { grid-template-columns: 1.64fr 1fr; max-inline-size: 960px; }
+.panel {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  border: 4px solid white;
+  border-radius: 16px;
+  background: var(--color-brand);
+  box-shadow: 0 10px 24px #10223826;
+  --tilt: 3deg;
 }
-.heading h1:dir(rtl) { letter-spacing: normal; line-height: 1.22; }
-.heading h1::before {
-  content: "";
-  display: block;
-  inline-size: 26px;
-  block-size: 2px;
-  margin-block-end: 14px;
-  background: var(--color-accent);
+.panel:dir(rtl) { --tilt: -3deg; }
+.panel[data-position="start"] { transform: rotate(calc(-1 * var(--tilt))); }
+.panel[data-position="end"] { transform: rotate(var(--tilt)); }
+.panel img { inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform .35s ease; }
+.panel:hover img { transform: scale(1.035); }
+.panel a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: clamp(10px, 1.4vw, 22px);
+  color: white;
+  background: linear-gradient(transparent 35%, #071627c7);
+  font: 600 clamp(.87rem, 1.5vw, 1.3rem)/1.3 var(--font-heading);
+  text-align: start;
 }
-.intro { max-inline-size: 63ch; margin-block-start: 14px; color: var(--color-text-muted); }
-.intro:dir(rtl) { max-inline-size: 46rem; }
-.intro > :first-child { margin-block-start: 0; }
-.intro > :last-child { margin-block-end: 0; }
-.intro a { color: var(--color-heading); }
-.intro a:hover { color: var(--color-action); }
+.panel a:dir(rtl) { line-height: var(--line-height-control); }
+.panel a:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+.catalog { background: var(--color-canvas); padding-block: clamp(48px, 6vw, 88px); }
+.intro { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 28px; }
+.intro h2::before {
+  content: ""; display: block; inline-size: 32px; block-size: 3px;
+  margin-block-end: 14px; border-radius: 3px; background: var(--color-accent);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-block-start: clamp(23px, 3vw, 40px);
+}
+@media (width <= 650px) {
+  .wrap { inline-size: calc(100% - 32px); }
+  .hero { padding-block-start: 35px; }
+  .stage { inline-size: 100%; grid-template-columns: 8% 80% 8%; gap: 2%; padding-inline: 0; }
+  .stage[data-count="1"], .stage[data-count="2"] { grid-template-columns: 8% 80% 8%; }
+  .panel { border-width: 3px; }
+  .panel[data-position="center"] { grid-column: 2; }
+  .panel:not([data-position="center"]) { inline-size: 48vw; aspect-ratio: 1.65; }
+  .panel[data-position="start"] { justify-self: end; }
+  .panel:not([data-position="center"]) a { display: none; }
+  .intro, .cards { grid-template-columns: minmax(0, 1fr); }
+  .intro { gap: 12px; }
+  .cards { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel img { transition: none; }
+}

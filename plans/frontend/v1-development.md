@@ -111,7 +111,7 @@ Design the directory using the standard header and footer, a compact page introd
 
 ### FE-02.5 — Refresh the Services directory concept
 
-**Status** Mockup verified locally, awaiting Owner design review. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [SVC-01](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). **Design references** FE-04.8 Home and FE-05.14–15 service details.
+**Status** Owner approved the verified mockup on 2026-12-03. **Scope** Automex English and Infinity Dari, Pashto and English. **Requirements** [SVC-01](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). **Design references** FE-04.8 Home and FE-05.14–15 service details.
 
 1. Prepare one responsive HTML concept in the [directory inventory](../../designs/public-website/README.md#services-directory-mockups). Use the compact header and a three-panel service-art hero. Give the directory six cards in Home order, local descriptions, service links and available video actions, followed by the Home quote panel and footer.
 2. Check the four localized views at desktop and phone sizes, including RTL order, focus, navigation and deferred media. Present the design to the Owner. The existing directory remains the implemented reference until approval.
@@ -380,6 +380,13 @@ Create lightweight landscape and portrait fallback posters. Prefer the approved 
 
 - Verify that reordering or unpublishing a capability in Wagtail updates its public page, links, and affected locale while the other brand remains available.
 - Once Digital Marketing & SEO and Video Marketing have approved published videos, verify the featured and demo players with the real posters and captions, including mobile playback and seeking. After unpublishing an approved placement in a test environment, confirm its direct asset link stops serving.
+
+### FE-05.16 — Implement the approved Services directory
+
+**Status** Implemented and verified locally. See the [verification record](../../progress/frontend/v1-development.md#2026-12-03--fe-0516--shared-services-directory). **Scope** Automex English and Infinity Dari, Pashto and English. **Requirement** [SVC-01](../../requirements/WEBSITE-REQUIREMENTS.md#2-dynamic-service-pages). Use the [approved directory design](../../designs/public-website/automex/services/services-directory-concept.html), published directory data and scoped service media.
+
+1. Render the compact header, linked service-art hero and six-card layout through the shared directory renderer. Use each app’s service images, Home quote panel and site footer. Preserve CMS order, rich content and conditional video playback.
+2. Check both Astro apps, responsive layouts, keyboard controls, media loading and RTL in the localized directory routes. Verify graceful rendering for fewer services or missing media.
 
 ## 6. FE-06 — Build Work, About, Contact content, and Privacy
 

@@ -16,13 +16,14 @@ interface Props {
   alternates: Alternate[];
   heroHeader?: boolean;
   compact?: boolean;
+  quoteInMobileMenu?: boolean;
   minimalLanguageSwitcher?: boolean;
 }
 
-const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, compact, minimalLanguageSwitcher = heroHeader } = Astro.props;
-const canOpenMenu = links.length > 0 || (!compact && quote !== undefined);
+const { locale, path, labels, siteName, logo, links, quote, alternates, heroHeader, compact, quoteInMobileMenu = !compact, minimalLanguageSwitcher = heroHeader } = Astro.props;
+const canOpenMenu = links.length > 0 || (quoteInMobileMenu && quote !== undefined);
 ---
-<header class:list={[styles.header, { [styles.heroHeader]: heroHeader, [styles.compact]: compact }]} data-site-header>
+<header class:list={[styles.header, { [styles.heroHeader]: heroHeader, [styles.compact]: compact, [styles.quoteInMenu]: quoteInMobileMenu }]} data-site-header>
   <div class={styles.bar}>
     <a class={styles.logo} href={`/${locale}/`} aria-label={`${siteName} · ${labels.home}`}>
       <img src={logo} alt={siteName} />
@@ -47,7 +48,7 @@ const canOpenMenu = links.length > 0 || (!compact && quote !== undefined);
           </a>
         ))}
       </div>}
-      {quote && !compact && (
+      {quote && quoteInMobileMenu && (
         <div class={styles.mobileAction}>
           <a class={styles.quote} href={quote.path}>{quote.label}<NavigationIcon name="arrow" /></a>
         </div>

@@ -1,28 +1,74 @@
 ---
+import type { ImageMetadata } from "astro";
 import type { Page } from "@automation-excellence/api-contract/content";
 import QuotePanel from "../contact/QuotePanel.astro";
 import { scopedPath } from "../site/routing";
-import type { QuoteContent } from "../site/types";
-import ServiceGrid from "./ServiceGrid.astro";
+import type { DetailMessages, QuoteContent } from "../site/types";
+import ShowcaseCard from "./ShowcaseCard.astro";
+import ShowcasePreview from "./ShowcasePreview.astro";
+import { loadServiceCards, type ServiceCardAssets } from "./service-cards";
+import { showcaseLayout } from "./showcase-layout";
+import shared from "./ServiceShowcase.module.css";
 import styles from "./ServicesDirectory.module.css";
 
-interface Props {
+interface Props extends ServiceCardAssets {
   page: Extract<Page, { type: "services" }>;
+  artwork: ImageMetadata;
+  labels: DetailMessages;
   quote?: QuoteContent;
-  quoteHeading: string;
 }
 
-const { page, quote, quoteHeading } = Astro.props;
-const { locale, title, content } = page;
-const items = content.items.filter(item => scopedPath(item.path, locale));
+const { page, artwork, labels, quote, ...assets } = Astro.props;
+const { title, content, locale } = page;
+const cards = await loadServiceCards(content.items, locale, "directory", artwork, assets);
+const [first, second, third] = cards;
+const panels = [third, first, second].filter(Boolean);
+const previews = cards.flatMap(card => card.video ? [card.video] : []);
+const contact = quote?.action && scopedPath(quote.action.path, locale) ? quote.action : undefined;
+const heading = title === labels.servicesTitle ? labels.homeServices : title;
+const words = heading.trim().split(/\s+/);
+const accent = words.pop();
+
+// Split plain introductory copy at a sentence boundary. Keep formatted CMS content intact.
+const body = content.bodyHtml.trim();
+const firstParagraph = /^<p>([^<>]+)<\/p>/u.exec(body);
+const sentence = firstParagraph?.[1].match(/^(.+?[.!?؟۔])\s+(.+)$/su);
+let lead = body;
+let introduction = "";
+if (cards.length && firstParagraph) {
+  lead = sentence ? `<p>${sentence[1]}</p>` : firstParagraph[0];
+  introduction = (sentence ? `<p>${sentence[2]}</p>` : "") + body.slice(firstParagraph[0].length);
+}
 ---
-<section class={styles.directory} aria-labelledby="directory-heading">
-  <div class={styles.wrap}>
-    <div class={styles.heading}>
-      <h1 id="directory-heading">{title}</h1>
-      {content.bodyHtml && <div class={styles.intro} set:html={content.bodyHtml} />}
+<div class={shared.showcase} data-services-directory data-media-gallery>
+  <section class:list={[shared.hero, styles.hero]} aria-labelledby="directory-heading">
+    <div class={styles.wrap}>
+      <h1 id="directory-heading">{words.join(" ")}{words.length > 0 && " "}<span>{accent}</span></h1>
+      {lead && <div class:list={[styles.lead, shared.copy]} set:html={lead} />}
+      {(cards.length > 0 || contact) && <div class={shared.actions}>
+        {cards.length > 0 && <a class={shared.button} href="#service-catalog">{labels.exploreServices} <span aria-hidden="true">↓</span></a>}
+        {contact && <a class={styles.quoteLink} href={contact.path}>{contact.label} <span class={shared.directionalArrow} aria-hidden="true">↗</span></a>}
+      </div>}
     </div>
-    <ServiceGrid items={items} headingLevel={2} />
-  </div>
-</section>
-{quote && <QuotePanel contact={quote} locale={locale} headingFallback={quoteHeading} directory />}
+    {panels.length > 0 && <div class={styles.stage} data-count={panels.length}>
+      {panels.map(card => <div class={styles.panel} data-position={card === first ? "center" : card === third ? "start" : "end"}>
+        <img src={card.art} alt="" fetchpriority={card === first ? "high" : "low"} decoding="async" />
+        <a href={card.path}>{card.title} <span class={shared.directionalArrow} aria-hidden="true">↗</span></a>
+      </div>)}
+    </div>}
+  </section>
+  {cards.length > 0 && <section class={styles.catalog} aria-labelledby="service-catalog">
+    <div class={styles.wrap}>
+      <div class={styles.intro}>
+        <h2 id="service-catalog" tabindex="-1">{labels.serviceCatalog}</h2>
+        {introduction && <div class={shared.copy} set:html={introduction} />}
+      </div>
+      <div class={styles.cards}>
+        {cards.map((card, index) => <ShowcaseCard {...card} image={card.art} messages={labels}
+          layout={showcaseLayout(index, cards.length)} directory />)}
+      </div>
+    </div>
+  </section>}
+  <ShowcasePreview locale={locale} titleId="directory-preview-title" closeLabel={labels.closePreview} previews={previews} />
+</div>
+{quote && <QuotePanel contact={quote} locale={locale} headingFallback={labels.homeContact} directory />}

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./capability-page": "./src/services/CapabilityPage.astro",
+    "./services-directory": "./src/services/ServicesDirectory.astro",
     "./service-showcase": "./src/services/ServiceShowcase.astro",
     "./home-page": "./src/home/HomePage.astro",
     "./media-figure": "./src/media/MediaFigure.astro",

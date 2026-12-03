@@ -16,6 +16,8 @@ Pages and forms shall be usable on mobile and desktop and support keyboard navig
 
 **SVC-01.** The Services directory shall link to one main page for each of the six service categories published for the current brand. A service page shall explain the main goal of the service, the problems it addresses, and what clients can request. Its content, capability list, featured media, and publication status shall be editable in the admin.
 
+The Automex English and Infinity Dari, Pashto and English directories shall use the compact header, a linked service-image hero, and a responsive catalog in publication order. Each card shall show the current brand’s service artwork and details link, with an on-demand video action when published. Reuse the localized Home quote panel and site footer. Mirror directional layout and links in Dari and Pashto.
+
 **SVC-02.** On Automex English and Infinity Dari, Pashto, and English, each main service page shall show its published capabilities in editorial order after the service overview. The standard service detail layout shall include the published title, summary, full description, optional approved image or video, and a link to the dedicated capability page. The dedicated page shall support a full-width image or video and all approved demo groups, with captions and descriptions.
 
 All service detail pages for Automex English and Infinity Dari, Pashto, and English shall use the Digital Marketing & SEO design, with the compact header, centered three-panel hero, overview, capability catalog, available work examples, Home quote section, and shared footer. The capability heading shall lead directly into all published cards in editorial order. For eight capabilities the desktop rows shall contain one feature, a lead card beside two stacked compact cards, one feature, two smaller cards and a final wide card. Each card shall show a static image or illustration and offer Read more, with Play video when an approved capability video exists. The detail page shall provide the full scope and gallery. The page shall link to the existing Contact page with the service selected.
@@ -101,6 +103,7 @@ Enforce these permissions on direct links, API requests, media, and admin action
 
 - A frontend release for either domain can be deployed independently. Both websites use the same backend, and staff manage both through the shared admin.
 - Home uses the compact header, three-panel hero and six-service catalog. Verify phone and desktop layouts in all four brand and locale combinations, including RTL navigation for Infinity Dari and Pashto.
+- Verify the directory’s linked hero, six-card composition, brand artwork, keyboard media controls and Home quote and footer at phone and desktop widths in all four brand and locale combinations.
 - Publishing an eligible service displays its main page and directory entry for the selected brand. Its published capability entries open their own detail pages.
 - The marketing main page plays an approved featured video. Its SEO work link opens a separate page that can show photos and videos, and its Video Marketing link opens a page with a playable demo.
 - Every service detail page shows all of its published capabilities in editorial order without a topic filter. Card actions work by keyboard, and closing an approved media preview returns focus to its trigger.

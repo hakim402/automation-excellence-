@@ -13,7 +13,7 @@ Both apps import fonts, styles, and artwork from the local `brand-kit/` director
 
 - Localized server-side routing, shared navigation and footer, and a language switcher that uses published translations of the current Infinity page.
 - CMS-driven Home pages with Hero, Services, Featured Work, and a Contact call to action. The Hero falls back to brand artwork, and Featured Work appears when Wagtail has published case studies for that locale.
-- CMS-driven Services directories with the published introduction and service order, the shared Home cards, and the published Home Contact panel for the current locale.
+- CMS-driven Services directories with linked service-art heroes, six service cards in publication order, and on-demand video actions. Each brand supplies its own artwork and reuses its localized Home contact panel and site footer.
 - Service and capability pages with full-width published image or video heroes, branded artwork when media is absent, full capability sections in Wagtail order, and approved detail galleries. Quote links carry the current selection to Contact for the FE-07 form.
 - Same-origin `/media/[reference]` delivery for approved placements. The frontend fetches site settings and page data server-side and renders published changes on subsequent requests.
 
