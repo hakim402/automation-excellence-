@@ -13,6 +13,8 @@
     "./quote-panel": "./src/contact/QuotePanel.astro",
     "./service-routing": "./src/services/service-routing.ts",
     "./site-seo": "./src/site/seo.ts",
+    "./site-preview": "./src/site/preview.ts",
+    "./preview-error": "./src/site/PreviewError.astro",
     "./site-layout": "./src/site/SiteLayout.astro",
     "./site-routing": "./src/site/routing.ts",
     "./site-types": "./src/site/types.ts",

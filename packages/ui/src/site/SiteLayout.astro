@@ -22,7 +22,8 @@ interface Props {
 }
 
 const { config, route, detailArtwork, compactHeader, headerNavigation } = Astro.props;
-const { locale, status, site, page } = route;
+const { locale, status, site, page, preview } = route;
+const previewLabel = { en: "Draft preview", prs: "پیش‌نمایش پیش‌نویس", ps: "د مسودې مخکتنه" }[locale];
 const detailPage = page?.type === "service" || page?.type === "capability" ? page : undefined;
 const workDirectory = page?.type === "work" ? page : undefined;
 const caseStudy = page?.type === "caseStudy" ? page : undefined;
@@ -59,7 +60,7 @@ const heading = homeHeading || page?.title || (status === 404 ? labels.notFound 
 const title = page?.seo.title || site?.seoDefaults.title || heading;
 const description = page?.seo.description || site?.seoDefaults.description;
 const documentTitle = title === siteName ? title : `${title} · ${siteName}`;
-const canonical = page && Astro.site ? new URL(page.path, Astro.site).href : undefined;
+const canonical = !preview && page && Astro.site ? new URL(page.path, Astro.site).href : undefined;
 const languages = page && alternates.length ? publishedLanguages(config, locale, page.path, alternates) : [];
 const socialImage = Astro.site ? new URL(config.socialPreview, Astro.site).href : undefined;
 const phone = site?.publicPhone?.trim();
@@ -89,10 +90,11 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
       <meta name="twitter:card" content="summary_large_image" />
     </>}
     {description && status === 200 && <meta name="description" content={description} />}
-    {status !== 200 && <meta name="robots" content="noindex" />}
+    {(preview || status !== 200) && <meta name="robots" content={preview ? "noindex, nofollow" : "noindex"} />}
   </head>
   <body>
     <a class={styles.skip} href="#main-content">{labels.skip}</a>
+    {preview && <p class={styles.previewNotice}>{previewLabel}</p>}
     <SiteHeader locale={locale} path={page?.path} labels={labels} siteName={siteName} logo={headerLogo} links={headerNavigation ?? navigation} quote={quote} alternates={alternates} heroHeader={heroHeader} compact={compactHeader || !!(workDirectory || caseStudy || privacyPage)} quoteInMobileMenu={page?.type === "services" || page?.type === "about" || !!workDirectory || !compactHeader} minimalLanguageSwitcher={hasCustomContent} />
     <main id="main-content" tabindex="-1" class:list={[styles.content, { [styles.customContent]: hasCustomContent }]}>
       {status !== 200 ? (
@@ -121,7 +123,7 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
         {page && page.type !== "home" && <div class={styles.body} set:html={page.content.bodyHtml} />}
       </div>}
     </main>
-    {(page || quote) && <QuoteDialog locale={locale} brand={config.brand} logo={logo} source={page?.path ?? contactPath} detailTitle={detailPage?.title} quoteLabel={labels.quote} />}
+    {!preview && (page || quote) && <QuoteDialog locale={locale} brand={config.brand} logo={logo} source={page?.path ?? contactPath} detailTitle={detailPage?.title} quoteLabel={labels.quote} />}
     <footer class={styles.footer}>
       <div class:list={[styles.wrap, styles.footerMain]}>
         <div>

@@ -6,6 +6,10 @@ export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
   server: { host: "127.0.0.1", port: 4322 },
+  session: {
+    cookie: { name: "infinity_preview", path: "/preview/", sameSite: "lax", maxAge: 300 },
+    ttl: 300,
+  },
   env: {
     schema: {
       BACKEND_API_ORIGIN: envField.string({ context: "server", access: "secret", optional: true }),

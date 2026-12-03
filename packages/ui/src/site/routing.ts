@@ -76,11 +76,11 @@ export async function resolveRoute(config: SiteConfig, localeParam: string | und
 }
 
 export function scopedMediaUrl(path: string | null | undefined, locale: Locale) {
-  const reference = path?.match(/^\/media\/([A-Za-z0-9_.-]{1,100})\/$/)?.[1];
+  const reference = path?.match(/^\/(?:preview\/[a-f0-9]{32}\/)?media\/([A-Za-z0-9_.-]{1,100})\/$/)?.[1];
   return reference && reference !== "." && reference !== ".." ? `${path}?locale=${locale}` : undefined;
 }
 
-export async function serveMedia(config: SiteConfig, request: Request, reference: string | undefined, method: "GET" | "HEAD", getBackend: GetBackend) {
+export async function serveMedia(config: SiteConfig, request: Request, reference: string | undefined, method: "GET" | "HEAD", getBackend: GetBackend, previewGrant?: string) {
   const locale = new URL(request.url).searchParams.get("locale") ?? undefined;
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   if (!supportedLocale(config, locale) || !reference || !mediaReference.test(reference) || reference === "." || reference === "..") {
@@ -88,7 +88,7 @@ export async function serveMedia(config: SiteConfig, request: Request, reference
   }
 
   try {
-    const upstream = await getBackend().getMedia(locale, reference, method, request.headers.get("Range") ?? undefined);
+    const upstream = await getBackend().getMedia(locale, reference, method, request.headers.get("Range") ?? undefined, previewGrant);
     const type = upstream.headers.get("Content-Type")?.split(";", 1)[0] ?? "";
     if (upstream.status === 416) {
       await upstream.body?.cancel();
@@ -107,6 +107,6 @@ export async function serveMedia(config: SiteConfig, request: Request, reference
     return new Response(method === "GET" ? upstream.body : null, { status: upstream.status, headers });
   } catch (error) {
     if (!(error instanceof BackendApiError)) throw error;
-    return new Response(null, { status: error.status === 404 ? 404 : 503, headers });
+    return new Response(null, { status: error.status === 404 || (previewGrant && error.status === 403) ? 404 : 503, headers });
   }
 }

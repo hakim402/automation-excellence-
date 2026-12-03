@@ -1,6 +1,6 @@
 import { Agent, fetch } from "undici";
 import type { Locale, PageResult, Path } from "./content";
-import type { Site, Sitemap } from "./site";
+import type { Preview, PreviewRequest, Site, Sitemap } from "./site";
 
 interface BackendConfig {
   origin?: string;
@@ -12,6 +12,7 @@ interface BackendConfig {
 interface MediaRequest {
   method: "GET" | "HEAD";
   range?: string;
+  previewGrant?: string;
   signal: AbortSignal;
 }
 
@@ -35,22 +36,23 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
 
   const dispatcher = socketPath ? new Agent({ connect: { socketPath } }) : undefined;
 
-  async function request(url: URL, media?: MediaRequest, inquiry?: string) {
+  async function request(url: URL, { media, body, allow = [] }: { media?: MediaRequest; body?: string; allow?: number[] } = {}) {
     try {
       const headers: Record<string, string> = { Accept: media ? "*/*" : "application/json", Authorization: `Bearer ${token}` };
-      if (inquiry !== undefined) headers["Content-Type"] = "application/json";
+      if (body !== undefined) headers["Content-Type"] = "application/json";
       if (media) headers["Accept-Encoding"] = "identity";
       if (media?.range) headers.Range = media.range;
+      if (media?.previewGrant) headers["X-Preview-Grant"] = media.previewGrant;
       const response = await fetch(url, {
-        method: inquiry !== undefined ? "POST" : media?.method ?? "GET",
-        body: inquiry,
+        method: body !== undefined ? "POST" : media?.method ?? "GET",
+        body,
         dispatcher,
         headers,
         cache: "no-store",
         redirect: "error",
         signal: media?.signal ?? AbortSignal.timeout(timeoutMs),
       });
-      if (!response.ok && !(media && response.status === 416) && !(inquiry !== undefined && [400, 409, 422, 429].includes(response.status))) {
+      if (!response.ok && !allow.includes(response.status)) {
         await response.body?.cancel();
         throw new BackendApiError(response.status);
       }
@@ -61,8 +63,8 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
     }
   }
 
-  async function getJson<T>(url: URL): Promise<T> {
-    const response = await request(url);
+  async function getJson<T>(url: URL, body?: string): Promise<T> {
+    const response = await request(url, { body });
     try {
       return await response.json() as T;
     } catch {
@@ -72,11 +74,14 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
 
   return {
     async submitInquiry(body: string) {
-      const upstream = await request(new URL("/api/v1/inquiries/", base), undefined, body);
+      const upstream = await request(new URL("/api/v1/inquiries/", base), { body, allow: [400, 409, 422, 429] });
       const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
       const retry = upstream.headers.get("Retry-After");
       if (retry) headers.set("Retry-After", retry);
       return new Response(upstream.body, { status: upstream.status, headers });
+    },
+    getPreview(selection: PreviewRequest) {
+      return getJson<Preview>(new URL("/api/v1/preview/", base), JSON.stringify(selection));
     },
     getSitemap(locale: Locale) {
       const url = new URL("/api/v1/sitemap/", base);
@@ -93,13 +98,13 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
       url.search = new URLSearchParams({ locale, path }).toString();
       return getJson<PageResult>(url);
     },
-    async getMedia(locale: Locale, reference: string, method: "GET" | "HEAD", range?: string) {
+    async getMedia(locale: Locale, reference: string, method: "GET" | "HEAD", range?: string, previewGrant?: string) {
       const url = new URL(`/api/v1/media/${encodeURIComponent(reference)}/`, base);
       url.searchParams.set("locale", locale);
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        return await request(url, { method, range, signal: controller.signal });
+        return await request(url, { media: { method, range, previewGrant, signal: controller.signal }, allow: [416] });
       } finally {
         clearTimeout(timeout);
       }

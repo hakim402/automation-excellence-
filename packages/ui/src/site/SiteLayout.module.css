@@ -90,3 +90,12 @@
   color: var(--color-on-action);
   background: var(--color-action-hover);
 }
+
+.previewNotice {
+  margin: 0;
+  padding: 8px var(--site-gutter);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: var(--font-weight-action);
+  text-align: center;
+}

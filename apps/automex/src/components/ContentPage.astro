@@ -1,0 +1,72 @@
+---
+import ServicesDirectory from "@automation-excellence/ui/services-directory";
+import ContactPage from "@automation-excellence/ui/contact-page";
+import AboutPage from "@automation-excellence/ui/about-page";
+import HomePage from "@automation-excellence/ui/home-page";
+import SiteLayout from "@automation-excellence/ui/site-layout";
+import type { ContentRoute } from "@automation-excellence/ui/site-types";
+import { serviceParent } from "@automation-excellence/ui/service-routing";
+import { getHomeQuote, scopedMediaUrl } from "@automation-excellence/ui/site-routing";
+import "../../../../packages/ui/src/assets/brands/automex/styles/fonts.css";
+import "../../../../packages/ui/src/assets/brands/automex/styles/tokens.css";
+import heroArtwork from "../../../../packages/ui/src/assets/artwork/automex-home.png";
+import landscapePoster from "../../../../packages/ui/src/assets/brands/automex/assets/video-poster-landscape.webp";
+import portraitPoster from "../../../../packages/ui/src/assets/brands/automex/assets/video-poster-portrait.webp";
+import { serviceHeroes } from "../assets/service-heroes";
+import CapabilityPage from "@automation-excellence/ui/capability-page";
+import ServiceShowcase from "@automation-excellence/ui/service-showcase";
+import { siteConfig } from "../i18n/locales";
+import messages from "../i18n/messages/en.json";
+import { getBackend } from "../server/api";
+
+interface Props { route: ContentRoute }
+const { route } = Astro.props;
+
+const page = route.page;
+const posters = { landscape: landscapePoster.src, portrait: portraitPoster.src };
+const detailArtwork = page?.type === "service" || page?.type === "capability"
+  ? serviceHeroes[page.content.serviceKey] ?? heroArtwork
+  : undefined;
+const service = page?.type === "service" ? page : undefined;
+const capability = page?.type === "capability" ? page : undefined;
+const homeQuote = route.preview ? route.directoryQuote : service || capability ? await getHomeQuote(getBackend(), route.locale) : undefined;
+const parent = capability && serviceParent(capability);
+const headerNavigation = [
+  parent && { path: parent, label: capability?.content.serviceKey === "digital-marketing" ? "← Digital Marketing" : `← ${messages.backToService}` },
+  capability?.content.bodyHtml ? { path: "#capability-overview" as const, label: "Overview" } : undefined,
+  capability?.content.demos.some(demo => demo.media.some(media => scopedMediaUrl(media.url, route.locale)))
+    ? { path: "#work-examples" as const, label: messages.workExamples } : undefined,
+].filter(link => link !== undefined);
+---
+{route.page?.type === "home" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <HomePage page={route.page} artwork={heroArtwork} labels={messages}
+      serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : route.page?.type === "services" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ServicesDirectory page={route.page} labels={messages} quote={route.directoryQuote}
+      artwork={heroArtwork} serviceArtwork={serviceHeroes} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : route.page?.type === "contact" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ContactPage page={route.page} site={route.site!} config={siteConfig} artwork={heroArtwork}
+      serviceArtwork={serviceHeroes} backend={getBackend()} />
+  </SiteLayout>
+) : route.page?.type === "about" ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <AboutPage brand="automex" page={route.page} artwork={heroArtwork} supportArtwork={serviceHeroes.software}
+      secondaryArtwork={serviceHeroes["digital-marketing"]}
+      quote={route.directoryQuote} quoteHeading={messages.homeContact} />
+  </SiteLayout>
+) : service ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader>
+    <ServiceShowcase page={service} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote}
+      brand="automex" messages={messages} posters={posters} getPage={getBackend().getPage} />
+  </SiteLayout>
+) : capability ? (
+  <SiteLayout config={siteConfig} route={route} compactHeader headerNavigation={headerNavigation}>
+    <CapabilityPage page={capability} artwork={detailArtwork ?? heroArtwork} homeQuote={homeQuote}
+      brand="automex" messages={messages} posters={posters} />
+  </SiteLayout>
+) : <SiteLayout config={siteConfig} route={route} detailArtwork={detailArtwork} />}

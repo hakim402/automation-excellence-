@@ -1,0 +1,29 @@
+---
+import type { Locale } from "@automation-excellence/api-contract/content";
+interface Props { locale: Locale; status: 400 | 403 | 503 }
+const { locale, status } = Astro.props;
+const copy = {
+  en: ["Preview unavailable", "Open a new preview from the page editor in Wagtail.", "The preview service is temporarily unavailable. Please try again."],
+  prs: ["پیش‌نمایش در دسترس نیست", "از صفحهٔ ویرایش در واگتیل یک پیش‌نمایش تازه باز کنید.", "سرویس پیش‌نمایش موقتاً در دسترس نیست. لطفاً دوباره کوشش کنید."],
+  ps: ["مخکتنه نشته", "د واګټېل د سمون له پاڼې نوې مخکتنه پرانیزئ.", "د مخکتنې خدمت لنډمهاله بند دی. بیا هڅه وکړئ."],
+}[locale];
+---
+<!doctype html>
+<html lang={locale} dir={locale === "en" ? "ltr" : "rtl"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{copy[0]}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{copy[0]}</h1>
+      <p>{status === 503 ? copy[2] : copy[1]}</p>
+    </main>
+  </body>
+</html>
+<style>
+  body { font: 1rem/1.6 system-ui, sans-serif; margin: 0; }
+  main { max-inline-size: 35rem; margin-inline: auto; padding: 12vh 1.25rem 2rem; }
+</style>
