@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}Website Pages | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}">{% endblock %}
+{% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
         <div>
@@ -10,10 +10,10 @@
             <p>Manage the core pages and their translations.</p>
         </div>
         {% if creation_brands|length == 1 and languages|length == 1 %}
-            <a class="button workspace-primary" href="{% url 'workspace_add' 'page' creation_brands.0.pk %}">{% include 'workspace/icon.html' with icon='plus' only %} Add page</a>
+            <a class="workspace-primary" href="{% url 'workspace_add' 'page' creation_brands.0.pk %}">{% include 'workspace/icon.html' with icon='plus' only %} Add page</a>
         {% else %}
             <details class="workspace-popover" data-workspace-popover name="workspace-popover">
-                <summary class="button workspace-primary">{% include 'workspace/icon.html' with icon='plus' only %} Add page</summary>
+                <summary class="workspace-primary">{% include 'workspace/icon.html' with icon='plus' only %} Add page</summary>
                 <div class="workspace-popover-panel popover-end">
                     {% for brand in creation_brands %}
                         {% for code, label in languages %}{% if code in brand.definition.locales %}
@@ -39,10 +39,10 @@
                 <div class="website-pages-state" role="alert">
                     {% include 'workspace/icon.html' with icon='warn' only %}
                     <p>Could not load website pages</p>
-                    <a class="button button-secondary button-small workspace-control" href="{{ request.get_full_path }}">Try again</a>
+                    <a class="workspace-control" href="{{ request.get_full_path }}">Try again</a>
                 </div>
             {% elif page_obj.object_list %}
-                <table class="listing website-pages-table" role="table" aria-label="Website pages">
+                <table class="website-pages-table" role="table" aria-label="Website pages">
                     <thead role="rowgroup"><tr role="row">
                         <th scope="col" role="columnheader">Page</th><th scope="col" role="columnheader">Type</th>
                         <th scope="col" role="columnheader">Language</th><th scope="col" role="columnheader">Status</th>
@@ -81,7 +81,7 @@
                 <div class="website-pages-state">
                     {% include 'workspace/icon.html' with icon='search' only %}
                     <p>No matching website pages</p><small>Try another search or clear the filters.</small>
-                    <a class="button button-secondary button-small workspace-control" href="{{ clear_url }}">Clear filters</a>
+                    <a class="workspace-control" href="{{ clear_url }}">Clear filters</a>
                 </div>
             {% elif missing_only %}
                 <div class="website-pages-state">{% include 'workspace/icon.html' with icon='check' only %}<p>No missing translations</p></div>

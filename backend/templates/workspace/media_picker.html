@@ -10,21 +10,25 @@
             </div>
             <div class="workspace-picker-preview" data-picker-preview></div>
         </div>
-        <details data-picker-upload hidden>
+        <details class="workspace-picker-upload" data-picker-upload hidden>
             <summary>Upload new media</summary>
-            <form method="post" enctype="multipart/form-data" action="{% url 'workspace_upload_asset' active_brand %}">
+            <form class="workspace-form" method="post" enctype="multipart/form-data" action="{% url 'workspace_upload_asset' active_brand %}">
                 {% csrf_token %}
-                <label for="picker-upload-title">Title</label>
-                <input id="picker-upload-title" name="title" maxlength="180" required>
-                <label for="picker-upload-file">File</label>
-                <input id="picker-upload-file" name="file" type="file" required>
-                <button class="button button-secondary" type="submit">Upload and select</button>
-                <p role="status" data-upload-status></p>
+                <div class="workspace-field">
+                    <label for="picker-upload-title">Title</label>
+                    <input id="picker-upload-title" name="title" maxlength="180" required>
+                </div>
+                <div class="workspace-field">
+                    <label for="picker-upload-file">File</label>
+                    <input id="picker-upload-file" name="file" type="file" required>
+                </div>
+                <button class="workspace-control" type="submit">Upload and select</button>
+                <p class="workspace-upload-status" role="status" data-upload-status></p>
             </form>
         </details>
         <form method="dialog" class="workspace-form-actions">
-            <button type="submit" class="button button-secondary button-small workspace-control" value="cancel">Cancel</button>
-            <button type="submit" class="button workspace-primary" value="apply">Use selection</button>
+            <button type="submit" class="workspace-control" value="cancel">Cancel</button>
+            <button type="submit" class="workspace-primary" value="apply">Use selection</button>
         </form>
     </div>
 </dialog>

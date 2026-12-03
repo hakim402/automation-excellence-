@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}Edit media title | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}?v=delete-control">{% endblock %}
+{% block content %}
     <dialog class="workspace-dialog" open data-workspace-dialog aria-labelledby="edit-media-title">
         <header class="workspace-dialog-header">
             <h1 id="edit-media-title">Edit media title</h1>

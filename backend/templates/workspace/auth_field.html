@@ -1,0 +1,12 @@
+<div class="login-field">
+    {% if field.is_hidden %}
+        {{ field }}
+    {% else %}
+        <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+            <div class="login-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+        {% endif %}
+    {% endif %}
+    {{ field.errors }}
+</div>

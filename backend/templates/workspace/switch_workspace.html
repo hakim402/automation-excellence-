@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
     <header class="workspace-form-header"><h1 class="workspace-page-heading">{{ heading }}</h1></header>
     <section class="workspace-glass workspace-form-panel">
         <h2>Switch workspace</h2>
@@ -11,7 +11,7 @@
             {% csrf_token %}
             <input type="hidden" name="section" value="{{ workspace_section }}">
             {% for brand in destinations %}
-                <button class="button button-secondary button-small workspace-control" type="submit" name="brand" value="{{ brand.code }}">Switch to {{ brand.name }}</button>
+                <button class="workspace-control" type="submit" name="brand" value="{{ brand.code }}">Switch to {{ brand.name }}</button>
             {% endfor %}
         </form>
     </section>

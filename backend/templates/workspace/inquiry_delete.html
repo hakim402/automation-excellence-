@@ -1,8 +1,8 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}Delete inquiry | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
     <dialog class="workspace-dialog workspace-danger-dialog" open data-workspace-dialog aria-labelledby="delete-inquiry-heading">
         <header class="workspace-dialog-header"><h1 id="delete-inquiry-heading">Delete inquiry</h1><p>{{ inquiry.brand }} · {{ inquiry.created_at }}</p></header>
         <div class="workspace-dialog-body">

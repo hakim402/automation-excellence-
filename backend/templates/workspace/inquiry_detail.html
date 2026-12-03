@@ -1,14 +1,14 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}Inquiry | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
     <header class="workspace-form-header">
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/icon.html' with icon='left' only %} Inquiries</a>
         <div class="workspace-heading-row">
             <h1 class="workspace-page-heading"><bdi>{{ inquiry.name }}</bdi></h1>
             {% include 'workspace/status.html' with status=inquiry.get_status_display only %}
-            <a class="button workspace-primary button workspace-header-action" href="#assignment-heading" data-move-form="inquiry-assignment-form" data-dialog-id="inquiry-assignment-dialog">{% include 'workspace/icon.html' with icon='people' only %} Assign inquiry</a>
+            <a class="workspace-primary button workspace-header-action" href="#assignment-heading" data-move-form="inquiry-assignment-form" data-dialog-id="inquiry-assignment-dialog">{% include 'workspace/icon.html' with icon='people' only %} Assign inquiry</a>
         </div>
     </header>
     <div class="workspace-editor-grid">
@@ -72,7 +72,7 @@
                 {% if delivery_reason %}<p>{{ delivery_reason }}</p>{% endif %}
                 {% if job.status == "failed" %}<form method="post">
                     {% csrf_token %}<input type="hidden" name="action" value="retry">
-                    <button class="button button-secondary button-small workspace-control" type="submit">Retry notification</button>
+                    <button class="workspace-control" type="submit">Retry notification</button>
                 </form>{% endif %}
             </section>
             <section class="workspace-glass workspace-form-panel">
@@ -86,12 +86,12 @@
                     <li><div><strong>New</strong><small>{{ inquiry.created_at }}</small></div>{% include 'workspace/status.html' with status='New' only %}</li>
                 </ul>
             </section>
-            {% if is_owner %}<a class="button button-secondary button-small workspace-control" href="{% url 'workspace_inquiry_delete' inquiry.pk %}">Delete inquiry</a>{% endif %}
+            {% if is_owner %}<a class="workspace-control" href="{% url 'workspace_inquiry_delete' inquiry.pk %}">Delete inquiry</a>{% endif %}
         </aside>
     </div>
     <dialog class="workspace-dialog" id="inquiry-assignment-dialog" aria-labelledby="assignment-dialog-heading">
         <header class="workspace-dialog-header workspace-panel-heading"><div><h2 id="assignment-dialog-heading">Assign inquiry</h2><p><bdi>{{ inquiry.name }}</bdi> · {{ inquiry.brand }}</p></div>
-            <button class="button button-secondary button-small workspace-control" type="button" data-close-moved-form>Cancel</button></header>
+            <button class="workspace-control" type="button" data-close-moved-form>Cancel</button></header>
         <div class="workspace-dialog-body"><div data-form-destination></div></div>
     </dialog>
 {% endblock %}

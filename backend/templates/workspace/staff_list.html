@@ -1,13 +1,13 @@
 {% extends 'workspace/base.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}{% endblock %}
-{% block workspace_content %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/website-pages.css' %}"><link rel="stylesheet" href="{% static 'workspace/forms.css' %}">{% endblock %}
+{% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
         <div><h1 class="workspace-page-heading">{{ heading }}</h1><p>Manage staff accounts and brand permissions.</p></div>
         <div class="workspace-list-actions">
-            <a class="button workspace-primary" href="{% url 'workspace_staff_add' %}">{% include 'workspace/icon.html' with icon='plus' only %} Add user</a>
+            <a class="workspace-primary" href="{% url 'workspace_staff_add' %}">{% include 'workspace/icon.html' with icon='plus' only %} Add user</a>
         </div>
     </header>
     <section class="workspace-glass website-pages-panel" aria-label="Staff accounts">
