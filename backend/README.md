@@ -19,7 +19,7 @@ The shared dashboard, account, and navigation live in `workspace/`. Brand, conte
 
 ## Local setup
 
-1. Start a PostgreSQL 17 server. Use an empty development database for the first migration.
+1. Start a PostgreSQL 17 server. For a new setup, create an empty development database before running migrations. Use the database name and role configured in `backend/.env`.
 2. In the repository root, run the setup below. If `backend/.env` already exists, keep it and check the required settings there.
 
    ```sh
@@ -31,7 +31,7 @@ The shared dashboard, account, and navigation live in `workspace/`. Brand, conte
    ```
 
 3. Set `DJANGO_SECRET_KEY` to a freshly generated key and `POSTGRES_PASSWORD` to your database password in `backend/.env`. The example uses database `automex_infinity_db`, user `postgres`, and `127.0.0.1:5432`. Change those values if your local instance uses different settings. Quote values with spaces or `#` in the dotenv file. Keep credentials private. Leave `POSTGRES_SSLMODE` unset for loopback development PostgreSQL without TLS so Django uses its default `prefer` mode. Use `verify-full` only with a TLS-enabled PostgreSQL server and a certificate that matches its hostname.
-4. Run the database setup and start the development server from `backend/`.
+4. Run migrations from `backend/`. On a new database, also run `setup_brands` and create the first Owner account. Start the development server after setup.
 
    ```sh
    .venv/bin/python manage.py migrate
@@ -42,9 +42,9 @@ The shared dashboard, account, and navigation live in `workspace/`. Brand, conte
 
 5. Open [Wagtail admin](http://127.0.0.1:8000/admin/). Sign in as the Django superuser to access both brands as Owner and add scoped staff accounts in Users & Access. The local [health check](http://127.0.0.1:8000/healthz/) reports that Django is running. The [readiness check](http://127.0.0.1:8000/readyz/) also requires a PostgreSQL connection.
 
-Generate a distinct random value for each frontend token with `.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'`. Put each value in the matching `FRONTEND_AUTOMEX_TOKEN` or `FRONTEND_INFINITY_TOKEN` and configure the same value in the matching Astro server when it is available.
+For frontend integration, generate one token per brand with `.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'`. Set `FRONTEND_AUTOMEX_TOKEN` and `FRONTEND_INFINITY_TOKEN` in Django and use the matching token as `BACKEND_API_TOKEN` in each Astro server. Keep the tokens in the server environment.
 
-Run `.venv/bin/python manage.py check` to check the Django configuration and `.venv/bin/python manage.py test` for the backend test suite. Run database tests with local development credentials that can create a disposable PostgreSQL test database.
+Run `.venv/bin/python manage.py check` to validate the local Django configuration.
 
 ### Recover local startup after moving the checkout
 
@@ -54,7 +54,7 @@ Check that PostgreSQL is listening on the host and port configured in `backend/.
 
 ## Backend test suites
 
-Run all tests from `backend/` with `.venv/bin/python manage.py test`. To run an individual group, pass its dotted name, such as `tests.admin`.
+Run all tests from `backend/` with `.venv/bin/python manage.py test`. Use local database credentials that can create a disposable test database. If you set `POSTGRES_TEST_DB`, choose a name dedicated to tests. To run one group, pass its dotted name, for example `.venv/bin/python manage.py test tests.admin`.
 
 | Test package | Coverage |
 |---|---|
@@ -71,13 +71,17 @@ Backend fixture files are in `tests/fixtures/`. Shared API contract fixtures liv
 
 Run Gunicorn from `backend/` with `config.wsgi:application`. Set `DJANGO_SETTINGS_MODULE=config.settings.staging` for staging and `config.settings.production` for production. Set the database variables, a secret key, both frontend tokens, explicit allowed hosts, the HTTPS admin base URL, and any required CSRF trusted origins in the service environment. Use a dedicated database role in hosted environments. Use the appropriate PostgreSQL TLS verification mode and CA for remote connections. Let the trusted reverse proxy overwrite `X-Forwarded-Proto` and keep the Gunicorn listener private.
 
-Run migrations, `setup_brands`, and `collectstatic` with the same settings before starting the hosted release. Serve the collected static directory through the reverse proxy and keep the media directory private.
+Before a hosted release, verify the database backup and retain the previous release for rollback. Run `manage.py check --deploy`, inspect pending migrations, and run `collectstatic --noinput` with the target settings. Use `setup_brands` to bootstrap a new database. Serve collected static files through the reverse proxy and keep uploaded media in private storage.
 
 Authorized media responses delegate to the [private Nginx location](deploy/nginx-private-media.conf) in staging and production. Use the same `MEDIA_ROOT` for Django and the Nginx `alias`, and retain the `internal` directive. The local settings serve authorized files and single byte ranges directly from Django. Public files and private media use separate roots.
 
+## Frontend API
+
 The [API contract package](../packages/api-contract/) contains shared TypeScript types and test fixtures.
 
-The live API exposes pages, site settings, sitemaps, and media under `/api/v1/`. Call it from the frontend server using the matching bearer token. A newly bootstrapped local database has site and locale trees. Published page routes become available after editorial publication. Tests load representative records into their disposable database.
+Astro calls the [v1 routes](api/v1/urls.py) from its server using the matching bearer token. The API returns published pages, site settings, sitemaps, and authorized media. It also accepts quote requests and exchanges draft preview grants. A new local database has the brand and locale trees after bootstrap. Publish a page from Wagtail to make its public route available.
+
+## Wagtail editorial workflows
 
 ### Edit service and capability media
 
@@ -95,10 +99,14 @@ Select the pencil on a Media Library card, edit the title, and choose **Save tit
 
 An Owner can choose **Delete permanently** in a page, work demo, or public settings editor, or on a Media Library card. Review the affected brand, language, and child pages before confirming. Deleting a page removes its same-language descendants and old routes. Deleting a work demo removes its placements and leaves the files in the Media Library for reuse.
 
-Deleting an uploaded image, video, or caption track also unlinks it from its work demos and site logo. Placements that lose their displayable media are cleared. An empty published demo returns to draft. A spoken clip that loses its final caption is removed from the affected demo and stays in the library. Media deletion removes the record and clears the original and rendition from private storage.
+Deleting an uploaded image, video, or caption track also unlinks it from its work demos and site logo. Placements that lose their displayable media are cleared. An empty published demo returns to draft. A spoken clip that loses its final caption is removed from the affected demo and stays in the library. Media deletion removes the record and queues the original and rendition for cleanup from private storage. If the admin reports pending file cleanup, run `manage.py purge_deleted_media` with the same storage settings.
 
-### Draft previews and inquiry submissions
+### Draft previews
 
 The Wagtail preview action issues a five-minute link for the matching frontend. Set `FRONTEND_AUTOMEX_PREVIEW_ORIGIN` and `FRONTEND_INFINITY_PREVIEW_ORIGIN` to the frontend origins for that environment. Local defaults are `http://127.0.0.1:4321` and `http://127.0.0.1:4322`, respectively. Staging requires explicit HTTPS origins for preview, and production defaults to the public brand origins. Its preview route exchanges the grant through `POST /api/v1/preview/` and holds it server-side for draft requests using `X-Preview-Grant`. Do not log the handoff query string.
 
+## Inquiry intake and delivery
+
 Quote submissions go to `POST /api/v1/inquiries/` with the same server-side bearer credential. Preserve the submission ID when retrying the same details. Django validates the brand and locale, checks the current source and selection, and stores the inquiry and one pending notification together. The frontend is responsible for its same-origin submission and visitor-facing validation and confirmation.
+
+For email delivery, configure an eligible recipient for each brand, configure SMTP, and run the scheduled inquiry worker. A saved inquiry appears in the brand inbox as soon as intake succeeds. The notification job tracks email delivery separately.
