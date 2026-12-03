@@ -10,6 +10,8 @@
 .workspace-form-panel h2 { margin-block-end: .75rem; }
 .workspace-field { margin-block-end: 1rem; }
 .workspace-field label { display: block; }
+.workspace-field :is(input, select, textarea) { max-inline-size: 100%; }
+.workspace-form-panel { overflow-wrap: anywhere; }
 .workspace-section-disclosure { margin-block: .75rem; }
 .workspace-section-disclosure summary { cursor: pointer; font-weight: 600; }
 .workspace-section-disclosure[open] > summary { margin-block-end: 1rem; }
@@ -42,4 +44,28 @@
 }
 @media (max-width: 540px) {
     .workspace-picker-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.workspace-icon-definitions { display: none; }
+.workspace-icon {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -.125em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.workspace-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+.workspace-media-cover img {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 12rem;
+    object-fit: contain;
 }

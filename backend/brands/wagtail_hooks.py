@@ -48,3 +48,9 @@ def scope_native_menu(request, menu_items):
 @hooks.register("construct_settings_menu")
 def scope_native_settings_menu(request, menu_items):
     menu_items.clear()
+
+
+@hooks.register("construct_search")
+def hide_unscoped_search(request, search_areas):
+    # The scoped record lists provide search for their authorized workspaces.
+    search_areas.clear()

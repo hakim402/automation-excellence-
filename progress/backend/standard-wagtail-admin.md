@@ -19,3 +19,11 @@ Extended the shared chooser to upload and select assets from the authorized bran
 Opened the Hero section by default and reused the service video placement controls for Home. Uploaded videos save as a linked Work Demo draft. Reviewed demos can be selected and published directly. The existing frontend player uses the published poster, captions and on-demand playback.
 
 All 41 scoped editorial, media, deletion, publishing, brand access and authentication tests passed. The new Home regression verifies draft isolation, poster and captions, and HTTP range delivery after publish. Chromium verified local Automex English and Infinity Pashto video playback after clicking, Infinity Dari still artwork and the unconfigured Infinity English fallback.
+
+## 2026-12-03 · WA-05 · Local review
+
+Checked desktop and mobile Wagtail sign-in, sidebar, both brand workspaces and their Home editors. Fixed editor icon sizing and responsive fields. Scoped list search remains available from the sidebar destinations. Reviewed the local frontends with sample content in Automex English and Infinity English, Dari, and Pashto.
+
+- [Wagtail admin](http://127.0.0.1:8000/admin/)
+- [Automex](http://127.0.0.1:4351/en/)
+- Infinity [English](http://127.0.0.1:4352/en/), [Dari](http://127.0.0.1:4352/prs/), and [Pashto](http://127.0.0.1:4352/ps/)

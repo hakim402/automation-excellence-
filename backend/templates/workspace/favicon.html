@@ -1,9 +1,0 @@
-{% load static %}
-{% if code == 'automex' %}
-    {% static 'workspace/favicons/automex-circle.ico' as favicon %}
-{% elif code == 'infinity' %}
-    {% static 'workspace/favicons/infinity-circle.ico' as favicon %}
-{% else %}
-    {% static 'workspace/favicons/admin-circle.ico' as favicon %}
-{% endif %}
-<link rel="icon" type="image/x-icon" href="{{ favicon }}">

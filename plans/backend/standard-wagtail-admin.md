@@ -1,5 +1,7 @@
 # Standard Wagtail admin for Automex and Infinity
 
+**Status** Implemented and verified locally. See the [progress log](../../progress/backend/standard-wagtail-admin.md).
+
 Use Wagtail's standard admin shell and controls for both brands. Preserve existing revision data, safe deletion, publication rules, media access, and brand and locale permissions. Public site styling stays in the Astro frontends.
 
 1. **WA-01 · Standard admin shell.** Restore Wagtail sign-in, account, and dashboard styling. Make scoped editorial routes accessible from Wagtail's menus. Move their shared shell to Wagtail's base template and remove the old shell assets and components where unused. Verify sign-in and both workspaces.
