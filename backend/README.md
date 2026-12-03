@@ -1,6 +1,6 @@
 # Automex and Infinity backend
 
-The shared Wagtail admin and versioned Django API use Python 3.13 and PostgreSQL 17.
+The shared Wagtail admin and versioned Django API target Python 3.13 and PostgreSQL 17. Install the Django 5.2 LTS and Wagtail 7.4 LTS versions pinned in [requirements.txt](requirements.txt).
 
 ## Backend ownership
 
@@ -13,7 +13,9 @@ The shared Wagtail admin and versioned Django API use Python 3.13 and PostgreSQL
 | `workspace/` | Shared admin access, company selection, dashboard, account, and list presentation |
 | `api/v1/` | Brand-scoped HTTP endpoints for the two frontend servers |
 
-The three business apps keep their staff-facing views and forms in `admin_ui/`. Wagtail discovers routes through each installed app’s `wagtail_hooks.py`. The installed app packages live under `apps/` and use their original Django app labels. The shared workspace is a Python package. Models, migrations, and management commands belong to the installed apps.
+Wagtail discovers domain admin routes through each app’s `wagtail_hooks.py`. The installed app packages live under `apps/` and use their original Django app labels. The shared workspace is a Python package. Models, migrations, and management commands belong to the installed apps.
+
+The shared dashboard, account, and navigation live in `workspace/`. Brand, content, and inquiry screens live in their respective `admin_ui/` packages. Shared templates and styles live under [templates/workspace/](templates/workspace/) and [static/workspace/](static/workspace/). Django resolves the Wagtail overrides under [templates/wagtailadmin/](templates/wagtailadmin/). The [v1 route table](api/v1/urls.py) is the starting point for backend API changes.
 
 ## Local setup
 
@@ -43,6 +45,12 @@ The three business apps keep their staff-facing views and forms in `admin_ui/`. 
 Generate a distinct random value for each frontend token with `.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'`. Put each value in the matching `FRONTEND_AUTOMEX_TOKEN` or `FRONTEND_INFINITY_TOKEN` and configure the same value in the matching Astro server when it is available.
 
 Run `.venv/bin/python manage.py check` to check the Django configuration and `.venv/bin/python manage.py test` for the backend test suite. Run database tests with local development credentials that can create a disposable PostgreSQL test database.
+
+### Recover local startup after moving the checkout
+
+If `backend/.venv/bin/python` points to the previous checkout path, move that environment aside and recreate it at the current path using the local setup steps. Virtual environments can contain absolute interpreter and command paths. Reuse the existing `backend/.env` and database configuration.
+
+Check that PostgreSQL is listening on the host and port configured in `backend/.env`. Use `manage.py migrate --check` to verify the database schema before starting the server. Confirm startup at `/readyz/` and open `/admin/login/`.
 
 ## Backend test suites
 
