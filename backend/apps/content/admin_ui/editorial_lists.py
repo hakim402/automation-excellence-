@@ -144,10 +144,10 @@ def demo_rows(records, codes, status, media_kind, search):
             "featuredVideo": "Featured video", "servicePreview": "Media on the parent service",
             "demos": "Capability gallery", "cover": "Cover image", "media": "Gallery",
         }.get(slot, slot.title() if slot else "—")
-        label = ", ".join(dict.fromkeys(asset.get_kind_display() for asset in linked_assets)) or "—"
+        label = ", ".join(dict.fromkeys(asset.get_kind_display() for asset in linked_assets)) or "No media"
         cells = [{"text": val} for val in (label, LANGUAGES[demo.locale_code], page, slot_text)] + [{"status": state, "note": live_note(demo, state)}]
         row = table_row(demo, "demo", cells, dict(demo.Origin.choices)[editorial_value(demo, "origin")])
-        row.update(caption=editorial_value(demo, "caption"), approval=editorial_value(demo, "approval_reference"),
+        row.update(media_label=label, language=LANGUAGES[demo.locale_code], placement_count=len(content), caption=editorial_value(demo, "caption"), approval=editorial_value(demo, "approval_reference"),
                    status=state, live_note=live_note(demo, state), asset=linked_assets[0] if linked_assets else None,
                    placement=page, placement_label=slot_text)
         rows.append(row)

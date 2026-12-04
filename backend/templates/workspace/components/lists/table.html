@@ -25,7 +25,6 @@
                     </td>{% endfor %}
                     <td class="page-record-action">
                         {% if row.url %}<a href="{{ row.url }}">{{ row.action|default:'Edit' }}<span class="workspace-visually-hidden">{{ row.title }}</span> {% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>{% endif %}
-                        {% if listing == 'demos' %}<a href="{% querystring demo=row.id %}#selected-demo" class="workspace-record-select">Details<span class="workspace-visually-hidden"> for {{ row.title }}</span></a>{% endif %}
                     </td>
                 </tr>
             {% endfor %}

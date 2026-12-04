@@ -99,13 +99,16 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         hidden = []
     if listing != "media":
         filters.append(choice_filter("locale", "Language", languages, locale, "All languages"))
-        filters.append(choice_filter("status", "Status", [(label, label) for label in ("Published", "Draft")], status, "All statuses"))
+        if listing == "demos":
+            hidden.append(("status", status))
+        else:
+            filters.append(choice_filter("status", "Status", [(label, label) for label in ("Published", "Draft")], status, "All statuses"))
     else:
         filters.append(choice_filter("sort", "Sort", [("newest", "Recently added"), ("title", "Title")], order))
         if media_kind:
             hidden.append(("kind", media_kind))
     if listing == "demos":
-        filters.append(choice_filter("kind", "Media type", MediaAsset.Kind.choices[:2], media_kind, "All media types"))
+        filters.append(choice_filter("kind", "Media type", MediaAsset.Kind.choices[:2], media_kind, "All types"))
     if listing == "cases":
         filters.append(choice_filter("service", "Service", ServiceKey.choices, service, "All services"))
     actions = []
@@ -118,7 +121,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
             args = [kind, code, language] if language else [kind, code]
             actions.append((label, reverse(route, args=args, query=query)))
     page = Paginator(rows, 20 if listing != "media" else 18).get_page(request.GET.get("page"))
-    selected_demo = next((row for row in page if str(row["id"]) == request.GET.get("demo")), page.object_list[0] if page.object_list else None) if listing == "demos" else None
+    selected_demo = next((row for row in page if str(row["id"]) == request.GET.get("demo")), None) if listing == "demos" else None
     if listing == "media":
         tabs = [("", "All files"), ("image", "Images"), ("video", "Videos"), ("captions", "Caption files")]
     else:
