@@ -2,7 +2,7 @@ from django.urls import path, reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 
-from apps.brands.admin_ui.staff import staff_edit, staff_list
+from apps.brands.admin_ui.staff import staff_edit, staff_history, staff_list
 from apps.content.admin_ui.views.settings import brand_details
 from workspace.access import workspace_access
 from workspace.dashboard import dashboard_records
@@ -20,6 +20,7 @@ def workspace_urls():
             ("workspace/staff/", staff_list, "workspace_staff_list"),
             ("workspace/staff/add/", staff_edit, "workspace_staff_add"),
             ("workspace/staff/<int:account_id>/", staff_edit, "workspace_staff_edit"),
+            ("workspace/staff/<int:account_id>/history/", staff_history, "workspace_staff_history"),
         )
     ]
 

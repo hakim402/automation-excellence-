@@ -1,0 +1,41 @@
+<div class="workspace-staff-table">
+    <table class="workspace-record-table" aria-label="Staff accounts" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">User</th>
+                <th scope="col" role="columnheader">Brand access</th>
+                <th scope="col" role="columnheader">Status</th>
+                <th scope="col" role="columnheader"><span class="workspace-visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+            {% for row in rows %}
+                <tr role="row">
+                    <th scope="row" role="rowheader" class="staff-user">
+                        {% if row.edit %}<a href="{{ row.edit }}" aria-haspopup="dialog">{% endif %}<bdi>{{ row.title }}</bdi>{% if row.edit %}</a>{% endif %}
+                        {% if row.email %}<small><bdi>{{ row.email }}</bdi></small>{% endif %}
+                    </th>
+                    <td role="cell" class="staff-brand-access">
+                        {% if row.access %}
+                            <ul aria-label="Brand access">
+                                {% for brand in row.access %}
+                                    <li>{% include 'workspace/components/branding/label.html' with code=brand.code label=brand.name only %}<bdi>{{ brand.roles }}</bdi></li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}<span class="workspace-staff-no-roles">No workspace roles</span>{% endif %}
+                    </td>
+                    <td role="cell" class="staff-status">{% include 'workspace/components/status.html' with status=row.status only %}</td>
+                    <td role="cell" class="staff-actions">
+                        <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+                            <summary aria-label="Actions for {{ row.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                            <div class="workspace-popover-panel popover-end">
+                                {% if row.edit %}<a href="{{ row.edit }}" aria-haspopup="dialog">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} Edit access</a>{% endif %}
+                                <a href="{{ row.history }}" aria-haspopup="dialog">{% include 'workspace/components/icons/icon.html' with icon='page' only %} Access history</a>
+                            </div>
+                        </details>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -1,15 +1,54 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{% if account %}Edit staff account{% else %}Add user{% endif %} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=staff-access">
+    <script defer src="{% static 'workspace/js/staff-access.js' %}"></script>
+{% endblock %}
 {% block content %}
-    <dialog class="workspace-dialog" open data-workspace-dialog aria-labelledby="staff-form-title">
-        <header class="workspace-dialog-header"><h1 id="staff-form-title">{% if account %}Edit staff account{% else %}Add user{% endif %}</h1><p>{{ staff_section_label }}</p></header>
+    <dialog class="workspace-dialog staff-access-dialog" open data-workspace-dialog aria-labelledby="staff-form-title">
+        <header class="workspace-dialog-header">
+            <h1 id="staff-form-title">{% if account %}Edit staff account{% else %}Add user{% endif %}</h1>
+            {% if account %}<p><bdi>{{ account.get_full_name|default:account.username }}</bdi></p>{% endif %}
+        </header>
         <div class="workspace-dialog-body">
-            <form method="post" data-pending>
+            <form method="post" data-pending data-staff-access>
                 {% csrf_token %}
                 {% include 'workspace/components/forms/errors.html' with form=form only %}
-                <div class="workspace-form-fields workspace-staff-fields">{% for field in form.visible_fields %}{% include 'workspace/components/forms/field.html' with field=field only %}{% endfor %}</div>
+                <section class="staff-form-section">
+                    <h2>Account details</h2>
+                    <div class="workspace-form-fields workspace-staff-fields">
+                        {% include 'workspace/components/forms/field.html' with field=form.first_name only %}
+                        {% include 'workspace/components/forms/field.html' with field=form.last_name only %}
+                        {% include 'workspace/components/forms/field.html' with field=form.email only %}
+                        {% include 'workspace/components/forms/field.html' with field=form.is_active only %}
+                    </div>
+                    <p class="workspace-form-muted" data-inactive-impact hidden>An inactive account cannot sign in.</p>
+                </section>
+                <section class="staff-form-section">
+                    <h2>Brand access</h2>
+                    <div class="workspace-form-fields workspace-staff-fields">
+                        {% for field, had_inquiry_access in role_fields %}
+                            <div{% if had_inquiry_access %} data-original-inquiry-access{% endif %}>
+                                {% include 'workspace/components/forms/field.html' with field=field only %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="workspace-form-muted" data-no-access-impact hidden>This account has no brand access. Select a role to allow workspace sign-in.</p>
+                    <p class="staff-access-impact" role="status" data-inquiry-impact hidden>Saving will clear this user’s inquiry assignments and notification recipient settings for the affected brands.</p>
+                    <details class="staff-role-help">
+                        <summary>What each role can do</summary>
+                        <dl class="workspace-publishing-scope">
+                            <div><dt>Editor</dt><dd>Manage content and media, save drafts, and preview.</dd></div>
+                            <div><dt>Publisher</dt><dd>Includes Editor access and can publish or unpublish content.</dd></div>
+                            <div><dt>Inquiry Manager</dt><dd>Read, assign, and update inquiries and manage follow-ups.</dd></div>
+                        </dl>
+                    </details>
+                </section>
+                <section class="staff-form-section">
+                    <h2>Password</h2>
+                    {% include 'workspace/components/forms/field.html' with field=form.temporary_password only %}
+                </section>
                 {% if account %}{% include 'workspace/components/forms/actions.html' with return_url=return_url submit_label='Save user' only %}
                 {% else %}{% include 'workspace/components/forms/actions.html' with return_url=return_url submit_label='Add user' only %}{% endif %}
             </form>

@@ -199,6 +199,32 @@ class BrandScopeTests(TestCase):
         self.assertIsNotNone(document.select_one('form[role="search"] input[name="status"][value="inactive"]'))
         self.assertNotContains(self.client.get(f'{staff_url}{links["Active"]}'), publisher.email)
 
+    def test_staff_directory_filters_roles_within_brand_and_keeps_view_on_edit(self):
+        account = self.staff["combined"]
+        self.client.force_login(self.owner)
+        filters = {"q": "combined Test", "staff_brand": "infinity", "role": Role.PUBLISHER, "status": "active", "page": 1}
+        directory = reverse("workspace_staff_list", query=filters)
+        response = self.client.get(directory)
+        row, = response.context["rows"]
+        self.assertEqual([(entry["code"], entry["roles"]) for entry in row["access"]], [
+            ("automex", "Editor, Inquiry Manager"), ("infinity", "Publisher"),
+        ])
+        wrong = reverse("workspace_staff_list", query={**filters, "staff_brand": "automex"})
+        self.assertEqual(self.client.get(wrong).context["rows"], [])
+        self.assertEqual(self.client.get(row["edit"]).context["return_url"], directory)
+        self.assertRedirects(self.client.post(row["edit"], {
+            "first_name": account.first_name, "last_name": account.last_name, "email": account.email,
+            "is_active": "on", "roles_automex": [Role.EDITOR], "roles_infinity": [Role.PUBLISHER],
+        }), directory)
+
+        history = self.client.get(row["history"])
+        self.assertEqual(history.context["return_url"], directory)
+        self.assertContains(history, "Removed Automex · Inquiry Manager")
+        self.assertContains(history, "Granted Infinity · Publisher")
+        self.assertContains(history, "Password set")
+        self.client.force_login(self.staff["publisher"])
+        self.assertEqual(self.client.get(row["history"]).status_code, 403)
+
     def test_account_reuses_workspace_and_wagtail_updates(self):
         self.client.force_login(self.owner)
         account = reverse("wagtailadmin_account")

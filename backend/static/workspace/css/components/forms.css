@@ -662,3 +662,16 @@
 .workspace .inquiry-reply-preview h2 { margin: 0; font-size: .9375rem; }
 .inquiry-reply-record { margin-block-start: .375rem; }
 .inquiry-reply-record summary { cursor: pointer; font-weight: 650; }
+
+.staff-access-dialog { inline-size: min(calc(100% - 2rem), 37rem); overflow-wrap: anywhere; }
+.staff-access-dialog [hidden] { display: none; }
+.staff-form-section + .staff-form-section { border-block-start: 1px solid var(--line); margin-block-start: 1rem; padding-block-start: .875rem; }
+.staff-form-section h2 { margin: 0 0 .625rem; font: 700 .9375rem var(--display-font); }
+.staff-form-section [data-field-name="email"] { grid-column: 1 / -1; }
+.staff-form-section .workspace-form-muted, .staff-form-section .staff-access-impact { margin-block-start: .625rem; }
+.staff-access-impact { color: #855209; }
+.staff-role-help { margin-block-start: .625rem; color: var(--muted); font-size: .8125rem; }
+.staff-role-help summary { cursor: pointer; font-weight: 650; }
+.staff-role-help dl { margin-block-start: .5rem; }
+.staff-access-events ul { margin-block-start: .375rem; padding-inline-start: 1.25rem; }
+.staff-access-events ul li { display: list-item; padding: 0; border: 0; }

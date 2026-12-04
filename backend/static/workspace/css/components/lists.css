@@ -306,3 +306,36 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
     .inbox-request { grid-column: 1 / -1; }
     .inbox-mobile-label { display: block; color: var(--muted); font-size: .6875rem; }
 }
+
+.workspace-staff-table { container: staff-directory / inline-size; }
+.workspace-staff-table table { min-inline-size: 0; inline-size: 100%; }
+.workspace-staff-table :is(th, td) { overflow-wrap: anywhere; }
+.workspace-staff-table .staff-user small { display: block; color: var(--muted); font-weight: 400; }
+.staff-brand-access ul { display: grid; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.staff-brand-access li { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); align-items: start; gap: .25rem .75rem; }
+.workspace-staff-no-roles { color: var(--muted); }
+.staff-actions { inline-size: 4.875rem; }
+@container staff-directory (max-width: 38rem) {
+    .workspace-staff-table :is(table, tbody) { display: block; }
+    .workspace-staff-table thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .workspace-staff-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 2.75rem;
+        align-items: start;
+        gap: .5rem .625rem;
+        padding: .875rem 1.0625rem;
+        border-block-end: 1px solid var(--line);
+    }
+    .workspace-staff-table tbody :is(th, td) { padding: 0; border: 0; }
+    .staff-user { grid-row: 1; grid-column: 1; align-self: center; }
+    .staff-actions { grid-row: 1; grid-column: 2; inline-size: auto; }
+    .staff-status, .staff-brand-access { grid-column: 1 / -1; }
+    .staff-status { grid-row: 2; }
+}

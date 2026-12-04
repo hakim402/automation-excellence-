@@ -1,0 +1,35 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}Staff access history | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=staff-access">{% endblock %}
+{% block content %}
+<dialog class="workspace-dialog staff-access-dialog" open data-workspace-dialog aria-labelledby="staff-history-title">
+    <header class="workspace-dialog-header">
+        <h1 id="staff-history-title">Access history</h1>
+        <p><bdi>{{ account.get_full_name|default:account.username }}</bdi></p>
+    </header>
+    <div class="workspace-dialog-body">
+        <ul class="workspace-activity staff-access-events">
+            {% for entry in events %}
+                <li><div>
+                    <strong>{% if entry.record.action == 'created' %}Account created{% else %}Access updated{% endif %}</strong>
+                    <small>{% if entry.record.actor %}<bdi>{{ entry.record.actor.get_full_name|default:entry.record.actor.username }}</bdi> · {% endif %}<time datetime="{{ entry.record.timestamp|date:'c' }}">{{ entry.record.timestamp|date:'M j, Y · H:i' }}</time></small>
+                    <ul>
+                        {% for role in entry.added %}<li>Granted {{ role }}</li>{% endfor %}
+                        {% for role in entry.removed %}<li>Removed {{ role }}</li>{% endfor %}
+                        <li>Account {% if entry.record.changes.active %}active{% else %}inactive{% endif %} after update</li>
+                        {% if entry.record.changes.passwordSet %}<li>Password set</li>{% endif %}
+                    </ul>
+                </div></li>
+            {% empty %}
+                <li>No access changes recorded for this account.</li>
+            {% endfor %}
+        </ul>
+        <div class="workspace-form-actions">
+            <a class="workspace-control" href="{{ return_url }}" autofocus>Close</a>
+            {% if history_page.has_previous %}<a class="workspace-control" href="{% querystring history_page=history_page.previous_page_number %}">Newer</a>{% endif %}
+            {% if history_page.has_next %}<a class="workspace-control" href="{% querystring history_page=history_page.next_page_number %}">Older</a>{% endif %}
+        </div>
+    </div>
+</dialog>
+{% endblock %}
