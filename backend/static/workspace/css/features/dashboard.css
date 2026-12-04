@@ -145,6 +145,30 @@
 @media (min-width: 72rem) {
     .dashboard-inquiries:has(> .dashboard-recent-inquiries) {
         grid-template-columns: minmax(0, 1fr) 21rem;
+        grid-auto-rows: 34rem;
+        align-items: stretch;
+    }
+
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) > #dashboard-inquiry-chart {
+        display: grid;
+        grid-template-rows: auto minmax(12rem, 1fr) auto;
+        overflow: auto;
+    }
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) .dashboard-trend { align-items: stretch; }
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) .dashboard-trend-summary { align-self: center; }
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) .dashboard-plot {
+        grid-template: "ticks plot" minmax(0, 1fr) ". dates" auto / auto minmax(0, 1fr);
+    }
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) .dashboard-ticks { block-size: auto; }
+
+    .dashboard-recent-inquiries {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .dashboard-recent-inquiries .dashboard-activity-list {
+        margin-inline: -.375rem;
+        padding-inline: .375rem;
+        overflow-y: auto;
     }
 }
 
