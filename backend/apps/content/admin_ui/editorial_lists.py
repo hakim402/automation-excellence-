@@ -43,7 +43,7 @@ def table_row(record, kind, cells, note=""):
 
 
 def service_rows(records, languages, locale, status, search):
-    columns = ["Capabilities", *(label for _, label in languages)]
+    columns = [label for _, label in languages]
     capable = Counter(page.path[:-page.steplen] for page in records if page.kind == PageKind.CAPABILITY)
     services = {}
     directories = []
@@ -83,16 +83,18 @@ def service_rows(records, languages, locale, status, search):
             continue
         if search and not any(search in editorial_value(page, "title").casefold() or search in editorial_value(page, "slug").casefold() for page in versions.values()):
             continue
-        cells = [{"text": capable[representative.path]}]
-        for code, _ in languages:
+        cells = []
+        for code, label in languages:
             version = versions.get(code)
             if code in SITES[brand].locales:
-                cells.append({"status": states[code], "note": live_note(version, states[code]),
-                              "url": reverse("workspace_editor", args=["page", version.pk])} if version else {"status": "Missing"})
+                cell = {"status": states[code], "note": live_note(version, states[code]),
+                        "url": reverse("workspace_editor", args=["page", version.pk])} if version else {"status": "Missing"}
+                cells.append({"language": label, **cell})
             else:
-                cells.append({"text": "—"})
+                cells.append({"language": label, "text": "—"})
         row = table_row(representative, "page", cells, editorial_value(representative, "slug"))
-        row["order"] = orders[brand]
+        row.update(order=orders[brand], capability_count=capable[representative.path],
+                   summary=editorial_value(representative, "summary"), language=LANGUAGES[representative.locale_code])
         rows.append(row)
     return columns, rows, directories
 

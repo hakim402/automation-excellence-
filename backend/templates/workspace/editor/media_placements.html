@@ -1,0 +1,29 @@
+{% if title == 'Service media' %}
+    <p class="demo-editor-note">For library uploads, save a draft and review the new Work Demo before publishing.</p>
+{% else %}
+    <p class="demo-editor-note">Choose from Work Demos. Save the page to keep your selections.</p>
+{% endif %}
+<div class="workspace-placement-grid"{% if title != 'Case study media' %} data-placement-columns{% endif %}>
+    {% for field in fields %}
+        <div class="workspace-placement" data-placement-panel{% if field.name == 'media_demos' %} data-placement-wide{% endif %}>
+            <div data-placement-heading></div>
+            {% include 'workspace/components/forms/field.html' with field=field only %}
+            <div>
+                <p class="demo-editor-empty" data-placement-empty hidden>No media selected.</p>
+                <ul class="demo-editor-list" data-placement-list aria-label="{{ field.label }}"></ul>
+            </div>
+            <template data-placement-row>
+                <li>
+                    <span class="demo-editor-thumb" aria-hidden="true">
+                        <img alt="" hidden>
+                        {% include 'workspace/components/icons/icon.html' with icon='work' only %}
+                    </span>
+                    <div class="demo-editor-info">
+                        <strong dir="auto" hidden></strong>
+                        <a dir="auto" target="_blank" rel="noopener" hidden></a>
+                    </div>
+                </li>
+            </template>
+        </div>
+    {% endfor %}
+</div>

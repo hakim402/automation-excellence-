@@ -99,10 +99,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         hidden = []
     if listing != "media":
         filters.append(choice_filter("locale", "Language", languages, locale, "All languages"))
-        if listing in ("demos", "cases"):
-            hidden.append(("status", status))
-        else:
-            filters.append(choice_filter("status", "Status", [(label, label) for label in ("Published", "Draft")], status, "All statuses"))
+        hidden.append(("status", status))
     else:
         filters.append(choice_filter("sort", "Sort", [("newest", "Recently added"), ("title", "Title")], order))
         if media_kind:
@@ -122,6 +119,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
             actions.append((label, reverse(route, args=args, query=query)))
     page = Paginator(rows, 20 if listing != "media" else 18).get_page(request.GET.get("page"))
     selected_demo = next((row for row in page if str(row["id"]) == request.GET.get("demo")), None) if listing == "demos" else None
+    selected_service = next((row for row in page if str(row["id"]) == request.GET.get("service_record")), None) if listing == "services" else None
     selected_case = None
     if listing == "cases":
         add_case_thumbnails(page.object_list)
@@ -144,7 +142,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         "rows": page, "page_obj": page, "record_label": singular, "record_plural": plural, "selection": selected,
         "primary_column": {"services": "Service", "cases": "Case study", "demos": "Demo"}.get(listing),
         "publishing_brands": [code for code in codes if Role.PUBLISHER in context["workspace_roles"][code]],
-        "columns": columns, "related": related, "selected_demo": selected_demo, "selected_case": selected_case, "list_url": list_url,
+        "columns": columns, "related": related, "selected_service": selected_service, "selected_demo": selected_demo, "selected_case": selected_case, "list_url": list_url,
         "filter_controls": filters, "hidden_filters": hidden, "search": search, "search_label": "Search media" if listing == "media" else f"Search {heading.lower()}",
         "tabs": tabs, "tab_param": "kind" if listing == "media" else "status", "tab_active": media_kind if listing == "media" else status,
         "add_label": add_label, "add_actions": actions, "unavailable": unavailable,

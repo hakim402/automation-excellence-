@@ -1,0 +1,48 @@
+<div class="workspace-services-table">
+    <table aria-label="Services and translation status" role="table">
+        <colgroup>
+            <col class="services-order-column"><col><col class="services-count-column">
+            {% for column in columns %}<col class="services-language-column">{% endfor %}
+            <col class="services-action-column">
+        </colgroup>
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">Order</th>
+                <th scope="col" role="columnheader">Service</th>
+                <th scope="col" role="columnheader">Capabilities</th>
+                {% for column in columns %}<th scope="col" role="columnheader">{{ column }}</th>{% endfor %}
+                <th scope="col" role="columnheader"><span class="workspace-visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+            {% for row in rows %}
+                <tr role="row">
+                    <td role="cell" class="services-order"><span class="services-mobile-label">Order</span>{{ row.order }}</td>
+                    <th scope="row" role="rowheader" class="services-title">
+                        <a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a>
+                        <small><bdi>{{ row.note }}</bdi>{% if selection == 'all' %} · {{ row.brand }}{% endif %}</small>
+                    </th>
+                    <td role="cell"><span class="services-mobile-label">Capabilities</span>{{ row.capability_count }}</td>
+                    {% for cell in row.cells %}
+                        <td role="cell"{% if not cell.status %} class="services-unavailable-language"{% endif %}>
+                            <span class="services-mobile-label">{{ cell.language }}</span>
+                            {% if cell.url %}<a href="{{ cell.url }}" aria-label="Edit {{ cell.language }} service. {{ cell.status }}">{% endif %}
+                            {% if cell.status %}{% include 'workspace/components/status.html' with status=cell.status only %}{% else %}{{ cell.text }}{% endif %}
+                            {% if cell.url %}</a>{% endif %}
+                            {% if cell.note %}<small>{{ cell.note }}</small>{% endif %}
+                        </td>
+                    {% endfor %}
+                    <td role="cell" class="services-row-actions">
+                        <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+                            <summary id="service-actions-{{ row.id }}" aria-label="Actions for {{ row.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                            <div class="workspace-popover-panel popover-end">
+                                <a href="{{ row.url }}">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} Edit service</a>
+                                <a aria-haspopup="dialog" href="{% querystring service_record=row.id %}">{% include 'workspace/components/icons/icon.html' with icon='page' only %} View details</a>
+                            </div>
+                        </details>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

@@ -235,3 +235,49 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 
 .record-details-dialog { overflow-wrap: anywhere; }
 .record-details-dialog .workspace-dialog-header h2 { margin-block-start: .25rem; }
+
+.workspace-services-table { container: services-table / inline-size; }
+.workspace-services-table table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
+.workspace-services-table :is(th, td) {
+    padding: .625rem .875rem;
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.workspace-services-table thead th { background: #e6eef8; color: var(--muted); font-size: .75rem; }
+.services-order { font-variant-numeric: tabular-nums; }
+.services-order-column { inline-size: 4.5rem; }
+.services-count-column { inline-size: 6.75rem; }
+.services-language-column { inline-size: 13%; }
+.services-action-column { inline-size: 4.75rem; }
+.workspace-services-table small { display: block; margin-block-start: .1875rem; color: var(--muted); font-weight: 400; }
+.workspace-services-table a { color: var(--ink); text-decoration: none; }
+.workspace-services-table a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; }
+.workspace-services-table .services-row-actions { text-align: end; }
+.services-mobile-label { display: none; }
+@container services-table (max-width: 42rem) {
+    .workspace-services-table :is(table, tbody) { display: block; }
+    .workspace-services-table colgroup { display: none; }
+    .workspace-services-table thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .workspace-services-table tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .625rem .875rem;
+        padding: .875rem;
+        border-block-end: 1px solid var(--line);
+    }
+    .workspace-services-table tbody :is(th, td) { padding: 0; border: 0; }
+    .workspace-services-table .services-title { grid-column: 1 / -1; grid-row: 1; padding-inline-end: 3.25rem; }
+    .workspace-services-table .services-row-actions { position: absolute; inset-block-start: .5rem; inset-inline-end: .875rem; }
+    .services-mobile-label { display: block; color: var(--muted); font-size: .6875rem; }
+    .services-unavailable-language { display: none; }
+}

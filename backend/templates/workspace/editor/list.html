@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=record-alignment"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=delete-control">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=service-table"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=delete-control">{% endblock %}
 {% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
@@ -26,6 +26,8 @@
         <div class="website-pages-content">
             {% if unavailable or not rows.object_list %}
                 {% include 'workspace/components/lists/empty.html' %}
+            {% elif listing == 'services' %}
+                {% include 'workspace/services/list.html' %}
             {% elif listing == 'demos' %}
                 {% include 'workspace/media/demo_list.html' %}
             {% elif listing == 'cases' %}
@@ -43,6 +45,9 @@
             <summary>Directories and capabilities</summary>
             <ul class="workspace-activity">{% for item in related %}<li><a href="{{ item.url }}"><bdi>{{ item.title }}</bdi></a><small>{{ item.brand }} · {{ item.note }}</small></li>{% endfor %}</ul>
         </details>
+    {% endif %}
+    {% if selected_service %}
+        {% include 'workspace/services/details.html' %}
     {% elif selected_case %}
         {% include 'workspace/cases/details.html' %}
     {% elif selected_demo %}

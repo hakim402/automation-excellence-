@@ -122,25 +122,34 @@ if (picker?.showModal) {
     }
 
     function renderPlacement(panel, options) {
-        const list = panel.querySelector("[data-case-placement-list]");
-        const template = panel.querySelector("[data-case-placement-row]");
+        const list = panel.querySelector("[data-placement-list]");
+        const template = panel.querySelector("[data-placement-row]");
         list.replaceChildren();
         for (const option of options) {
             const row = template.content.firstElementChild.cloneNode(true);
             const title = option.textContent.trim();
-            row.querySelector("strong").textContent = title;
+            const text = row.querySelector("strong");
             const link = row.querySelector("a");
-            link.href = option.dataset.demoUrl;
-            link.setAttribute("aria-label", `Open work demo: ${title}`);
+            if (option.dataset.demoUrl) {
+                link.hidden = false;
+                link.href = option.dataset.demoUrl;
+                link.textContent = title;
+                link.setAttribute("aria-label", `Open work demo: ${title}`);
+            } else {
+                text.hidden = false;
+                text.textContent = title;
+            }
             if (option.dataset.kind === "image" && option.dataset.preview) {
                 const image = row.querySelector("img");
+                image.addEventListener("load", () => {
+                    image.hidden = false;
+                    row.querySelector("svg").classList.add("has-thumbnail");
+                }, { once: true });
                 image.src = option.dataset.preview;
-                image.hidden = false;
-                row.querySelector("svg").classList.add("has-thumbnail");
             }
             list.append(row);
         }
-        panel.querySelector("[data-case-placement-empty]").hidden = options.length > 0;
+        panel.querySelector("[data-placement-empty]").hidden = options.length > 0;
     }
 
     function setupField(field) {
@@ -148,7 +157,7 @@ if (picker?.showModal) {
         opener.type = "button";
         opener.className = "workspace-control workspace-picker-open";
         opener.setAttribute("aria-haspopup", "dialog");
-        const panel = field.closest("[data-case-placement-panel]");
+        const panel = field.closest("[data-placement-panel]");
         const fieldLabel = field.labels[0];
         const placement = fieldLabel?.textContent.trim() || field.dataset.picker;
         opener.textContent = `Browse ${field.dataset.picker.toLocaleLowerCase()}`;
@@ -156,8 +165,10 @@ if (picker?.showModal) {
             const updateLabel = () => {
                 const options = Array.from(field.selectedOptions).filter(option => option.value);
                 if (panel) {
-                    opener.textContent = field.multiple ? "Manage gallery" : options.length ? "Change cover" : "Choose cover";
-                    opener.setAttribute("aria-label", opener.textContent);
+                    const subject = field.name === "media_cover" ? "cover" : "media";
+                    opener.textContent = field.multiple ? "Manage gallery" : `${options.length ? "Change" : "Choose"} ${subject}`;
+                    opener.setAttribute("aria-label", field.name === "media_cover"
+                        ? opener.textContent : `${opener.textContent} · ${placement}`);
                     renderPlacement(panel, options);
                 } else {
                     opener.textContent = options.length ? options.map(option => option.textContent).join(", ") : "Choose media";
@@ -200,8 +211,9 @@ if (picker?.showModal) {
             search.focus();
         });
         if (panel) {
-            const heading = panel.querySelector("[data-case-placement-heading]");
-            heading.append(fieldLabel, opener);
+            const heading = panel.querySelector("[data-placement-heading]");
+            if (fieldLabel) heading.append(fieldLabel);
+            heading.append(opener);
         } else {
             field.after(opener);
         }

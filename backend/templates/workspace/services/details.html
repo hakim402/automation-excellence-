@@ -1,0 +1,31 @@
+<dialog class="workspace-dialog record-details-dialog" open data-workspace-dialog aria-labelledby="service-detail-title">
+    <header class="workspace-dialog-header">
+        <p>Service details</p>
+        <h2 id="service-detail-title"><bdi>{{ selected_service.title }}</bdi></h2>
+        <p>{{ selected_service.brand }} · {{ selected_service.language }}</p>
+    </header>
+    <div class="workspace-dialog-body">
+        <dl class="workspace-publishing-scope">
+            {% if selected_service.summary %}<div><dt>Summary</dt><dd dir="auto">{{ selected_service.summary }}</dd></div>{% endif %}
+            <div><dt>Display order</dt><dd>{{ selected_service.order }}</dd></div>
+            <div><dt>Capabilities</dt><dd>{{ selected_service.capability_count }}</dd></div>
+            <div>
+                <dt>Translations</dt>
+                <dd><ul class="workspace-activity">
+                    {% for cell in selected_service.cells %}{% if cell.status %}
+                        <li>
+                            <div>{% if cell.url %}<a href="{{ cell.url }}">{{ cell.language }}</a>{% else %}{{ cell.language }}{% endif %}
+                                {% if cell.note %}<small>{{ cell.note }}</small>{% endif %}
+                            </div>
+                            {% include 'workspace/components/status.html' with status=cell.status only %}
+                        </li>
+                    {% endif %}{% endfor %}
+                </ul></dd>
+            </div>
+        </dl>
+        <div class="workspace-form-actions">
+            <a class="workspace-control" href="{{ request.path }}{% querystring service_record=None %}#service-actions-{{ selected_service.id }}" autofocus>Close</a>
+            <a class="workspace-primary" href="{{ selected_service.url }}">Edit service</a>
+        </div>
+    </div>
+</dialog>

@@ -4,7 +4,7 @@ from apps.content.admin_ui.forms.editorial import EditorialForm
 from apps.content.admin_ui.rich_text import WorkspaceBodyField, WorkspaceDraftail
 from apps.content.admin_ui.widgets import CreationSelect, DemoChoiceSelect, MediaChoiceSelect
 from apps.content.catalog import ServiceKey
-from apps.content.media import GALLERY_SLOTS, MEDIA_SLOTS
+from apps.content.media import GALLERY_SLOTS, MEDIA_SLOTS, TYPED_MEDIA_SLOTS
 from apps.content.models import (
     ContentPage,
     Demo,
@@ -196,10 +196,9 @@ class PageEditorForm(EditorialForm):
             model_field = ContentPage._meta.get_field("body")
             widget = WorkspaceDraftail(features=model_field.features, attrs={
                 "lang": draft.locale_code, "data-copy-direction": "ltr" if draft.locale_code == "en" else "rtl",
+                "data-inline-text-toolbar": "",
             })
             options = {}
-            if draft.kind in (PageKind.CAPABILITY, PageKind.CASE_STUDY):
-                widget.attrs["data-inline-text-toolbar"] = ""
             if draft.kind == PageKind.CAPABILITY:
                 options["help_text"] = "Appears on the parent service and the capability detail page."
             self.simple("body", model_field.formfield(label=body, widget=widget, form_class=WorkspaceBodyField, **options))
@@ -251,27 +250,14 @@ class PageEditorForm(EditorialForm):
         self.slot_keys = []
         slots = MEDIA_SLOTS.get(draft.kind, ())
         choices = Demo.objects.filter(branch__brand_id=draft.brand_id, branch__page__locale_id=draft.locale_id).order_by("title")
-        first_media = {}
-        case_media = {}
+        demo_assets = {}
         if slots:
-            if draft.kind == PageKind.CASE_STUDY:
-                for demo in choices.select_related("latest_revision"):
-                    items = demo.media_items if demo.live else editorial_value(demo, "media_items")
-                    if items:
-                        case_media[demo.pk] = [item["assetId"] for item in items]
-                        first_media[demo.pk] = case_media[demo.pk][0]
-            else:
-                for pk, items in choices.values_list("pk", "media_items"):
-                    if items:
-                        first_media[pk] = items[0].get("assetId")
+            choices = choices.select_related("latest_revision")
+            for demo in choices:
+                items = demo.media_items if demo.live else editorial_value(demo, "media_items")
+                demo_assets[demo.pk] = [item["assetId"] for item in items]
         library = MediaAsset.objects.filter(brand_id=draft.brand_id).order_by("title", "pk")
-        asset_ids = set(first_media.values()) | {pk for items in case_media.values() for pk in items}
-        assets = library.in_bulk(asset_ids)
-        previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
-        cover_previews = {
-            pk: next((asset for asset_id in items if (asset := assets.get(asset_id)) and asset.kind == MediaAsset.Kind.IMAGE), None)
-            for pk, items in case_media.items()
-        }
+        assets = library.in_bulk({pk for items in demo_assets.values() for pk in items})
         page_media_fields = []
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
@@ -282,6 +268,12 @@ class PageEditorForm(EditorialForm):
             if slot in home_fields and slot != "hero":
                 label = f"{SECTIONS[slot]} media"
             help_text = PLACEMENT_HELP.get((draft.kind, slot), "")
+            media_kind = TYPED_MEDIA_SLOTS.get(slot)
+            previews = {
+                pk: next((asset for asset_id in items if (asset := assets.get(asset_id))
+                          and (not media_kind or asset.kind == media_kind)), None)
+                for pk, items in demo_assets.items()
+            }
             accepts_library_media = (slot == "hero" and draft.kind in (PageKind.HOME, PageKind.SERVICE)
                                     or slot == "featuredVideo" and draft.kind == PageKind.SERVICE)
             if accepts_library_media:
@@ -291,19 +283,17 @@ class PageEditorForm(EditorialForm):
                 placement = self.library_placement_field(choices, library, kinds, previews, label, help_text)
             else:
                 placement_choices = choices
-                placement_previews = previews
                 attrs = {"data-picker": "Work demos"}
                 if draft.kind == PageKind.CASE_STUDY:
                     if slot == "cover":
-                        attrs["data-picker-kind"] = "image"
-                        placement_previews = cover_previews
+                        attrs["data-picker-kind"] = media_kind
                     elif initial:
                         placement_choices = choices.order_by(
                             Case(*(When(pk=pk, then=index) for index, pk in enumerate(initial)),
                                  default=len(initial), output_field=IntegerField()), "title", "pk",
                         )
                 placement = field_type(queryset=placement_choices, required=False, label=label,
-                                       help_text=help_text, widget=widget(attrs=attrs, previews=placement_previews))
+                                       help_text=help_text, widget=widget(attrs=attrs, previews=previews))
             field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
@@ -343,12 +333,14 @@ class PageEditorForm(EditorialForm):
             if assets:
                 choices.append((f"Uploaded {kind}s", assets))
         choices.append(("Work demos", demo_choices))
+        attrs = {"data-picker": "media", "data-upload-kinds": " ".join(kinds), "data-asset-keys": "typed"}
+        if len(kinds) == 1:
+            attrs["data-picker-kind"] = kinds[0]
         return forms.TypedChoiceField(
             choices=choices, coerce=records.__getitem__, empty_value=None, required=False, label=label,
             help_text=(help_text if self.draft.kind == PageKind.SERVICE else
                        f"{help_text} For a library file, save a draft and review the new Work Demo before publishing."),
-            widget=MediaChoiceSelect(attrs={"data-picker": "media", "data-upload-kinds": " ".join(kinds),
-                                            "data-asset-keys": "typed"}, previews=previews, records=records),
+            widget=MediaChoiceSelect(attrs=attrs, previews=previews, records=records),
         )
 
     def library_placements(self):
