@@ -1,46 +1,56 @@
 {% load tz %}
-<section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-trend-heading">
-    <div class="dashboard-panel-heading">
+<section id="dashboard-inquiry-chart" class="workspace-glass dashboard-panel" aria-labelledby="dashboard-trend-heading">
+    <div class="dashboard-panel-heading dashboard-chart-heading">
         <h2 id="dashboard-trend-heading">Inquiries over time</h2>
-        <small>Completed weeks (UTC)</small>
+        <div class="dashboard-chart-options">
+            <nav class="dashboard-chart-controls" aria-label="Group inquiries by">
+                {% for key, label, href in trend.choices %}
+                    <a href="{{ href }}"{% if key == trend.interval %} aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+            <small>{% if trend.interval == 'week' %}Last 4 completed weeks{% else %}{{ trend.periods.0.label }}{% endif %}</small>
+        </div>
     </div>
-    <dl class="dashboard-periods">
-        {% for period in trend.periods %}
-            <div class="dashboard-period">
-                <dt>
-                    {{ period.label }}
-                    <small>{{ period.start|utc|date:'M j, Y' }} – {{ period.end|utc|date:'M j, Y' }}</small>
-                </dt>
-                <dd>{{ period.total }}</dd>
+    <div class="dashboard-trend">
+        <div class="dashboard-trend-summary">
+            <strong>{{ trend.periods.0.total }}</strong><small>Total inquiries</small>
+            {% if trend.previous_points %}<small>{{ trend.periods.1.total }} prior period</small>{% endif %}
+        </div>
+        <div class="dashboard-plot" aria-hidden="true">
+            <div class="dashboard-ticks">
+                {% for value, position in trend.ticks %}<span style="--tick: {{ position }}%">{{ value }}</span>{% endfor %}
             </div>
-        {% endfor %}
-    </dl>
-    <div class="dashboard-plot" aria-hidden="true">
-        <div class="dashboard-ticks">
-            {% for value, position in trend.ticks %}<span style="--tick: {{ position }}%">{{ value }}</span>{% endfor %}
-        </div>
-        <svg class="dashboard-trend-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
-            {% for value, position in trend.ticks %}<line class="trend-gridline" x1="0" x2="300" y1="{{ position }}" y2="{{ position }}"/>{% endfor %}
-            <polyline class="trend-comparison" points="{{ trend.previous_points }}"/>
-            <polyline class="trend-current" points="{{ trend.current_points }}"/>
-        </svg>
-        <div class="dashboard-dates">
-            {% for start in trend.week_starts %}<span>{{ start|utc|date:'M j' }}</span>{% endfor %}
+            <svg class="dashboard-trend-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
+                <defs><linearGradient id="dashboard-trend-fill" x2="0" y2="100%"><stop offset="0" stop-color="#1e5fa8" stop-opacity=".25"/><stop offset="1" stop-color="#3fbaeb" stop-opacity=".025"/></linearGradient></defs>
+                {% for value, position in trend.ticks %}<line class="trend-gridline" x1="0" x2="300" y1="{{ position }}" y2="{{ position }}"/>{% endfor %}
+                <polygon points="0,100 {{ trend.current_points }} 300,100" fill="url(#dashboard-trend-fill)"/>
+                {% if trend.previous_points %}<polyline class="trend-comparison" points="{{ trend.previous_points }}"/>{% endif %}
+                <polyline class="trend-current" points="{{ trend.current_points }}"/>
+            </svg>
+            <div class="dashboard-dates">
+                {% for start, position in trend.axis_labels %}<span style="--tick: {{ position }}%">{{ start|utc|date:trend.axis_format }}</span>{% endfor %}
+            </div>
         </div>
     </div>
-    <details class="dashboard-weekly">
-        <summary>Weekly totals</summary>
-        <div class="dashboard-weekly-periods">
-            {% for period in trend.periods %}
-                <section aria-label="{{ period.label }} weekly inquiry totals">
-                    <h3>{{ period.label }}</h3>
-                    <dl>
-                        {% for start, count in period.weeks %}
-                            <div><dt>Week of {{ start|utc|date:'M j, Y' }}</dt><dd>{{ count }}</dd></div>
-                        {% endfor %}
-                    </dl>
-                </section>
-            {% endfor %}
-        </div>
-    </details>
+    <div class="dashboard-trend-footer">
+        <details class="dashboard-trend-totals">
+            <summary>{{ trend.totals_label }}</summary>
+            <div class="dashboard-period-totals">
+                {% for period in trend.periods %}
+                    <section aria-label="{{ period.label }} inquiry totals">
+                        <h3>{{ period.label }}</h3>
+                        <small>{{ period.start|utc|date:'M j, Y' }} – {{ period.end|utc|date:'M j, Y' }} (UTC)</small>
+                        <dl>
+                            {% for start, count in period.buckets %}
+                                <div><dt>{% if trend.interval == 'week' %}Week of {% endif %}{{ start|utc|date:trend.bucket_format }}</dt><dd>{{ count }}</dd></div>
+                            {% endfor %}
+                        </dl>
+                    </section>
+                {% endfor %}
+            </div>
+        </details>
+        {% if trend.previous_points %}
+            <ul class="dashboard-legend" aria-hidden="true"><li>Current period</li><li>Previous period</li></ul>
+        {% endif %}
+    </div>
 </section>

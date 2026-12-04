@@ -63,7 +63,7 @@ class DashboardTests(TestCase):
         NotificationJob.objects.filter(inquiry=hidden).update(status=NotificationJob.Status.FAILED)
 
     def dashboard(self):
-        with patch("workspace.metrics.timezone.now", return_value=MONDAY + timedelta(hours=1)):
+        with patch("workspace.metrics.now", return_value=MONDAY + timedelta(hours=1)):
             return self.client.get(reverse("workspace_home"))
 
     def test_owner_counts_and_drilldowns_match(self):
@@ -92,7 +92,7 @@ class DashboardTests(TestCase):
         current, previous = inquiry["trend"]["periods"]
         self.assertEqual(current["total"], 2)
         self.assertEqual(previous["total"], 2)
-        self.assertEqual([count for _, count in current["weeks"]], [1, 0, 0, 1])
+        self.assertEqual([count for _, count in current["buckets"]], [1, 0, 0, 1])
         self.assertEqual((current["start"], current["end"]), (MONDAY - timedelta(weeks=4), MONDAY - timedelta(days=1)))
         self.assertEqual((previous["start"], previous["end"]),
                          (MONDAY - timedelta(weeks=8), MONDAY - timedelta(weeks=4, days=1)))
@@ -101,7 +101,7 @@ class DashboardTests(TestCase):
         document = BeautifulSoup(response.content, "html.parser")
         panels = document.select(".dashboard > section, .dashboard > div")
         self.assertEqual([panel["class"][-1] for panel in panels],
-                         ["dashboard-attention", "dashboard-metrics", "dashboard-activity", "dashboard-panel"])
+                         ["dashboard-attention", "dashboard-metrics", "dashboard-panel", "dashboard-activity"])
         for field in ("new", "unassigned"):
             linked = self.client.get(inquiry[f"{field}_url"])
             self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
@@ -150,14 +150,44 @@ class DashboardTests(TestCase):
         inbox = self.client.get(metrics["failed_url"])
         self.assertEqual(inbox.context["page_obj"].paginator.count, 6)
 
-    def test_empty_inbox_has_a_short_state_and_no_empty_chart(self):
+    def test_empty_inbox_still_shows_the_chart_on_the_zero_baseline(self):
         self.client.force_login(self.owner)
         Inquiry.objects.filter(brand_id="automex").delete()
         response = self.dashboard()
         self.assertContains(response, "No inquiries yet.", count=1)
         self.assertNotContains(response, "Needs attention")
-        self.assertNotContains(response, "Inquiries over time")
+        self.assertContains(response, "Inquiries over time")
+        self.assertContains(response, '<polyline class="trend-current" points="0,100 100,100 200,100 300,100"></polyline>', html=True)
+        self.assertContains(response, "0 prior period")
         self.assertContains(response, "Unpublished changes", count=1)
+
+    def test_inquiry_chart_intervals_include_current_day_month_and_year(self):
+        self.client.force_login(self.owner)
+        auto = Brand.objects.get(pk="automex")
+        rollover = datetime(2027, 1, 1, tzinfo=UTC)
+        saved_inquiry(auto, created_at=rollover - timedelta(microseconds=1))
+        saved_inquiry(auto, created_at=rollover)
+        saved_inquiry(auto, created_at=rollover + timedelta(hours=4))
+        home = reverse("workspace_home")
+        with patch("workspace.metrics.now", return_value=rollover + timedelta(hours=1)):
+            for key, label, buckets, earliest, last_counts in (
+                ("day", "Day", 7, rollover - timedelta(days=6), [1, 1]),
+                ("month", "Month", 6, datetime(2026, 8, 1, tzinfo=UTC), [1, 1]),
+                ("year", "Year", 5, datetime(2023, 1, 1, tzinfo=UTC), [6, 1]),
+            ):
+                with self.subTest(interval=key):
+                    response = self.client.get(home, {"period": key})
+                    trend = response.context["dashboard_inquiries"]["trend"]
+                    current, = trend["periods"]
+                    self.assertEqual(len(current["buckets"]), buckets)
+                    self.assertEqual(current["start"], earliest)
+                    self.assertEqual(current["end"], rollover)
+                    self.assertEqual([total for _, total in current["buckets"][-2:]], last_counts)
+                    self.assertContains(response, f'aria-current="page">{label}</a>')
+                    self.assertNotContains(response, 'class="trend-comparison"')
+                    self.assertContains(response, "#dashboard-inquiry-chart", count=4)
+            invalid = self.client.get(home, {"period": "hour"})
+            self.assertEqual(invalid.context["dashboard_inquiries"]["trend"]["interval"], "week")
 
     def test_mixed_roles_and_brand_switch_do_not_leak_metrics(self):
         self.client.force_login(self.staff)
@@ -175,6 +205,7 @@ class DashboardTests(TestCase):
         self.client.post(choose, {"brand": "infinity"})
         scoped = self.dashboard()
         self.assertNotContains(scoped, "New inquiries")
+        self.assertNotContains(scoped, "Group inquiries by")
         self.assertNotContains(scoped, "View failed deliveries")
         self.assertContains(scoped, reverse("workspace_add", args=["page", "infinity"]))
         self.assertNotContains(scoped, reverse("workspace_add", args=["page", "automex"]))
