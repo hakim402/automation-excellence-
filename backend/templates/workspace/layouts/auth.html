@@ -10,14 +10,18 @@
     {% include 'workspace/components/branding/favicon.html' only %}
     <link rel="stylesheet" href="{% static 'workspace/css/base.css' %}">
     <link rel="stylesheet" href="{% static 'workspace/css/layout/ribbon.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/css/features/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/auth.css' %}?v=compact-sign-in">
 </head>
 <body class="workspace login-page">
     <div class="workspace-ribbon" aria-hidden="true"></div>
     <main class="login-card" id="main">
         <div class="login-identity">
             <p class="login-product">{% translate "Website Admin" %}</p>
-            <p class="login-description">{% translate "Manage content and inquiries for Automex and Infinity." %}</p>
+            <p class="login-description">{% translate "Manage website content and inquiries." %}</p>
+            <ul class="login-brands" aria-label="{% translate 'Companies' %}">
+                <li>{% include 'workspace/components/branding/mark.html' with code='automex' only %} <span>Automex</span></li>
+                <li>{% include 'workspace/components/branding/mark.html' with code='infinity' only %} <span>Infinity</span></li>
+            </ul>
         </div>
         <div class="login-panel">
             <header class="login-intro">

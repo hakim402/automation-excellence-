@@ -13,13 +13,13 @@
 .login-card {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-    inline-size: min(100%, 62rem);
-    min-block-size: 31.5rem;
+    inline-size: min(100%, 54rem);
+    min-block-size: 27rem;
     overflow: hidden;
     border: 1px solid #fff;
-    border-radius: 1.25rem;
-    background: rgb(255 255 255 / 88%);
-    box-shadow: 0 24px 72px #163a6426;
+    border-radius: 1.125rem;
+    background: #f9fbfe;
+    box-shadow: 0 18px 52px #163a6424;
 }
 
 .login-identity {
@@ -28,9 +28,9 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 1rem;
+    gap: .875rem;
     overflow: hidden;
-    padding: clamp(2rem, 4.5vw, 4rem);
+    padding: clamp(1.75rem, 4vw, 3rem);
     background:
         radial-gradient(ellipse at 100% 100%, #235e9d, transparent 65%),
         linear-gradient(145deg, #142f57, #0b2545 58%, #142f5d);
@@ -61,7 +61,7 @@
 .login-product {
     max-inline-size: 9ch;
     margin: 0;
-    font: 700 clamp(2.5rem, 4.2vw, 4rem)/1.02 "Space Grotesk", Inter, sans-serif;
+    font: 700 clamp(2.25rem, 3.6vw, 3.5rem)/1.02 "Space Grotesk", Inter, sans-serif;
     letter-spacing: -.045em;
 }
 
@@ -72,19 +72,46 @@
     font-size: 1rem;
 }
 
+.login-brands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem .875rem;
+    margin: .25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-brands li {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    color: #f0f6ff;
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.login-brands img {
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    padding: .25rem;
+    border-radius: .375rem;
+    background: #fff;
+    object-fit: contain;
+}
+
 .login-panel {
     align-self: center;
     min-inline-size: 0;
-    padding: clamp(2.25rem, 5vw, 4.25rem);
+    padding: clamp(1.875rem, 4vw, 3.25rem);
 }
 
 .login-intro {
-    margin-block-end: 1.5rem;
+    margin-block-end: 1.125rem;
 }
 
 .login-intro h1 {
     margin: 0 0 .375rem;
-    font: 700 clamp(2rem, 3vw, 2.75rem)/1.08 "Space Grotesk", Inter, sans-serif;
+    font: 700 clamp(1.875rem, 2.8vw, 2.375rem)/1.08 "Space Grotesk", Inter, sans-serif;
     letter-spacing: -.045em;
 }
 
@@ -96,7 +123,7 @@
 .login-panel form,
 .login-actions {
     display: grid;
-    gap: 1rem;
+    gap: .8125rem;
 }
 
 .login-field label {
@@ -110,7 +137,7 @@
 .login-page .login-field input:not([type="checkbox"]) {
     display: block;
     inline-size: 100%;
-    min-block-size: 3rem;
+    min-block-size: 2.75rem;
     padding: .625rem .8125rem;
     border-color: #9fb5cd;
     border-radius: .625rem;
@@ -187,7 +214,7 @@
 }
 
 .login-page .login-submit {
-    min-block-size: 3.125rem;
+    min-block-size: 2.875rem;
     border-radius: .625rem;
     box-shadow: 0 5px 13px #1e5fa838;
     font-size: 1rem;
@@ -248,7 +275,7 @@
 
     .login-identity,
     .login-panel {
-        padding: 1.5rem clamp(1.125rem, 5vw, 2rem);
+        padding: 1.25rem clamp(1.125rem, 5vw, 2rem);
     }
 
     .login-identity {
