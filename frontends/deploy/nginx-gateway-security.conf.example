@@ -1,0 +1,17 @@
+# Include in the public gateway's http context.
+map $uri $automation_excellence_log_path {
+    ~^/preview(?:/|$) /preview/[redacted];
+    default $uri;
+}
+
+log_format automation_excellence_safe escape=json
+    '{"time":"$time_iso8601","method":"$request_method","path":"$automation_excellence_log_path",'
+    '"host":"$host","status":$status,"bytes":$body_bytes_sent,"seconds":$request_time}';
+
+map "$request_method:$uri" $automation_excellence_auth_client {
+    default "";
+    ~^POST:/admin/(?:login|password_reset)/?$ $binary_remote_addr;
+}
+
+limit_req_zone $binary_remote_addr zone=automation_excellence_public:10m rate=30r/s;
+limit_req_zone $automation_excellence_auth_client zone=automation_excellence_auth:10m rate=12r/m;
