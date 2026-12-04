@@ -21,19 +21,23 @@
             </ul>
         </div>
     {% endif %}
+    {% if obj.live and publisher %}
+        <form id="workspace-unpublish-form" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending hidden>
+            {% csrf_token %}
+            <input type="hidden" name="revision" value="{{ obj.live_revision_id|default_if_none:'' }}">
+        </form>
+    {% endif %}
     <div class="workspace-form-actions workspace-publishing-actions">
         <button class="workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
         {% if publisher %}
             <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish"{% if kind == "page" and status == "Published" and not form.is_bound %} hidden data-publish-on-edit{% endif %}>Publish</button>
         {% endif %}
         {% if obj.live and publisher %}
-            <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
-                {% csrf_token %}<input type="hidden" name="revision" value="{{ obj.live_revision_id|default_if_none:'' }}"><button class="workspace-control" type="submit">Unpublish</button>
-            </form>
+            <button class="workspace-control" type="submit" form="workspace-unpublish-form">Unpublish</button>
         {% endif %}
         {% if kind == 'page' %}
             <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
-                <summary aria-label="More page actions" title="More page actions">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                <summary class="workspace-control" aria-label="More page actions" title="More page actions">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
                 <div class="workspace-popover-panel popover-end">
                     {% include 'workspace/pages/secondary_actions.html' with revision=obj.latest_revision_id page_id=obj.pk %}
                 </div>

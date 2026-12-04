@@ -55,10 +55,8 @@
 .workspace-publishing-scope dd { margin: 0; font-size: .8125rem; }
 .workspace-publishing-section { margin-block-start: 1rem; padding-block-start: .875rem; border-block-start: 1px solid var(--line); }
 .workspace-publishing-section h3 { margin: 0 0 .375rem; color: var(--workspace-heading); font: 700 .9375rem var(--display-font); }
-.workspace-publishing-actions form { margin: 0; }
 .workspace-preview-form { flex-basis: 100%; display: grid; justify-items: end; gap: .5rem; }
 .workspace-preview-form .workspace-field { inline-size: 100%; }
-.workspace-unpublish { margin-block-start: .75rem; text-align: end; }
 
 .workspace-activity { margin: 0; padding: 0; list-style: none; font-size: .8125rem; }
 .workspace-activity li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding-block: .625rem; }
@@ -322,22 +320,24 @@
 .workspace-upload-status:empty { display: none; }
 
 [data-page-editor] .workspace-status::before { content: none; }
+/* The glass panels create separate stacking contexts. Raise Publishing while its menu is open. */
+[data-page-editor] .workspace-publishing:has(.page-actions[open]) { z-index: 1; }
+
 [data-page-editor] .workspace-publishing-actions {
     flex-wrap: nowrap;
     align-items: stretch;
     gap: .25rem;
 }
-.workspace [data-page-editor] .workspace-publishing-actions > :is(button, form) {
-    flex: 1;
+.workspace [data-page-editor] .workspace-publishing-actions > button {
+    flex: 1 1 0;
     min-inline-size: 0;
-    margin: 0;
+    min-block-size: 2.75rem;
+    padding: .375rem .25rem;
+    font-weight: 700;
 }
-.workspace [data-page-editor] .workspace-publishing-actions > button,
-.workspace [data-page-editor] .workspace-unpublish > button {
-    inline-size: 100%;
-    block-size: 100%;
-    padding-inline: .25rem;
-    font-size: .75rem;
+.workspace [data-page-editor] .workspace-publishing-actions .page-actions > summary {
+    padding: 0;
+    font-size: 1.125rem;
 }
 .workspace [data-publish-on-edit][hidden] { display: none; }
 .workspace-history-more { margin-block-start: .75rem; }
