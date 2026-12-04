@@ -1,6 +1,6 @@
 ---
 import type { Locale, Media } from "@automation-excellence/api-contract/content";
-import { scopedMediaUrl } from "../site/paths";
+import { mediaImageSrcSet, scopedMediaUrl } from "../site/paths";
 import styles from "./MediaFigure.module.css";
 
 interface Props {
@@ -19,7 +19,8 @@ const poster = scopedMediaUrl(media.posterUrl, locale) ?? videoPosterFallback;
 {source && (
   <figure class={styles.figure}>
     {media.kind === "image" ? (
-      <img src={source} alt={media.alt ?? ""} width={media.width ?? undefined} height={media.height ?? undefined}
+      <img src={source} srcset={mediaImageSrcSet(source, media.width ?? undefined)}
+        sizes="(max-width: 767px) 88vw, 780px" alt={media.alt ?? ""} width={media.width ?? undefined} height={media.height ?? undefined}
         loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : undefined} decoding="async" />
     ) : (
       <video src={source} poster={poster} controls playsinline preload={videoPreload} aria-label={media.alt || media.caption || undefined}>

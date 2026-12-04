@@ -32,6 +32,7 @@ RECORD_REF = re.compile(r"([pb])([1-9][0-9]{0,18})\.([a-f0-9]{48})\Z")
 class Delivery:
     file: object
     content_type: str
+    width: int | None = None
 
 
 def valid_id(value):
@@ -191,7 +192,9 @@ def asset_url(origin, locale, inclusion, asset, role, asset_map):
     signature = salted_hmac("scoped-media-v1", key, algorithm="sha256").hexdigest()[:48]
     reference = f"{origin}.{signature}"
     rendition = asset.rendition
-    asset_map[reference] = Delivery(rendition or asset.original, "image/webp" if rendition else asset.content_type)
+    asset_map[reference] = Delivery(
+        rendition or asset.original, "image/webp" if rendition else asset.content_type, asset.rendition_width or asset.width,
+    )
     return f"/media/{reference}/"
 
 
@@ -214,18 +217,14 @@ def media_item(origin, locale, inclusion, item, assets, asset_map, caption):
     }
 
 
-def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
-    demo_overrides = demo_overrides or {}
-    placements = {slot: ids for slot, ids in page.media_slots.items() if slot not in excluded_slots}
-    selected = {demo_id for ids in placements.values() for demo_id in ids}
-    demos = Demo.objects.filter(
+def live_media_demos(page, selected):
+    return Demo.objects.filter(
         pk__in=selected, branch__brand_id=page.brand_id,
         branch__page__locale_id=page.locale_id, live=True, live_revision__isnull=False,
     ).in_bulk()
-    for pk, draft in demo_overrides.items():
-        if pk in selected and draft.brand_id == page.brand_id and draft.locale_code == page.locale_code:
-            demos[pk] = draft
 
+
+def demo_assets(brand_id, demos):
     ids = set()
     for demo in demos.values():
         for item in demo.media_items:
@@ -233,7 +232,35 @@ def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
             if item.get("posterId"):
                 ids.add(item["posterId"])
             ids.update(track["assetId"] for track in item.get("tracks", []))
-    assets = MediaAsset.objects.filter(brand_id=page.brand_id, pk__in=ids).in_bulk()
+    return MediaAsset.objects.filter(brand_id=brand_id, pk__in=ids).in_bulk()
+
+
+def page_media(page, *, demo_overrides=None, excluded_slots=(), namespace=""):
+    demo_overrides = demo_overrides or {}
+    placements = {slot: ids for slot, ids in page.media_slots.items() if slot not in excluded_slots}
+    selected = {demo_id for ids in placements.values() for demo_id in ids}
+    demos = live_media_demos(page, selected)
+    for pk, draft in demo_overrides.items():
+        if pk in selected and draft.brand_id == page.brand_id and draft.locale_code == page.locale_code:
+            demos[pk] = draft
+
+    assets = demo_assets(page.brand_id, demos)
+    return render_page_media(page, placements, demos, assets, namespace)
+
+
+def published_media_by_page(pages):
+    if not pages:
+        return {}
+    first = pages[0]
+    if any(page.brand_id != first.brand_id or page.locale_id != first.locale_id for page in pages):
+        raise ValueError("Batch media must share a brand and locale.")
+    selected = {demo_id for page in pages for ids in page.media_slots.values() for demo_id in ids}
+    demos = live_media_demos(first, selected)
+    assets = demo_assets(first.brand_id, demos)
+    return {page.pk: render_page_media(page, page.media_slots, demos, assets, "") for page in pages}
+
+
+def render_page_media(page, placements, demos, assets, namespace):
     slots = {}
     delivery = {}
     for slot, demo_ids in placements.items():

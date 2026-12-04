@@ -8,6 +8,7 @@ export async function serviceCardMedia(
   serviceKey: ServiceKey,
   getPage: ReturnType<typeof createBackendClient>["getPage"],
 ) {
+  if (card.cardMedia) return card.cardMedia;
   const placement = scopedMediaUrl(card.previewMedia?.url, locale) ? card.previewMedia : null;
   let image = placement?.kind === "image" ? placement : null;
   let video = placement?.kind === "video" ? placement : null;

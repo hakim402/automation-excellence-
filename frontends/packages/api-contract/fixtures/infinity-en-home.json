@@ -51,7 +51,11 @@
                 "serviceKey": "digital-marketing",
                 "title": "Digital Marketing & SEO",
                 "path": "/en/services/digital-marketing/",
-                "summary": "A sample search report."
+                "summary": "A sample search report.",
+                "cardMedia": {
+                  "heroMedia": null,
+                  "featuredVideo": null
+                }
               }
             ]
           },

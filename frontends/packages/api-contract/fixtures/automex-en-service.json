@@ -56,6 +56,19 @@
                 "height": 720,
                 "posterUrl": null,
                 "tracks": []
+              },
+              "cardMedia": {
+                "image": {
+                  "kind": "image",
+                  "url": "/media/automex-en-seo/",
+                  "alt": "A sample search report.",
+                  "caption": "A sample search report.",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": null,
+                  "tracks": []
+                },
+                "video": null
               }
             },
             {
@@ -80,6 +93,25 @@
                     "label": "en"
                   }
                 ]
+              },
+              "cardMedia": {
+                "image": null,
+                "video": {
+                  "kind": "video",
+                  "url": "/media/automex-en-video-demo/",
+                  "alt": null,
+                  "caption": "Video Marketing",
+                  "width": 1280,
+                  "height": 720,
+                  "posterUrl": "/media/automex-en-video-demo-poster/",
+                  "tracks": [
+                    {
+                      "url": "/media/automex-en-video-demo-captions/",
+                      "locale": "en",
+                      "label": "en"
+                    }
+                  ]
+                }
               }
             }
           ],

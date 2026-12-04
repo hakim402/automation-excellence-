@@ -1,4 +1,5 @@
 ---
+import { mediaImageSrcSet } from "../../site/paths";
 import type { Path } from "@automation-excellence/api-contract/content";
 import type { SiteMessages } from "../../site/types";
 import type { mediaPreview } from "../../media/media-preview";
@@ -23,7 +24,7 @@ const { id, title, summary, path, layout, messages, image, video, kind, director
 ---
 <section class:list={[styles.card, directory && styles.directoryCard]} data-capability={kind} data-layout={layout} aria-labelledby={id}>
   <div class={styles.visual} aria-hidden="true">
-    {image ? <img src={image} loading="lazy" decoding="async" alt="" /> : illustration && (
+    {image ? <img src={image} srcset={mediaImageSrcSet(image)} sizes="(max-width: 767px) 78vw, 590px" loading="lazy" decoding="async" alt="" /> : illustration && (
       <span class={styles.illustration} data-art={illustration.name}>
         {Array.from({ length: illustration.pieces }, () => <i></i>)}
       </span>

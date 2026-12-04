@@ -1,4 +1,5 @@
 ---
+import { mediaImageSrcSet } from "../../site/paths";
 import type { SiteMessages } from "../../site/types";
 import type { mediaPreview } from "../../media/media-preview";
 import styles from "./Showcase.module.css";
@@ -13,13 +14,15 @@ interface Props {
 
 const { still, hero, messages, videoLabel, contain } = Astro.props;
 const frame = [styles.frame, contain && styles.containArtwork];
+const srcset = mediaImageSrcSet(still, hero?.media.kind === "image" ? hero.media.width ?? undefined : undefined);
+const sizes = "(max-width: 767px) 84vw, 760px";
 ---
 <div class={styles.stage} data-showcase-stage>
-  <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
-  <div class={styles.wing} aria-hidden="true"><img src={still} alt="" fetchpriority="low" decoding="async" /></div>
+  <div class={styles.wing} aria-hidden="true"><img src={still} srcset={srcset} sizes={sizes} alt="" decoding="async" /></div>
+  <div class={styles.wing} aria-hidden="true"><img src={still} srcset={srcset} sizes={sizes} alt="" decoding="async" /></div>
   {hero ? (
     <a class:list={frame} href={hero.source} data-preview={hero.id}>
-      <img src={still} alt={hero.media.kind === "image" ? hero.media.alt ?? "" : ""} fetchpriority="high" decoding="async" />
+      <img src={still} srcset={srcset} sizes={sizes} alt={hero.media.kind === "image" ? hero.media.alt ?? "" : ""} fetchpriority="high" decoding="async" />
       <span class={styles.filmMeta}>
         <span class={styles.watch}>
           {hero.media.kind === "video"

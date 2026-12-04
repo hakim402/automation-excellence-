@@ -15,3 +15,10 @@ export function scopedMediaUrl(path: string | null | undefined, locale: Locale) 
   const reference = path?.match(/^\/(?:preview\/[a-f0-9]{32}\/)?media\/([A-Za-z0-9_.-]{1,100})\/$/)?.[1];
   return reference && reference !== "." && reference !== ".." ? `${path}?locale=${locale}` : undefined;
 }
+
+export function mediaImageSrcSet(source: string | undefined, originalWidth = 1280) {
+  if (!source?.startsWith("/media/")) return undefined;
+  const smaller = [480, 800].filter(width => width < originalWidth);
+  if (smaller.length === 0) return undefined;
+  return [...smaller.map(width => `${source}&width=${width} ${width}w`), `${source} ${originalWidth}w`].join(", ");
+}

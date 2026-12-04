@@ -1,0 +1,33 @@
+# Include in the public gateway's http context.
+proxy_cache_path /var/cache/nginx/automation-excellence levels=1:2
+    keys_zone=automation_excellence_pages:10m max_size=250m inactive=15m use_temp_path=off;
+
+map $uri $automation_excellence_public_path {
+    default 0;
+    /sitemap.xml 1;
+    ~^/(?:en|prs|ps)/(?:[^/]+/)*$ 1;
+}
+
+map "$request_method:$automation_excellence_public_path:$is_args:$http_cookie:$http_authorization" $automation_excellence_bypass_cache {
+    default 1;
+    "GET:1:::" 0;
+    "HEAD:1:::" 0;
+}
+
+map $uri $automation_excellence_asset_expiry {
+    default off;
+    "~^/_astro/.+\.[A-Za-z0-9_-]{8}\.[a-z0-9]+$" 365d;
+}
+
+# On the two public HTTPS servers:
+# expires $automation_excellence_asset_expiry;
+# add_header X-Cache-Status $upstream_cache_status always;
+#
+# In their Astro proxy locations:
+# proxy_cache automation_excellence_pages;
+# proxy_cache_key "$scheme:$host:$request_uri";
+# proxy_cache_bypass $automation_excellence_bypass_cache;
+# proxy_no_cache $automation_excellence_bypass_cache;
+# proxy_cache_lock on;
+# proxy_cache_valid 200 20s;
+# The upstream Cache-Control and Set-Cookie headers still control cacheability.

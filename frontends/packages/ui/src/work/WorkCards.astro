@@ -3,7 +3,7 @@ import type { CaseStudyCard, Locale, Path } from "@automation-excellence/api-con
 import cardStyles from "../cards/Card.module.css";
 import MediaFigure from "../media/MediaFigure.astro";
 import NavigationIcon from "../navigation/NavigationIcon.astro";
-import { scopedMediaUrl } from "../site/paths";
+import { mediaImageSrcSet, scopedMediaUrl } from "../site/paths";
 import { projectArt } from "./project-art";
 import styles from "./WorkCards.module.css";
 
@@ -37,10 +37,12 @@ const illustrations = new Map<Path, ProjectArtwork>(Object.entries(projectArt).m
         <li class:list={[styles.card, cardStyles.surface]} data-work-card>
           {rearImages && cover?.kind === "image" && source ? (
             <div class={styles.composition} data-project-art={artwork?.theme ?? "gallery"}>
-              <img class={styles.front} src={source} alt={cover.alt ?? ""} width={cover.width ?? undefined}
+              <img class={styles.front} src={source} srcset={mediaImageSrcSet(source, cover.width ?? undefined)}
+                sizes="(max-width: 680px) 72vw, (max-width: 1040px) 36vw, 340px" alt={cover.alt ?? ""} width={cover.width ?? undefined}
                 height={cover.height ?? undefined} loading={eager ? "eager" : "lazy"} decoding="async" />
               {rearImages.map((image, side) => (
                 <img class:list={[styles.side, side === 0 ? styles.start : styles.end]} src={image.src}
+                  srcset={mediaImageSrcSet(image.src, image.width ?? undefined)} sizes="(max-width: 680px) 40vw, 190px"
                   alt={"alt" in image ? image.alt ?? "" : ""} width={image.width ?? undefined} height={image.height ?? undefined}
                   loading={eager ? "eager" : "lazy"} decoding="async" />
               ))}

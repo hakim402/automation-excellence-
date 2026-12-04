@@ -51,7 +51,11 @@
                 "serviceKey": "digital-marketing",
                 "title": "بازاریابی دیجیتال و سئو",
                 "path": "/prs/services/digital-marketing/",
-                "summary": "نمونهٔ گزارش جستجو."
+                "summary": "نمونهٔ گزارش جستجو.",
+                "cardMedia": {
+                  "heroMedia": null,
+                  "featuredVideo": null
+                }
               }
             ]
           },

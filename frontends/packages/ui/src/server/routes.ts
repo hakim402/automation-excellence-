@@ -16,7 +16,9 @@ export async function loadPublishedPage(context: PageContext, config: SiteConfig
   if (route instanceof Response) return route;
 
   response.status = route.status;
-  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Cache-Control", route.status === 200 && route.page?.type !== "contact" && !url.search
+    ? "public, max-age=0, s-maxage=20"
+    : "no-store");
   if (route.status === 503) response.headers.set("Retry-After", "60");
   return route;
 }

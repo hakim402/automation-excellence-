@@ -1,14 +1,18 @@
+from functools import lru_cache
+from io import BytesIO
 import re
 from urllib.parse import quote
 
 from django.conf import settings
 from django.http import HttpResponse, StreamingHttpResponse
+from PIL import Image, ImageOps
 
 from apps.content.media import resolve_public_media
 
 from .preview import preview_context, preview_media
 from .scope import api_error, frontend_scope, resolve_scope
 
+IMAGE_WIDTHS = {"480": 480, "800": 800}
 BYTE_RANGE = re.compile(r"bytes=([0-9]{0,19})-([0-9]{0,19})\Z")
 
 
@@ -38,7 +42,16 @@ def stream_file(file, start, length):
             yield chunk
 
 
-def send_media(request, delivery):
+@lru_cache(maxsize=48)
+def image_variant(storage, name, width):
+    with storage.open(name, "rb") as file, Image.open(file) as source, BytesIO() as result:
+        image = ImageOps.exif_transpose(source)
+        image.thumbnail((width, image.height))
+        image.save(result, format="WEBP", quality=74)
+        return result.getvalue()
+
+
+def send_media(request, delivery, width=None):
     file = delivery.file
     headers = {
         "Cache-Control": "no-store",
@@ -46,6 +59,13 @@ def send_media(request, delivery):
     }
     if not file.storage.exists(file.name):
         return api_error("not_found", 404)
+    if width and delivery.width and width < delivery.width and delivery.content_type.startswith("image/"):
+        try:
+            image = image_variant(file.storage, file.name, width)
+        except (OSError, Image.DecompressionBombError):
+            return api_error("not_found", 404)
+        return send_rendition(request, image, headers)
+
     accel_prefix = settings.PRIVATE_MEDIA_ACCEL_PREFIX
     if accel_prefix:
         try:
@@ -75,6 +95,22 @@ def send_media(request, delivery):
     )
 
 
+def send_rendition(request, image, headers):
+    total = len(image)
+    status = 200
+    headers["Accept-Ranges"] = "bytes"
+    if value := request.headers.get("Range"):
+        if (selected := byte_range(value, total)) is None:
+            return HttpResponse(status=416, headers={**headers, "Content-Range": f"bytes */{total}"})
+        start, end = selected
+        image = image[start:end + 1]
+        headers["Content-Range"] = f"bytes {start}-{end}/{total}"
+        status = 206
+    headers["Content-Length"] = str(len(image))
+    return HttpResponse(image if request.method == "GET" else b"", status=status,
+                        content_type="image/webp", headers=headers)
+
+
 @frontend_scope
 def get_media(request, reference):
     if request.method not in {"GET", "HEAD"}:
@@ -93,4 +129,5 @@ def get_media(request, reference):
         delivery = resolve_public_media(brand, locale, reference)
     if not delivery:
         return api_error("not_found", 404)
-    return send_media(request, delivery)
+    width = IMAGE_WIDTHS.get(request.GET.get("width")) if "X-Preview-Grant" not in request.headers else None
+    return send_media(request, delivery, width)

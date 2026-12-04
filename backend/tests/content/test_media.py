@@ -75,8 +75,11 @@ class PrivateMediaTests(TestCase):
         )
         self.assertTrue(Path(self.image.original.path).is_relative_to(private))
 
-    def get_asset(self, media_url, locale="ps", brand="infinity", **headers):
-        return self.client.get(f"/api/v1{media_url}", {"locale": locale},
+    def get_asset(self, media_url, locale="ps", brand="infinity", *, width=None, **headers):
+        params = {"locale": locale}
+        if width is not None:
+            params["width"] = width
+        return self.client.get(f"/api/v1{media_url}", params,
                                HTTP_AUTHORIZATION=f"Bearer {TOKENS[brand]}", **headers)
 
     def demo(self, data, *, caption="Work sample", origin=Demo.Origin.SAMPLE):
@@ -92,6 +95,36 @@ class PrivateMediaTests(TestCase):
         publish(page, self.owner)
         page.refresh_from_db()
         return page_media(page)[0][slot][0]["media"][0]
+
+    def test_service_cards_use_the_published_media_and_responsive_variants(self):
+        demo = self.demo([{"assetId": self.image.pk, "alt": "Approved illustration"}])
+        publish(demo, self.owner)
+        media = self.place(self.marketing, "hero", [demo])
+        self.place(self.seo, "demos", [demo])
+
+        def content(path):
+            return self.client.get("/api/v1/page/", {"locale": "ps", "path": path},
+                                   HTTP_AUTHORIZATION=f"Bearer {TOKENS['infinity']}").json()["page"]["content"]
+
+        directory = content("/ps/services/")["items"][0]
+        self.assertEqual(directory["cardMedia"], {"heroMedia": media, "featuredVideo": None})
+        self.assertEqual(content("/ps/")["services"]["items"][0]["cardMedia"], directory["cardMedia"])
+        cards = content("/ps/services/digital-marketing/")["capabilities"]
+        self.assertEqual(cards[0]["cardMedia"]["image"]["alt"], "Approved illustration")
+        self.assertIsNone(cards[0]["cardMedia"]["video"])
+
+        small = self.get_asset(media["url"], width=480)
+        self.assertEqual(small["Content-Type"], "image/webp")
+        self.assertEqual(small["Cache-Control"], "no-store")
+        with Image.open(BytesIO(small.content)) as rendition:
+            self.assertEqual(rendition.size, (480, 300))
+        sample = self.get_asset(media["url"], width=480, HTTP_RANGE="bytes=0-31")
+        self.assertEqual((sample.status_code, sample.content), (206, small.content[:32]))
+        self.assertEqual(self.get_asset(media["url"], "en", "automex", width=480).status_code, 404)
+
+        unpublish(demo, self.owner)
+        self.assertIsNone(content("/ps/services/")["items"][0]["cardMedia"]["heroMedia"])
+        self.assertEqual(self.get_asset(media["url"], width=480).status_code, 404)
 
     def test_editor_upload_dialog_reuses_scoped_asset_validation(self):
         editor = save_staff(actor=self.owner, account=None, assignments={("infinity", Role.EDITOR)}, data={

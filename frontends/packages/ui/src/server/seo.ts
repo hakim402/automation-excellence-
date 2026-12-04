@@ -27,7 +27,7 @@ export async function serveSitemap(site: URL, config: SiteConfig, getBackend: ()
     const stylesheet = config.sitemapStylesheet
       ? `<?xml-stylesheet type="text/css" href="${xml(config.sitemapStylesheet)}"?>\n`
       : "";
-    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${stylesheet}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("")}</urlset>\n`, { headers });
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${stylesheet}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("")}</urlset>\n`, { headers: { ...headers, "Cache-Control": "public, max-age=0, s-maxage=20" } });
   } catch (error) {
     if (!(error instanceof BackendApiError)) throw error;
     return new Response(null, { status: 503, headers: { ...headers, "Retry-After": "60" } });

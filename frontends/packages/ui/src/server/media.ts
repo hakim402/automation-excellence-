@@ -16,7 +16,9 @@ export async function serveMedia(config: SiteConfig, request: Request, reference
   }
 
   try {
-    const upstream = await getBackend().getMedia(locale, reference, method, request.headers.get("Range") ?? undefined, previewGrant);
+    const selection = new URL(request.url).searchParams.get("width");
+    const width = !previewGrant && (selection === "480" || selection === "800") ? selection : undefined;
+    const upstream = await getBackend().getMedia(locale, reference, method, request.headers.get("Range") ?? undefined, previewGrant, width);
     const type = upstream.headers.get("Content-Type")?.split(";", 1)[0] ?? "";
     if (upstream.status === 416) {
       await upstream.body?.cancel();

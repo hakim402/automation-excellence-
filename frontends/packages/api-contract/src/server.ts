@@ -98,9 +98,10 @@ export function createBackendClient({ origin, token, socketPath, timeoutMs = 5_0
       url.search = new URLSearchParams({ locale, path }).toString();
       return getJson<PageResult>(url);
     },
-    async getMedia(locale: Locale, reference: string, method: "GET" | "HEAD", range?: string, previewGrant?: string) {
+    async getMedia(locale: Locale, reference: string, method: "GET" | "HEAD", range?: string, previewGrant?: string, width?: string) {
       const url = new URL(`/api/v1/media/${encodeURIComponent(reference)}/`, base);
       url.searchParams.set("locale", locale);
+      if (width) url.searchParams.set("width", width);
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {

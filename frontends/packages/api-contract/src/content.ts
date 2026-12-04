@@ -40,6 +40,7 @@ export interface ServiceCard {
   title: string;
   path: Path;
   summary: string;
+  cardMedia?: { heroMedia: Media | null; featuredVideo: Media | null };
 }
 
 export interface CapabilityCard {
@@ -50,6 +51,7 @@ export interface CapabilityCard {
   hasDemo: boolean;
   bodyHtml: string;
   previewMedia: Media | null;
+  cardMedia?: { image: Media | null; video: Media | null };
 }
 
 export interface CaseStudyCard {

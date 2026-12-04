@@ -1,7 +1,7 @@
 from django.http import JsonResponse
 from wagtail.whitelist import DEFAULT_ELEMENT_RULES, Whitelister, attribute_rule, check_url
 
-from apps.content.media import SAMPLE_LABELS, logo_media, page_media
+from apps.content.media import SAMPLE_LABELS, logo_media, page_media, published_media_by_page
 from apps.content.models import HOME_SECTIONS, BrandSettings, LocaleSettings, PageKind, PathAlias
 from apps.content.pages import canonical_path, ordered_capabilities, ordered_services, public_pages
 from apps.content.routes import normalize_public_path
@@ -82,18 +82,39 @@ def service_card(page):
     return {"serviceKey": page.service_key, "title": page.title, "path": canonical_path(page), "summary": page.summary}
 
 
-def service_capability(scope, page):
-    slots, _ = page_media(page)
+def service_cards(pages, media):
+    for page in pages:
+        card = service_card(page)
+        if media is not None:
+            slots, _ = media[page.pk]
+            featured = first_media(slots, "featuredVideo")
+            card["cardMedia"] = {"heroMedia": first_media(slots, "hero") or featured, "featuredVideo": featured}
+        yield card
+
+
+def service_capability(scope, page, media):
+    slots, _ = page_media(page) if media is None else media[page.pk]
     gallery_media = first_media(slots, "demos")
-    return {
+    placement = first_media(slots, "servicePreview") or gallery_media or first_media(slots, "hero")
+    card = {
         "capabilityRef": page.capability_ref,
         "title": page.title,
         "path": canonical_path(page),
         "summary": page.summary,
         "hasDemo": gallery_media is not None,
         "bodyHtml": scope.html(page.body),
-        "previewMedia": first_media(slots, "servicePreview") or gallery_media or first_media(slots, "hero"),
+        "previewMedia": placement,
     }
+    if media is not None:
+        assets = [item for demo in slots.get("demos", []) for item in demo["media"]]
+        hero = first_media(slots, "hero")
+        if hero:
+            assets.append(hero)
+        if placement:
+            assets.insert(0, placement)
+        card["cardMedia"] = {kind: next((item for item in assets if item["kind"] == kind), None)
+                             for kind in ("image", "video")}
+    return card
 
 
 def public_title(page):
@@ -102,8 +123,8 @@ def public_title(page):
     return page.title
 
 
-def work_card(page):
-    slots, delivery = page_media(page)
+def work_card(page, media):
+    slots, delivery = media[page.pk]
     cover = first_media(slots, "cover")
     supporting_images = []
     if cover:
@@ -129,13 +150,15 @@ def work_card(page):
     }
 
 
-def page_content(scope, page, slots):
+def page_content(scope, page, slots, *, published):
     if page.kind == PageKind.HOME:
         sections = {}
         directory = next((item for item in scope.pages if item.kind == PageKind.SERVICES
                           and item.path[:-item.steplen] == page.path), None)
-        services = [service_card(item) for item in ordered_services(directory, scope.pages)] if directory else []
-        work = [work_card(item) for item in scope.pages if item.kind == PageKind.CASE_STUDY]
+        services = ordered_services(directory, scope.pages) if directory else []
+        stories = [item for item in scope.pages if item.kind == PageKind.CASE_STUDY]
+        media = published_media_by_page([*services, *stories] if published else stories)
+        work = [work_card(item, media) for item in stories]
         for name in HOME_SECTIONS:
             original = page.home_sections.get(name, {})
             displayed = name != "featuredWork" or bool(work)
@@ -145,26 +168,31 @@ def page_content(scope, page, slots):
                 "action": scope.link(original.get("action")) if displayed else None,
                 "media": first_media(slots, name) if displayed else None,
             }
-        sections["services"]["items"] = services
+        sections["services"]["items"] = list(service_cards(services, media if published else None))
         sections["featuredWork"]["items"] = work
         return sections
 
     payload = {"bodyHtml": scope.html(page.body)}
     if page.kind == PageKind.SERVICES:
-        payload["items"] = [service_card(item) for item in ordered_services(page, scope.pages)]
+        services = ordered_services(page, scope.pages)
+        payload["items"] = list(service_cards(services, published_media_by_page(services) if published else None))
     elif page.kind == PageKind.SERVICE:
         featured_video = first_media(slots, "featuredVideo")
+        capabilities = ordered_capabilities(page, scope.pages)
+        media = published_media_by_page(capabilities) if published else None
         payload.update(
             serviceKey=page.service_key, goal=page.goal, featuredVideo=featured_video,
             heroMedia=first_media(slots, "hero") or featured_video,
-            capabilities=[service_capability(scope, item) for item in ordered_capabilities(page, scope.pages)],
+            capabilities=[service_capability(scope, item, media) for item in capabilities],
         )
     elif page.kind == PageKind.CAPABILITY:
         payload.update(serviceKey=page.service_key, capabilityRef=page.capability_ref,
                        summary=page.summary, demos=slots.get("demos", []),
                        heroMedia=first_media(slots, "hero") or first_media(slots, "demos"))
     elif page.kind == PageKind.WORK:
-        payload["items"] = [work_card(item) for item in scope.pages if item.kind == PageKind.CASE_STUDY]
+        stories = [item for item in scope.pages if item.kind == PageKind.CASE_STUDY]
+        media = published_media_by_page(stories)
+        payload["items"] = [work_card(item, media) for item in stories]
     elif page.kind == PageKind.CASE_STUDY:
         cover = first_media(slots, "cover")
         gallery = [asset for demo in slots.get("media", []) for asset in demo["media"]]
@@ -177,14 +205,14 @@ def page_content(scope, page, slots):
     return payload
 
 
-def serialize_page(scope, page, *, slots=None):
+def serialize_page(scope, page, *, slots=None, published=False):
     if slots is None:
         slots, _ = page_media(page)
     return {
         "type": page.kind, "locale": scope.locale, "path": canonical_path(page), "title": public_title(page),
         "seo": {"title": nullable(page.seo_title), "description": nullable(page.search_description)},
         "alternates": scope.alternates(page),
-        "content": page_content(scope, page, slots),
+        "content": page_content(scope, page, slots, published=published),
     }
 
 
@@ -237,7 +265,7 @@ def get_page(request, scope):
     if path is None:
         return api_error("invalid_request", 400)
     if page := scope.by_path.get(path):
-        return public_json({"kind": "page", "page": serialize_page(scope, page)})
+        return public_json({"kind": "page", "page": serialize_page(scope, page, published=True)})
     alias = PathAlias.objects.filter(
         brand=scope.brand, locale__language_code=scope.locale, path=path,
     ).first()
