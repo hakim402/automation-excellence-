@@ -42,6 +42,24 @@
 .workspace-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .workspace-editor-fields > .workspace-field { grid-column: 1 / -1; }
 .workspace-editor-fields:has([data-field-name="slug"], [data-field-name="url-path"]) > :is([data-field-name="title"], [data-field-name="slug"], [data-field-name="url-path"]) { grid-column: auto; }
+[data-service-overview], [data-service-media] { container-type: inline-size; }
+[data-service-overview] .Draftail-Editor .DraftEditor-root {
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+[data-service-media] .workspace-editor-fields { margin-block-start: .875rem; }
+@container (min-width: 32rem) {
+    [data-service-media] .workspace-editor-fields,
+    [data-service-overview] .workspace-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-service-media] .workspace-editor-fields > .workspace-field,
+    [data-service-overview] .workspace-editor-fields > :is([data-field-name="summary"], [data-field-name="goal"]) { grid-column: auto; }
+    [data-service-media] .workspace-field { grid-template-rows: auto 1fr auto; }
+}
+@container (max-width: 31.99rem) {
+    [data-service-overview] .workspace-editor-fields,
+    [data-service-media] .workspace-editor-fields { grid-template-columns: minmax(0, 1fr); }
+}
 .workspace-form-muted { margin: 0; color: var(--muted); font-size: .8125rem; }
 
 .workspace-section-disclosure { border-block-start: 1px solid var(--line); }

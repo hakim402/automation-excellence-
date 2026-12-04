@@ -165,8 +165,11 @@ class PrivateMediaTests(TestCase):
         self.assertNotContains(response, f'value="video:{other_video.pk}"')
         self.assertContains(response, reverse("workspace_asset", args=[self.video.pk]))
         self.assertContains(response, 'data-kind="video"')
+        fields = response.context["form"].fields
         for field in ("media_hero", "media_featuredVideo"):
-            self.assertEqual(response.context["form"].fields[field].choices[1][0], "Uploaded videos")
+            self.assertIn("Uploaded videos", dict(fields[field].choices))
+        self.assertIn("Uploaded images", dict(fields["media_hero"].choices))
+        self.assertNotIn("Uploaded images", dict(fields["media_featuredVideo"].choices))
 
         form = {
             "revision": self.marketing.latest_revision_id, "title": self.marketing.title, "slug": self.marketing.slug,

@@ -29,8 +29,8 @@ SLOTS = {
 
 PLACEMENT_HELP = {
     (PageKind.HOME, "hero"): "Leave empty to use the brand artwork.",
-    (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
-    (PageKind.SERVICE, "featuredVideo"): "Supplies the hero when Hero media is empty.",
+    (PageKind.SERVICE, "hero"): "Choose the image or video shown at the top of the service page.",
+    (PageKind.SERVICE, "featuredVideo"): "Also used as the hero when no hero media is selected.",
     (PageKind.CAPABILITY, "hero"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset.",
     (PageKind.CAPABILITY, "servicePreview"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset or the capability hero.",
     (PageKind.CAPABILITY, "demos"): "Choose the examples to show in the gallery on the capability detail page.",
@@ -241,7 +241,8 @@ class PageEditorForm(EditorialForm):
                 field = self.field(key, forms.IntegerField(label=f"Order for {child.title}", min_value=1, max_value=999,
                                                           required=not services), position)
                 self.order_rows.append((child, field))
-            self.groups.append(("Service order" if services else "Capability order", []))
+            if services:
+                self.groups.append(("Service order", []))
 
         self.slot_keys = []
         slots = MEDIA_SLOTS.get(draft.kind, ())
@@ -254,6 +255,7 @@ class PageEditorForm(EditorialForm):
         assets = MediaAsset.objects.filter(brand_id=draft.brand_id).in_bulk(set(first_media.values())) if first_media else {}
         previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
         library = MediaAsset.objects.filter(brand_id=draft.brand_id).order_by("title", "pk")
+        service_media = []
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
@@ -267,7 +269,7 @@ class PageEditorForm(EditorialForm):
                                     or slot == "featuredVideo" and draft.kind == PageKind.SERVICE)
             if accepts_library_media:
                 kinds = [MediaAsset.Kind.VIDEO]
-                if draft.kind == PageKind.HOME:
+                if slot == "hero":
                     kinds.insert(0, MediaAsset.Kind.IMAGE)
                 placement = self.library_placement_field(choices, library, kinds, previews, label, help_text)
             else:
@@ -277,10 +279,13 @@ class PageEditorForm(EditorialForm):
             field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
+            elif draft.kind == PageKind.SERVICE:
+                service_media.append(field)
             else:
-                group_index = next((index for index, group in enumerate(self.groups) if group[0] == "Capability order"), len(self.groups))
-                self.groups.insert(group_index, (label, [field]))
+                self.groups.append((label, [field]))
             self.slot_keys.append(slot)
+        if draft.kind == PageKind.SERVICE:
+            self.groups.extend([("Service media", service_media), ("Capability order", [])])
         self.home_sections = [(SECTIONS[key], fields) for key, fields in home_fields.items()]
         if draft.kind == PageKind.CAPABILITY:
             self.groups.append(("Quote action", []))
@@ -310,7 +315,8 @@ class PageEditorForm(EditorialForm):
         choices.append(("Work demos", demo_choices))
         return forms.TypedChoiceField(
             choices=choices, coerce=records.__getitem__, empty_value=None, required=False, label=label,
-            help_text=f"{help_text} For a library file, save a draft and review the new Work Demo before publishing.",
+            help_text=(help_text if self.draft.kind == PageKind.SERVICE else
+                       f"{help_text} For a library file, save a draft and review the new Work Demo before publishing."),
             widget=MediaChoiceSelect(attrs={"data-picker": "media", "data-upload-kinds": " ".join(kinds),
                                             "data-asset-keys": "typed"}, previews=previews, records=records),
         )
