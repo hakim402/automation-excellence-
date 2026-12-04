@@ -79,7 +79,23 @@
     border-block-start: 1px solid var(--line);
 }
 .workspace-order-position { grid-column: 1; grid-row: 1; }
-.workspace .workspace-order-position input { inline-size: 100%; padding-inline: .35rem; text-align: center; font-variant-numeric: tabular-nums; }
+.workspace .workspace-order-position input {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding-inline: .25rem;
+    border: 1px solid #bfcee0;
+    border-radius: .65rem;
+    background: #edf3fa;
+    color: var(--ink);
+    font-size: .9375rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.workspace .workspace-order-position input:is(:hover, :focus-visible) {
+    background: white;
+    border-color: var(--accent);
+}
 .workspace-order-detail { grid-column: 2; overflow-wrap: anywhere; }
 .workspace-order-detail a { color: var(--ink); font-weight: 650; text-decoration: none; }
 .workspace-order-detail a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; }

@@ -74,6 +74,8 @@ if (input && linkDialog) {
     if (linkType) linkType.source = WorkspaceLinkSource;
     options.textDirectionality = input.dataset.copyDirection.toUpperCase();
     window.draftail.initEditor(`#${input.id}`, options);
+    // Capture Draftail’s serialized initial value before admin.js snapshots the form.
+    if (options.onSave) input.draftailEditor?.saveState();
     input.form.addEventListener("submit", () => input.draftailEditor?.saveState());
 
     const editable = document.querySelector('[data-field-name="body"] [contenteditable="true"]');
