@@ -7,7 +7,7 @@
             <li>
                 <div>
                     <a dir="auto" href="{{ record.url }}">{{ record.title }}</a>
-                    <small>{{ record.locale }} · <time datetime="{{ record.when|date:'c' }}">{{ record.when|date:'M j, H:i' }}</time></small>
+                    <small>{{ record.kind }} · {{ record.locale }} · <time datetime="{{ record.when|date:'c' }}">{{ record.when|date:'M j, H:i' }}</time></small>
                 </div>
                 {% include 'workspace/components/status.html' with status=record.action only %}
             </li>

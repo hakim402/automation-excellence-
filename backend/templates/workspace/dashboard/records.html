@@ -6,11 +6,11 @@
 <header class="workspace-form-header"><a class="workspace-form-back" href="{% url 'workspace_home' %}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Dashboard</a><h1 class="workspace-page-heading">{{ heading }}</h1></header>
 <section class="workspace-glass">
     <div class="table-scroll workspace-record-scroll" tabindex="0" role="region" aria-label="{{ heading }} table"><table class="workspace-record-table">
-        <thead><tr><th scope="col">Record</th><th scope="col">Brand</th><th scope="col">Language</th></tr></thead>
+        <thead><tr><th scope="col">Record</th>{% if show_record_type %}<th scope="col">Type</th>{% endif %}<th scope="col">Brand</th><th scope="col">Language</th></tr></thead>
         <tbody>
             {% for row in records %}
-                <tr><th scope="row"><a href="{{ row.url }}">{{ row.title }}</a></th><td>{{ row.brand }}</td><td>{{ row.locale }}</td></tr>
-            {% empty %}<tr><td colspan="3">No records in this workspace.</td></tr>{% endfor %}
+                <tr><th scope="row"><a href="{{ row.url }}">{{ row.title }}</a></th>{% if show_record_type %}<td>{{ row.kind }}</td>{% endif %}<td>{{ row.brand }}</td><td>{{ row.locale }}</td></tr>
+            {% empty %}<tr><td colspan="{% if show_record_type %}4{% else %}3{% endif %}">No records in this workspace.</td></tr>{% endfor %}
         </tbody>
     </table></div>
 </section>

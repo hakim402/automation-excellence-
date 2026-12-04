@@ -9,11 +9,13 @@ from django.utils import timezone
 
 from apps.brands.models import Brand
 from apps.brands.registry import LANGUAGES, SITES
+from apps.content.admin_ui.views.records import editor_url
 from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, ReviewEvent
 from apps.content.pages import live_pages
 from apps.inquiries.models import Inquiry, NotificationJob
 
 EDITORIAL_MODELS = {ContentPage: "page", Demo: "demo", BrandSettings: "identity", LocaleSettings: "locale"}
+EDITORIAL_LABELS = {"page": "Page", "demo": "Work Demo", "identity": "Site settings", "locale": "Locale settings"}
 
 
 def inquiry_metrics(brand):
@@ -21,15 +23,21 @@ def inquiry_metrics(brand):
     new = records.filter(status=Inquiry.Status.NEW)
     latest = records.order_by("-created_at", "pk")
     did_fail = {"notification__status": NotificationJob.Status.FAILED}
+    failed = latest.filter(**did_fail)
+    failed_count = failed.count()
+    recent = list(latest.exclude(**did_fail).select_related("assignee")[:4])
     return {
         "new": new.count(),
         "unassigned": new.filter(assignee__isnull=True).count(),
-        "failed": latest.filter(**did_fail)[:4],
-        "recent": latest.exclude(**did_fail)[:4],
+        "failed_count": failed_count,
+        "failed": failed[:4] if failed_count else (),
+        "recent": recent,
+        "show_recent": bool(recent) or not failed_count,
         "inbox_url": reverse("workspace_inbox", query={"brand": brand}),
         "trend": inquiry_trend(records),
         "new_url": reverse("workspace_inbox", query={"brand": brand, "status": "new"}),
         "unassigned_url": reverse("workspace_inbox", query={"brand": brand, "status": "new", "unassigned": 1}),
+        "failed_url": reverse("workspace_inbox", query={"brand": brand, "delivery": 1}),
     }
 
 
@@ -38,6 +46,16 @@ def trend_points(values, ceiling):
         f"{index * 100},{100 - round(value * 100 / ceiling)}"
         for index, value in enumerate(values)
     )
+
+
+def trend_period(label, dates, totals):
+    return {
+        "label": label,
+        "total": sum(totals),
+        "start": dates[0],
+        "end": dates[-1] + timedelta(days=6),
+        "weeks": list(zip(dates, totals)),
+    }
 
 
 def inquiry_trend(records):
@@ -56,15 +74,14 @@ def inquiry_trend(records):
     previous = [counts.get(day, 0) for day in dates[:4]]
     tick = max(1, (max(current + previous) + 3) // 4)
     return {
-        "current_total": sum(current),
-        "previous_total": sum(previous),
+        "periods": [
+            trend_period("Latest 4 weeks", dates[4:], current),
+            trend_period("Previous 4 weeks", dates[:4], previous),
+        ],
         "current_points": trend_points(current, tick * 4),
         "previous_points": trend_points(previous, tick * 4),
         "ticks": [(value * tick, 100 - value * 25) for value in range(4, -1, -1)],
-        "weeks": [
-            {"date": day, "previous_date": prior_day, "count": count, "previous_count": prior_count}
-            for day, prior_day, count, prior_count in zip(dates[4:], dates[:4], current, previous)
-        ],
+        "week_starts": dates[4:],
     }
 
 
@@ -108,17 +125,13 @@ def scoped_editorial_records(model, brand_code):
 def editorial_row(record, title, when):
     kind = EDITORIAL_MODELS[type(record)]
     if kind == "identity":
-        url = reverse("workspace_public_settings", args=[record.brand_id])
         locale = "All languages"
     elif kind == "locale":
-        code = record.branch.page.locale.language_code
-        url = reverse("workspace_locale_settings", args=[record.brand_id, code])
-        locale = LANGUAGES[code]
+        locale = LANGUAGES[record.branch.page.locale.language_code]
     else:
-        url = reverse("workspace_editor", args=[kind, record.pk])
         locale = LANGUAGES[record.locale_code]
-    return {"title": title, "brand": SITES[record.brand_id].name,
-            "locale": locale, "url": url, "when": when}
+    return {"title": title, "brand": SITES[record.brand_id].name, "kind": EDITORIAL_LABELS[kind],
+            "locale": locale, "url": editor_url(kind, record), "when": when}
 
 
 def publishing_activity(brand_code):

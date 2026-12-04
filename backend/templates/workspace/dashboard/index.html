@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Overview | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=overview-publishing">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=overview-workflow">
 {% endblock %}
 {% block content %}
 <div class="dashboard">
@@ -14,15 +14,19 @@
     </header>
 
     {% with editorial=dashboard_content inquiries=dashboard_inquiries %}
+        {% if inquiries.unassigned or inquiries.failed_count %}
+            {% include 'workspace/dashboard/attention.html' with inquiries=inquiries only %}
+        {% endif %}
+
         {% if editorial or inquiries %}
-            <div class="dashboard-metrics">
+            <div class="workspace-glass dashboard-metrics">
                 {% if inquiries %}
-                    {% include 'workspace/dashboard/summary.html' with label='New inquiries' icon='mail' count=inquiries.new url=inquiries.new_url unassigned=inquiries.unassigned unassigned_url=inquiries.unassigned_url only %}
+                    {% include 'workspace/dashboard/summary.html' with label='New inquiries' icon='mail' count=inquiries.new url=inquiries.new_url only %}
                 {% endif %}
                 {% if editorial %}
-                    {% url 'workspace_dashboard_records' 'drafts' as drafts_url %}
+                    {% url 'workspace_dashboard_records' 'drafts' as changes_url %}
                     {% url 'workspace_dashboard_records' 'live' as published_url %}
-                    {% include 'workspace/dashboard/summary.html' with label='Drafts' icon='page' count=editorial.drafts|length url=drafts_url only %}
+                    {% include 'workspace/dashboard/summary.html' with label='Unpublished changes' icon='page' count=editorial.drafts|length url=changes_url only %}
                     {% if editorial.locales|length > 1 %}
                         {% url 'workspace_dashboard_records' 'missing' as translations_url %}
                         {% include 'workspace/dashboard/summary.html' with label='Missing translations' icon='globe' count=editorial.missing|length url=translations_url only %}
@@ -34,32 +38,19 @@
             <p class="workspace-glass dashboard-message">Use the sidebar to manage your workspace.</p>
         {% endif %}
 
-        {% if inquiries.failed %}
-            <section class="workspace-glass dashboard-notice" aria-labelledby="dashboard-delivery-heading">
-                {% include 'workspace/components/icons/icon.html' with icon='warn' only %}
-                <div>
-                    <h2 id="dashboard-delivery-heading">Inquiry delivery failures</h2>
-                    <ul>
-                        {% for inquiry in inquiries.failed %}
-                            <li><a dir="auto" href="{% url 'workspace_inquiry_detail' inquiry.pk %}">{{ inquiry.name }}</a></li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </section>
-        {% endif %}
-        {% if inquiries.trend %}
-            {% include 'workspace/dashboard/trend.html' with trend=inquiries.trend only %}
-        {% endif %}
-
-        {% if inquiries.recent or dashboard_publishing %}
+        {% if inquiries.show_recent or dashboard_publishing %}
             <div class="dashboard-activity">
-                {% if inquiries.recent %}
+                {% if inquiries.show_recent %}
                     {% include 'workspace/dashboard/recent_inquiries.html' with inquiries=inquiries only %}
                 {% endif %}
                 {% if dashboard_publishing %}
                     {% include 'workspace/dashboard/recent_publishing.html' with records=dashboard_publishing only %}
                 {% endif %}
             </div>
+        {% endif %}
+
+        {% if inquiries.trend %}
+            {% include 'workspace/dashboard/trend.html' with trend=inquiries.trend only %}
         {% endif %}
     {% endwith %}
 </div>

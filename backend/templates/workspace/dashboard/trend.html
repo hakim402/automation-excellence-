@@ -1,41 +1,46 @@
 {% load tz %}
 <section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-trend-heading">
     <div class="dashboard-panel-heading">
-        <h2 id="dashboard-trend-heading">Inquiries over time</h2><small>Last 4 completed weeks</small>
+        <h2 id="dashboard-trend-heading">Inquiries over time</h2>
+        <small>Completed weeks (UTC)</small>
     </div>
-    <div class="dashboard-trend">
-        <div class="dashboard-trend-summary">
-            <strong>{{ trend.current_total }}</strong><small>Total inquiries</small>
-            <small>{{ trend.previous_total }} prior period</small>
+    <dl class="dashboard-periods">
+        {% for period in trend.periods %}
+            <div class="dashboard-period">
+                <dt>
+                    {{ period.label }}
+                    <small>{{ period.start|utc|date:'M j, Y' }} – {{ period.end|utc|date:'M j, Y' }}</small>
+                </dt>
+                <dd>{{ period.total }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+    <div class="dashboard-plot" aria-hidden="true">
+        <div class="dashboard-ticks">
+            {% for value, position in trend.ticks %}<span style="--tick: {{ position }}%">{{ value }}</span>{% endfor %}
         </div>
-        <div class="dashboard-plot" aria-hidden="true">
-            <div class="dashboard-ticks">
-                {% for value, position in trend.ticks %}<span style="--tick: {{ position }}%">{{ value }}</span>{% endfor %}
-            </div>
-            <svg class="dashboard-trend-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
-                <defs><linearGradient id="dashboard-trend-fill" x2="0" y2="100%"><stop offset="0" stop-color="#1e5fa8" stop-opacity=".25"/><stop offset="1" stop-color="#3fbaeb" stop-opacity=".025"/></linearGradient></defs>
-                {% for value, position in trend.ticks %}<line class="trend-gridline" x1="0" x2="300" y1="{{ position }}" y2="{{ position }}"/>{% endfor %}
-                <polygon points="0,100 {{ trend.current_points }} 300,100" fill="url(#dashboard-trend-fill)"/>
-                <polyline class="trend-comparison" points="{{ trend.previous_points }}"/>
-                <polyline class="trend-current" points="{{ trend.current_points }}"/>
-            </svg>
-            <div class="dashboard-dates">
-                {% for week in trend.weeks %}<span>{{ week.date|utc|date:'M j' }}</span>{% endfor %}
-            </div>
+        <svg class="dashboard-trend-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false">
+            {% for value, position in trend.ticks %}<line class="trend-gridline" x1="0" x2="300" y1="{{ position }}" y2="{{ position }}"/>{% endfor %}
+            <polyline class="trend-comparison" points="{{ trend.previous_points }}"/>
+            <polyline class="trend-current" points="{{ trend.current_points }}"/>
+        </svg>
+        <div class="dashboard-dates">
+            {% for start in trend.week_starts %}<span>{{ start|utc|date:'M j' }}</span>{% endfor %}
         </div>
     </div>
-    <div class="dashboard-trend-footer">
-        <details class="dashboard-weekly">
-            <summary>Weekly totals</summary>
-            <div class="table-scroll dashboard-table-scroll" tabindex="0" role="region" aria-label="Completed weeks in UTC">
-                <table class="dashboard-table">
-                    <thead><tr><th scope="col">Current week (UTC)</th><th scope="col">Inquiries</th><th scope="col">Prior week (UTC)</th><th scope="col">Inquiries</th></tr></thead>
-                    <tbody>{% for week in trend.weeks %}
-                        <tr><th scope="row">{{ week.date|utc|date:'M j, Y' }}</th><td>{{ week.count }}</td><td>{{ week.previous_date|utc|date:'M j, Y' }}</td><td>{{ week.previous_count }}</td></tr>
-                    {% endfor %}</tbody>
-                </table>
-            </div>
-        </details>
-        <ul class="dashboard-legend" aria-hidden="true"><li>Current period</li><li>Previous period</li></ul>
-    </div>
+    <details class="dashboard-weekly">
+        <summary>Weekly totals</summary>
+        <div class="dashboard-weekly-periods">
+            {% for period in trend.periods %}
+                <section aria-label="{{ period.label }} weekly inquiry totals">
+                    <h3>{{ period.label }}</h3>
+                    <dl>
+                        {% for start, count in period.weeks %}
+                            <div><dt>Week of {{ start|utc|date:'M j, Y' }}</dt><dd>{{ count }}</dd></div>
+                        {% endfor %}
+                    </dl>
+                </section>
+            {% endfor %}
+        </div>
+    </details>
 </section>

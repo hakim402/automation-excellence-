@@ -9,9 +9,10 @@
                 <div>
                     <a dir="auto" href="{% url 'workspace_inquiry_detail' inquiry.pk %}">{{ inquiry.name }}</a>
                     <small>{{ inquiry.get_service_key_display|default:'General inquiry' }} · <time datetime="{{ inquiry.created_at|date:'c' }}">{{ inquiry.created_at|date:'M j, H:i' }}</time></small>
+                    <small class="dashboard-assignee">{% if inquiry.assignee %}Assigned to <bdi>{{ inquiry.assignee.get_full_name|default:inquiry.assignee.username }}</bdi>{% else %}Unassigned{% endif %}</small>
                 </div>
                 {% include 'workspace/components/status.html' with status=inquiry.get_status_display only %}
             </li>
-        {% endfor %}
+        {% empty %}<li class="dashboard-empty">No inquiries yet.</li>{% endfor %}
     </ul>
 </section>

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -80,17 +81,27 @@ class DashboardTests(TestCase):
         self.assertContains(response, 'class="dashboard-summary-link"', count=3)
         self.assertContains(response, "2 awaiting assignment", count=1)
         self.assertNotContains(response, "By language")
-        self.assertNotContains(response, "Inquiry delivery failures")
+        self.assertNotContains(response, "View failed deliveries")
         self.assertNotContains(response, "Infinity confidential inquiry")
         self.assertNotContains(response, "Missing translations")
         self.assertNotContains(response, "Inquiries by brand")
-        self.assertNotContains(response, "Needs attention")
+        self.assertContains(response, "Needs attention", count=1)
         self.assertContains(response, "Automex inquiry", count=1)
         self.assertContains(response, "Inquiries over time", count=1)
         self.assertContains(response, "Recent publishing activity", count=1)
-        self.assertEqual(inquiry["trend"]["current_total"], 2)
-        self.assertEqual(inquiry["trend"]["previous_total"], 2)
-        self.assertEqual([row["count"] for row in inquiry["trend"]["weeks"]], [1, 0, 0, 1])
+        current, previous = inquiry["trend"]["periods"]
+        self.assertEqual(current["total"], 2)
+        self.assertEqual(previous["total"], 2)
+        self.assertEqual([count for _, count in current["weeks"]], [1, 0, 0, 1])
+        self.assertEqual((current["start"], current["end"]), (MONDAY - timedelta(weeks=4), MONDAY - timedelta(days=1)))
+        self.assertEqual((previous["start"], previous["end"]),
+                         (MONDAY - timedelta(weeks=8), MONDAY - timedelta(weeks=4, days=1)))
+        self.assertContains(response, "Nov 2, 2026 – Nov 29, 2026")
+        self.assertContains(response, "Assigned to <bdi>Reports Test</bdi>")
+        document = BeautifulSoup(response.content, "html.parser")
+        panels = document.select(".dashboard > section, .dashboard > div")
+        self.assertEqual([panel["class"][-1] for panel in panels],
+                         ["dashboard-attention", "dashboard-metrics", "dashboard-activity", "dashboard-panel"])
         for field in ("new", "unassigned"):
             linked = self.client.get(inquiry[f"{field}_url"])
             self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
@@ -107,7 +118,9 @@ class DashboardTests(TestCase):
         self.assertContains(scoped, "Infinity confidential inquiry", count=1)
         self.assertContains(scoped, "Missing translations", count=1)
         self.assertNotContains(scoped, "Recent inquiries")
-        self.assertContains(scoped, "Inquiry delivery failures", count=1)
+        self.assertContains(scoped, "1 failed notification email", count=1)
+        failures = self.client.get(scoped.context["dashboard_inquiries"]["failed_url"])
+        self.assertEqual(failures.context["page_obj"].paginator.count, 1)
         self.assertContains(scoped, reverse("workspace_inquiry_detail", args=[Inquiry.objects.get(name="Infinity confidential inquiry").pk]))
         self.assertContains(scoped, "By language", count=1)
         content = scoped.context["dashboard_content"]
@@ -120,10 +133,36 @@ class DashboardTests(TestCase):
             linked = self.client.get(reverse("workspace_dashboard_records", args=[key]))
             self.assertEqual(linked.context["records"], content[key])
 
+    def test_attention_counts_all_failures_and_previews_only_the_latest_four(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("workspace_select_brand"), {"brand": "infinity"})
+        brand = Brand.objects.get(pk="infinity")
+        for index in range(5):
+            inquiry = saved_inquiry(brand, name=f"Sample failed email {index}", created_at=MONDAY + timedelta(minutes=index))
+            NotificationJob.objects.filter(inquiry=inquiry).update(status=NotificationJob.Status.FAILED)
+
+        response = self.dashboard()
+        metrics = response.context["dashboard_inquiries"]
+        self.assertEqual(metrics["failed_count"], 6)
+        self.assertEqual([item.name for item in metrics["failed"]], [f"Sample failed email {i}" for i in range(4, 0, -1)])
+        self.assertContains(response, "6 failed notification emails", count=1)
+        self.assertNotContains(response, "Recent inquiries")
+        inbox = self.client.get(metrics["failed_url"])
+        self.assertEqual(inbox.context["page_obj"].paginator.count, 6)
+
+    def test_empty_inbox_has_a_short_state_and_no_empty_chart(self):
+        self.client.force_login(self.owner)
+        Inquiry.objects.filter(brand_id="automex").delete()
+        response = self.dashboard()
+        self.assertContains(response, "No inquiries yet.", count=1)
+        self.assertNotContains(response, "Needs attention")
+        self.assertNotContains(response, "Inquiries over time")
+        self.assertContains(response, "Unpublished changes", count=1)
+
     def test_mixed_roles_and_brand_switch_do_not_leak_metrics(self):
         self.client.force_login(self.staff)
         response = self.dashboard()
-        self.assertContains(response, "New inquiries", count=1)
+        self.assertContains(response, "<h2>New inquiries</h2>", count=1, html=True)
         self.assertNotContains(response, "Infinity confidential inquiry")
         self.assertNotContains(response, "Automex private publishing title")
         self.assertNotContains(response, "Recent publishing activity")
@@ -136,7 +175,7 @@ class DashboardTests(TestCase):
         self.client.post(choose, {"brand": "infinity"})
         scoped = self.dashboard()
         self.assertNotContains(scoped, "New inquiries")
-        self.assertNotContains(scoped, "Inquiry delivery failures")
+        self.assertNotContains(scoped, "View failed deliveries")
         self.assertContains(scoped, reverse("workspace_add", args=["page", "infinity"]))
         self.assertNotContains(scoped, reverse("workspace_add", args=["page", "automex"]))
         self.assertEqual(len(scoped.context["dashboard_content"]["live"]), 3)

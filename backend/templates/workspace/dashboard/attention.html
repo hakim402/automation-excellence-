@@ -1,0 +1,31 @@
+<section class="workspace-glass dashboard-panel dashboard-attention" aria-labelledby="dashboard-attention-heading">
+    <div class="dashboard-panel-heading">
+        <h2 id="dashboard-attention-heading">Needs attention</h2>
+    </div>
+    <div class="dashboard-attention-items">
+        {% if inquiries.unassigned %}
+            <a class="dashboard-attention-item" href="{{ inquiries.unassigned_url }}">
+                {% include 'workspace/components/icons/icon.html' with icon='mail' only %}
+                <span>{{ inquiries.unassigned }} awaiting assignment<small>Review unassigned inquiries</small></span>
+                {% include 'workspace/components/icons/icon.html' with icon='right' only %}
+            </a>
+        {% endif %}
+        {% if inquiries.failed_count %}
+            <div class="dashboard-delivery">
+                <a class="dashboard-attention-item" href="{{ inquiries.failed_url }}">
+                    {% include 'workspace/components/icons/icon.html' with icon='warn' only %}
+                    <span>{{ inquiries.failed_count }} failed notification email{{ inquiries.failed_count|pluralize }}<small>View failed deliveries</small></span>
+                    {% include 'workspace/components/icons/icon.html' with icon='right' only %}
+                </a>
+                <details class="dashboard-failures">
+                    <summary>Recent failures</summary>
+                    <ul>
+                        {% for inquiry in inquiries.failed %}
+                            <li><a dir="auto" href="{% url 'workspace_inquiry_detail' inquiry.pk %}?brand={{ inquiry.brand_id }}&amp;delivery=1">{{ inquiry.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            </div>
+        {% endif %}
+    </div>
+</section>

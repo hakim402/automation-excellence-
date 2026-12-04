@@ -27,11 +27,11 @@ def home(request):
 def dashboard_records(request, listing):
     if listing == "pending":
         listing = "drafts"
-    headings = {"drafts": "Drafts", "missing": "Missing translations",
-                "live": "Live pages"}
+    headings = {"drafts": "Unpublished changes", "missing": "Missing translations", "live": "Published pages"}
     context = workspace_context(request)
     if not context["can_edit_content"] or listing not in headings:
         raise PermissionDenied
     return render(request, "workspace/dashboard/records.html", {
         **context, "heading": headings[listing], "records": content_metrics(context["workspace_brand"])[listing],
+        "show_record_type": listing == "drafts",
     })
