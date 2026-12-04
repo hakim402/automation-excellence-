@@ -1,0 +1,36 @@
+<div class="workspace-inquiries-table">
+    <table class="workspace-record-table" aria-label="Inquiries" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">Request</th>
+                <th scope="col" role="columnheader">Brand</th>
+                <th scope="col" role="columnheader">Service</th>
+                <th scope="col" role="columnheader">Language</th>
+                <th scope="col" role="columnheader">Assignee</th>
+                <th scope="col" role="columnheader">Status</th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+            {% for row in rows %}
+                {% with item=row.item %}
+                    <tr role="row">
+                        <th scope="row" role="rowheader" class="inbox-request">
+                            <a href="{{ row.url }}"><bdi>{{ item.name }}</bdi></a>
+                            {% if item.company %}<small dir="auto">{{ item.company }}</small>{% endif %}
+                            <small><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'M j, Y · H:i' }}</time></small>
+                        </th>
+                        <td role="cell"><span class="inbox-mobile-label">Brand</span>{% include 'workspace/components/branding/label.html' with code=item.brand_id label=item.brand only %}</td>
+                        <td role="cell"><span class="inbox-mobile-label">Service</span>{{ item.get_service_key_display|default:'—' }}</td>
+                        <td role="cell"><span class="inbox-mobile-label">Language</span>{{ row.language }}</td>
+                        <td role="cell"><span class="inbox-mobile-label">Assignee</span>{% if item.assignee %}<bdi>{{ item.assignee.get_full_name|default:item.assignee.username }}</bdi>{% else %}<span>Unassigned</span>{% endif %}</td>
+                        <td role="cell" class="inbox-status">
+                            <span class="inbox-mobile-label">Status</span>
+                            {% include 'workspace/components/status.html' with status=item.get_status_display only %}
+                            {% if row.note %}<small>{{ row.note }}</small>{% endif %}
+                        </td>
+                    </tr>
+                {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

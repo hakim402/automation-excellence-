@@ -278,3 +278,31 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
     .services-mobile-label { display: block; color: var(--muted); font-size: .6875rem; }
     .services-unavailable-language { display: none; }
 }
+
+.workspace-inquiries-table { container: inquiries / inline-size; }
+.workspace-inquiries-table table { min-inline-size: 0; inline-size: 100%; }
+.workspace-inquiries-table :is(th, td) { overflow-wrap: anywhere; }
+.workspace-inquiries-table td:last-child { text-align: start; }
+.workspace-inquiries-table small { display: block; color: var(--muted); font-weight: 400; }
+.inbox-mobile-label { display: none; }
+@container inquiries (max-width: 42rem) {
+    .workspace-inquiries-table :is(table, tbody) { display: block; }
+    .workspace-inquiries-table thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .workspace-inquiries-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .625rem .875rem;
+        padding: .875rem 1.0625rem;
+        border-block-end: 1px solid var(--line);
+    }
+    .workspace-inquiries-table tbody :is(th, td) { padding: 0; border: 0; }
+    .inbox-request { grid-column: 1 / -1; }
+    .inbox-mobile-label { display: block; color: var(--muted); font-size: .6875rem; }
+}

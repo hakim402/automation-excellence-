@@ -650,3 +650,8 @@
 .library-upload-item-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .library-upload-queue [data-upload-state="uploaded"] [data-file-status] { color: #16604b; }
 .library-upload-queue :is([data-upload-state="failed"], [data-upload-state="unknown"]) [data-file-status] { color: #972f25; }
+
+.inquiry-request-message { overflow-wrap: anywhere; }
+.inquiry-request-message p { margin: 0; }
+.inquiry-delivery-alert { margin-block-end: 0; color: #972f25; }
+.inquiry-delivery-alert a { color: inherit; font-weight: 700; }

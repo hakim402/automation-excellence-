@@ -56,6 +56,27 @@ class InquiryWorkflowTests(TestCase):
                 "is_active": True, "temporary_password": "long-test-password",
             }))
 
+    def test_owner_reviews_failed_inquiries_and_keeps_inbox_filters(self):
+        inquiry = saved_inquiry(self.infinity, phone="+93 700 123 456")
+        other = saved_inquiry(self.automex)
+        NotificationJob.objects.filter(inquiry=inquiry).update(status=NotificationJob.Status.FAILED)
+        filters = {"brand": "all", "q": inquiry.email, "sort": "oldest", "delivery": "1", "page": "1"}
+        inbox = reverse("workspace_inbox", query=filters)
+        detail = reverse("workspace_inquiry_detail", args=[inquiry.pk], query=filters)
+        self.client.force_login(self.owner)
+        response = self.client.get(inbox)
+        self.assertEqual([row["item"].pk for row in response.context["rows"]], [inquiry.pk])
+        self.assertContains(response, detail.replace("&", "&amp;"))
+        response = self.client.get(detail)
+        self.assertEqual(response.context["return_url"], inbox)
+        self.assertContains(response, 'href="mailto:visitor%40example.test"')
+        self.assertContains(response, 'href="tel:+93700123456"')
+        self.assertContains(response, "Retry staff notification")
+        self.assertRedirects(self.client.post(detail, {"action": "note", "note": "Follow-up"}), detail)
+        self.assertEqual(self.client.get(reverse("workspace_inquiry_detail", args=[other.pk])).status_code, 200)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(detail).status_code, 403)
+
     def test_manager_inbox_assignment_status_notes_and_audit(self):
         inquiry = saved_inquiry(self.infinity, name="مشتري", capability_ref="known-ref", capability_title="SEO")
         hidden = saved_inquiry(self.automex)
@@ -127,7 +148,7 @@ class InquiryWorkflowTests(TestCase):
         self.assertEqual(alert.delivered_at, when)
         self.client.force_login(self.manager)
         details = reverse("workspace_inquiry_detail", args=[inquiry.pk])
-        self.assertContains(self.client.get(details), "Retry notification")
+        self.assertContains(self.client.get(details), "Retry staff notification")
         self.assertEqual(self.client.post(details, {"action": "retry"}).status_code, 302)
         job.refresh_from_db()
         self.assertEqual(job.status, NotificationJob.Status.PENDING)

@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}Inquiries | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=inquiry-triage">{% endblock %}
 {% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
@@ -12,7 +12,7 @@
         {% include 'workspace/components/lists/toolbar.html' %}
         <div class="website-pages-content">
             {% if rows %}
-                {% include 'workspace/components/lists/table.html' with items=rows %}
+                {% include 'workspace/inquiries/table.html' %}
                 {% include 'workspace/components/lists/pagination.html' with record_label='inquir' record_plural='y,ies' %}
             {% else %}{% include 'workspace/components/lists/empty.html' %}{% endif %}
         </div>

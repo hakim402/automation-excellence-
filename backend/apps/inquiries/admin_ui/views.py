@@ -21,6 +21,12 @@ def permitted_inquiry_brands(context):
     return [code for code, roles in context["workspace_roles"].items() if Role.INQUIRY_MANAGER in roles]
 
 
+def inbox_filters(request):
+    return {key: request.GET[key] for key in (
+        "brand", "service", "status", "q", "assignee", "sort", "unassigned", "review", "delivery", "page",
+    ) if key in request.GET}
+
+
 @never_cache
 @require_safe
 def inbox(request):
@@ -35,6 +41,7 @@ def inbox(request):
     search = request.GET.get("q", "").strip()[:100]
     unassigned = request.GET.get("unassigned") == "1"
     retention = request.GET.get("review") == "1"
+    failed_only = request.GET.get("delivery") == "1"
     if retention and not context["is_owner"]:
         raise PermissionDenied
     selected = permitted if brand == "all" else [brand]
@@ -47,7 +54,9 @@ def inbox(request):
         query = query.filter(service_key=service)
     if status in Inquiry.Status.values:
         query = query.filter(status=status)
-    if unassigned or assignee == "unassigned":
+    if unassigned:
+        assignee = "unassigned"
+    if assignee == "unassigned":
         query = query.filter(assignee__isnull=True)
     elif assignee in available:
         query = query.filter(assignee_id=assignee)
@@ -55,35 +64,35 @@ def inbox(request):
         query = query.none()
     if retention:
         query = query.filter(retention_review=True)
+    if failed_only:
+        query = query.filter(notification__status=NotificationJob.Status.FAILED)
     if search:
-        query = query.filter(Q(name__icontains=search) | Q(company__icontains=search))
+        query = query.filter(Q(name__icontains=search) | Q(company__icontains=search) | Q(email__icontains=search))
     page = Paginator(query.order_by("created_at" if order == "oldest" else "-created_at", "pk"), 40).get_page(request.GET.get("page"))
     rows = []
     for item in page:
         failed = getattr(item, "notification", None) and item.notification.status == NotificationJob.Status.FAILED
         note = " · ".join(label for label, present in (("Delivery failed", failed), ("Retention review", context["is_owner"] and item.retention_review)) if present)
-        cells = [{"brand": str(item.brand), "code": item.brand_id}, {"text": item.get_service_key_display() or "—"},
-                 {"text": LANGUAGES[item.locale]}, {"text": (item.assignee.get_full_name() or item.assignee.username) if item.assignee else "Unassigned"},
-                 {"status": item.get_status_display(), "note": note}]
-        rows.append({"title": item.name, "note": item.company, "cells": cells, "action": "Open",
-                     "url": reverse("workspace_inquiry_detail", args=[item.pk])})
+        rows.append({
+            "item": item, "language": LANGUAGES[item.locale], "note": note,
+            "url": reverse("workspace_inquiry_detail", args=[item.pk], query=inbox_filters(request)),
+        })
     choices = [("all", "All brands")] if len(permitted) > 1 else []
     choices.extend((code, SITES[code].name) for code in permitted)
     filters = [choice_filter("brand", "Brand", choices, brand),
                choice_filter("service", "Service", ServiceKey.choices, service, "All services"),
                choice_filter("assignee", "Assignee", [("unassigned", "Unassigned"), *sorted(available.items(), key=lambda item: item[1].casefold())], assignee, "All assignees"),
                choice_filter("sort", "Sort", [("newest", "Newest first"), ("oldest", "Oldest first")], order)]
-    checks = [("unassigned", "Unassigned only", unassigned)]
+    checks = [("delivery", "Delivery failed", failed_only)]
     if context["is_owner"]:
         checks.append(("review", "Retention review", retention))
     return render(request, "workspace/inquiries/inbox.html", {
         **context, "active_brand": brand, "rows": rows, "page_obj": page, "heading": "Inquiries",
-        "columns": ("Brand", "Service", "Language", "Assignee", "Status"), "primary_column": "Request",
         "tabs": [("", "All inquiries"), *Inquiry.Status.choices], "tab_active": status,
         "filter_controls": filters, "hidden_filters": [("status", status)], "checkbox_filters": checks,
-        "search": search, "search_label": "Search inquiries", "list_url": reverse("workspace_inbox"),
+        "search": search, "search_label": "Search name, company, or email", "list_url": reverse("workspace_inbox"),
         "clear_url": reverse("workspace_inbox", query={"brand": brand}),
-        "filters_active": bool(search or service or status or unassigned or assignee or retention),
+        "filters_active": bool(search or service or status or unassigned or assignee or retention or failed_only),
     })
 
 
@@ -99,6 +108,8 @@ def fetch_inquiry(request, pk):
 def detail(request, pk):
     inquiry = fetch_inquiry(request, pk)
     context = workspace_context(request)
+    filters = inbox_filters(request)
+    detail_url = reverse("workspace_inquiry_detail", args=[pk], query=filters)
     data = request.POST if request.method == "POST" else None
     action = data.get("action") if data is not None else None
     assignment = AssignmentForm(data if action == "update" else None, inquiry=inquiry)
@@ -110,7 +121,7 @@ def detail(request, pk):
             assignment.add_error(None, error)
         else:
             messages.success(request, "Inquiry updated.")
-            return redirect("workspace_inquiry_detail", pk=pk)
+            return redirect(detail_url)
     elif action == "note" and note.is_valid():
         try:
             add_note(request.user, pk, note.cleaned_data["note"])
@@ -118,7 +129,7 @@ def detail(request, pk):
             note.add_error(None, error)
         else:
             messages.success(request, "Internal note added.")
-            return redirect("workspace_inquiry_detail", pk=pk)
+            return redirect(detail_url)
     elif action == "retry":
         try:
             requeue(request.user, pk)
@@ -126,7 +137,7 @@ def detail(request, pk):
             messages.error(request, " ".join(error.messages))
         else:
             messages.success(request, "Notification requeued.")
-        return redirect("workspace_inquiry_detail", pk=pk)
+        return redirect(detail_url)
 
     activities = [{
         "event": event,
@@ -134,12 +145,16 @@ def detail(request, pk):
     } for event in inquiry.events.select_related("actor").order_by("-recorded_at", "-pk")]
     job = getattr(inquiry, "notification", None)
     reasons = {"no_recipients": "No eligible notification recipients", "smtp_unavailable": "Email delivery failed"}
+    phone_number = "".join(char for char in (inquiry.phone or "") if char.isascii() and char.isdecimal())
+    if phone_number and (inquiry.phone or "").lstrip().startswith("+"):
+        phone_number = "+" + phone_number
     return render(request, "workspace/inquiries/detail.html", {
         **context, "active_brand": inquiry.brand_id, "inquiry": inquiry, "job": job,
         "assignment": assignment, "note_form": note, "activity": activities,
         "language": LANGUAGES[inquiry.locale], "delivery_reason": reasons.get(job.failure, "") if job else "",
         "notes": inquiry.notes.select_related("actor").order_by("-created_at", "-pk"),
-        "workspace_nav_route": "workspace_inbox", "return_url": reverse("workspace_inbox", query={"brand": inquiry.brand_id}),
+        "workspace_nav_route": "workspace_inbox", "phone_number": phone_number,
+        "return_url": reverse("workspace_inbox", query=filters or {"brand": inquiry.brand_id}),
     })
 
 
@@ -148,11 +163,12 @@ def detail(request, pk):
 def remove(request, pk):
     require_owner(request.user)
     inquiry = fetch_inquiry(request, pk)
+    filters = inbox_filters(request)
     if request.method == "POST":
         delete_inquiry(request.user, pk)
         messages.success(request, "Inquiry deleted.")
-        return redirect("workspace_inbox")
+        return redirect(reverse("workspace_inbox", query=filters or {"brand": inquiry.brand_id}))
     return render(request, "workspace/inquiries/delete.html", {
         **workspace_context(request), "inquiry": inquiry, "active_brand": inquiry.brand_id,
-        "back": reverse("workspace_inquiry_detail", args=[pk]), "workspace_nav_route": "workspace_inbox",
+        "back": reverse("workspace_inquiry_detail", args=[pk], query=filters), "workspace_nav_route": "workspace_inbox",
     })
