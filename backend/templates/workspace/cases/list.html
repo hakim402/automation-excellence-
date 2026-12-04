@@ -1,0 +1,29 @@
+<ul class="workspace-record-rows" aria-label="Case studies">
+    {% for row in rows %}
+        <li>
+            <span class="record-row-thumb" aria-hidden="true">
+                {% if row.asset %}<img src="{% url 'workspace_asset' row.asset.pk %}" loading="lazy" alt="">
+                {% else %}{% include 'workspace/components/icons/icon.html' with icon='work' only %}{% endif %}
+            </span>
+            <div class="record-row-title">
+                <a href="{{ row.url }}{% querystring source='cases' case=None %}"><bdi>{{ row.title }}</bdi></a>
+                {% if row.summary %}<small dir="auto">{{ row.summary|truncatechars:100 }}</small>{% endif %}
+                <small>{{ row.language }}{% if selection == 'all' %} · {{ row.brand }}{% endif %}</small>
+            </div>
+            <div class="record-row-context">
+                {{ row.services|default:"No related services" }}
+                <small>{{ row.permission }}</small>
+            </div>
+            <div class="record-row-status">{% include 'workspace/components/status.html' with status=row.status only %}{% if row.live_note %}<small>{{ row.live_note }}</small>{% endif %}</div>
+            <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+                <summary id="case-actions-{{ row.id }}" aria-label="Actions for {{ row.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                <div class="workspace-popover-panel popover-end">
+                    <a href="{{ row.url }}{% querystring source='cases' case=None %}">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} Edit case study</a>
+                    <a aria-haspopup="dialog" href="{% querystring case=row.id %}">{% include 'workspace/components/icons/icon.html' with icon='page' only %} View details</a>
+                    {% include 'workspace/components/lists/publishing_actions.html' with kind='page' source='cases' %}
+                    {% if is_owner %}<a class="page-action-delete" href="{% url 'workspace_editorial_delete' 'page' row.id %}{% querystring source='cases' case=None %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete case study</a>{% endif %}
+                </div>
+            </details>
+        </li>
+    {% endfor %}
+</ul>

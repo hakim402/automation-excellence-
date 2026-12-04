@@ -4,5 +4,5 @@
     </form>
 {% endif %}
 {% if is_owner %}
-    <a class="page-action-delete" href="{% url 'workspace_editorial_delete' 'page' page_id %}{% if from_pages %}{% querystring source='pages' %}{% endif %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
+    <a class="page-action-delete" href="{% url 'workspace_editorial_delete' 'page' page_id %}{% if request.GET.source == 'cases' %}{% querystring %}{% elif from_pages %}{% querystring source='pages' %}{% endif %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
 {% endif %}

@@ -74,7 +74,7 @@ if (input && linkDialog) {
     if (linkType) linkType.source = WorkspaceLinkSource;
     options.textDirectionality = input.dataset.copyDirection.toUpperCase();
     window.draftail.initEditor(`#${input.id}`, options);
-    if (input.hasAttribute("data-capability-description")) {
+    if (input.hasAttribute("data-inline-text-toolbar")) {
         // Apply the workspace layout after Draftail registers its toolbar listener.
         requestAnimationFrame(() => document.dispatchEvent(
             new CustomEvent("draftail:toolbar", { detail: { toolbar: "sticky" } }),

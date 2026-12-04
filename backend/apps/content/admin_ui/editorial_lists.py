@@ -7,7 +7,7 @@ from django.urls import reverse
 from apps.brands.registry import LANGUAGES, SITES
 
 from apps.content.catalog import ServiceKey
-from apps.content.models import ContentPage, MediaAsset, PageKind, ReviewEvent
+from apps.content.models import ContentPage, Demo, MediaAsset, PageKind, ReviewEvent
 from apps.content.pages import ordered_services
 
 
@@ -98,7 +98,6 @@ def service_rows(records, languages, locale, status, search):
 
 
 def case_rows(records, status, service, search):
-    columns = ["Service", "Language", "Permission", "Status"]
     rows, work_pages = [], []
     service_names = dict(ServiceKey.choices)
     for page in sorted(records, key=lambda page: (editorial_value(page, "title").casefold(), page.pk)):
@@ -112,10 +111,35 @@ def case_rows(records, status, service, search):
         permission = "Recorded" if editorial_value(page, "case_permission") else "Awaiting permission"
         if editorial_value(page, "case_is_demo"):
             permission = "Sample demo"
-        cells = [{"text": ", ".join(service_names[key] for key in related_services if key in service_names) or "—"},
-                 {"text": LANGUAGES[page.locale_code]}, {"status": permission}, {"status": state, "note": live_note(page, state)}]
-        rows.append(table_row(page, "page", cells))
-    return columns, rows, work_pages
+        slots = editorial_value(page, "media_slots")
+        row = table_row(page, "page", [])
+        row.update(
+            status=state, live_note=live_note(page, state), live=page.live,
+            revision=page.latest_revision_id, live_revision=page.live_revision_id,
+            language=LANGUAGES[page.locale_code], locale=page.locale_code, permission=permission,
+            summary=editorial_value(page, "summary"),
+            services=", ".join(service_names[key] for key in related_services if key in service_names),
+            cover=next(iter(slots.get("cover", [])), None), gallery_count=len(slots.get("media", [])),
+        )
+        rows.append(row)
+    return [], rows, work_pages
+
+
+def add_case_thumbnails(rows):
+    covers = with_editorial_revision(Demo.objects.select_related("branch__page__locale")).in_bulk(
+        {row["cover"] for row in rows if row["cover"]}
+    )
+    items = {pk: editorial_value(demo, "media_items") for pk, demo in covers.items()}
+    assets = MediaAsset.objects.filter(kind=MediaAsset.Kind.IMAGE).in_bulk(
+        {item["assetId"] for media in items.values() for item in media}
+    )
+    for row in rows:
+        demo = covers.get(row["cover"])
+        if demo and demo.brand_id == row["code"] and demo.locale_code == row["locale"]:
+            row["asset"] = next(
+                (asset for item in items[demo.pk] if (asset := assets.get(item["assetId"]))
+                 and asset.brand_id == demo.brand_id), None,
+            )
 
 
 def demo_rows(records, codes, status, media_kind, search):

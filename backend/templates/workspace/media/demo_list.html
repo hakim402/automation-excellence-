@@ -1,20 +1,20 @@
-<ul class="workspace-demo-list" aria-label="Work demos">
+<ul class="workspace-record-rows" aria-label="Work demos">
     {% for row in rows %}
         <li>
-            <span class="demo-thumb" aria-hidden="true">
+            <span class="record-row-thumb" aria-hidden="true">
                 {% if row.asset.kind == 'image' %}<img src="{% url 'workspace_asset' row.asset.pk %}" loading="lazy" alt="">
                 {% elif row.asset.kind == 'video' %}{% include 'workspace/components/icons/icon.html' with icon='video' only %}
                 {% else %}{% include 'workspace/components/icons/icon.html' with icon='page' only %}{% endif %}
             </span>
-            <div class="demo-title">
+            <div class="record-row-title">
                 <a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a>
                 {% if row.caption %}<small dir="auto">{{ row.caption|truncatechars:100 }}</small>{% endif %}
                 <small>{{ row.media_label }} · {{ row.language }}{% if selection == 'all' %} · {{ row.brand }}{% endif %}</small>
             </div>
-            <div class="demo-placement">
+            <div class="record-row-context">
                 {% if row.placement_count %}<bdi>{{ row.placement }}</bdi><small>{{ row.placement_label }}{% if row.placement_count > 1 %} · +{{ row.placement_count|add:"-1" }} more{% endif %}</small>{% else %}No placements{% endif %}
             </div>
-            <div class="demo-status">{% include 'workspace/components/status.html' with status=row.status only %}{% if row.live_note %}<small>{{ row.live_note }}</small>{% endif %}</div>
+            <div class="record-row-status">{% include 'workspace/components/status.html' with status=row.status only %}{% if row.live_note %}<small>{{ row.live_note }}</small>{% endif %}</div>
             <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
                 <summary id="demo-actions-{{ row.id }}" aria-label="Actions for {{ row.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
                 <div class="workspace-popover-panel popover-end">

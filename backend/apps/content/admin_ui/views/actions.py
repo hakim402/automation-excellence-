@@ -2,7 +2,7 @@ from apps.brands.permissions import require_owner
 from apps.brands.registry import SITES
 from apps.content.admin_ui.views.records import editor_url, label_locale, record_for, record_list_url, record_listing, website_pages_return_url
 from apps.content.deletion import confirmation_token, delete_record, records_to_delete
-from apps.content.models import ContentPage, MediaAsset, PendingMediaDeletion
+from apps.content.models import ContentPage, MediaAsset, PageKind, PendingMediaDeletion
 from apps.content.publishing import draft_from_live, publish, restore, unpublish
 from django.core.exceptions import ValidationError
 from django.http import Http404
@@ -41,6 +41,10 @@ def editorial_action(request, kind, record_id, action):
         messages.success(request, "Publication state updated.")
     if kind == "demo" and request.POST.get("source") == "demos":
         return redirect(reverse("workspace_records", args=["demos"], query=request.GET))
+    if kind == "page" and obj.kind == PageKind.CASE_STUDY and request.POST.get("source") == "cases":
+        filters = request.GET.copy()
+        filters.pop("case", None)
+        return redirect(reverse("workspace_records", args=["cases"], query=filters))
     if from_list:
         if action == "draft":
             filters = request.GET.copy()
@@ -58,8 +62,14 @@ def editorial_delete(request, kind, record_id):
     listing = record_listing(kind, obj)
     destination = record_list_url(obj, listing)
     from_pages = kind == "page" and request.GET.get("source") == "pages"
+    from_cases = kind == "page" and obj.kind == PageKind.CASE_STUDY and request.GET.get("source") == "cases"
     if from_pages:
         destination = website_pages_return_url(request.GET)
+    elif from_cases:
+        filters = request.GET.copy()
+        filters.pop("source", None)
+        filters.pop("case", None)
+        destination = reverse("workspace_records", args=["cases"], query=filters)
     error_message = ""
     if request.method == "POST":
         try:
@@ -83,5 +93,5 @@ def editorial_delete(request, kind, record_id):
         "brand_name": SITES[obj.brand_id].name, "language": label_locale(obj), "kind": kind,
         "record_title": obj.draft_title if isinstance(obj, ContentPage) else str(obj),
         "children": records[1:], "confirmation": confirmation_token(records) if records else "",
-        "back": destination if from_pages or kind == "media" else editor_url(kind, obj), "error": error_message,
+        "back": destination if from_pages or from_cases or kind == "media" else editor_url(kind, obj), "error": error_message,
     }, status=409 if error_message else 200)

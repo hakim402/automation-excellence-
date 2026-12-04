@@ -1,0 +1,20 @@
+<dialog class="workspace-dialog record-details-dialog" open data-workspace-dialog aria-labelledby="case-detail-title">
+    <header class="workspace-dialog-header">
+        <p>Case study details</p>
+        <h2 id="case-detail-title"><bdi>{{ selected_case.title }}</bdi></h2>
+        <p>{{ selected_case.brand }} · {{ selected_case.language }}</p>
+    </header>
+    <div class="workspace-dialog-body">
+        <dl class="workspace-publishing-scope">
+            <div><dt>Publication status</dt><dd>{% include 'workspace/components/status.html' with status=selected_case.status only %} {{ selected_case.live_note }}</dd></div>
+            {% if selected_case.summary %}<div><dt>Outcome summary</dt><dd dir="auto">{{ selected_case.summary }}</dd></div>{% endif %}
+            <div><dt>Related services</dt><dd>{{ selected_case.services|default:"No related services" }}</dd></div>
+            <div><dt>Publication permission</dt><dd>{{ selected_case.permission }}</dd></div>
+            <div><dt>Media</dt><dd>{% if selected_case.cover %}Cover selected{% else %}No cover selected{% endif %} · {{ selected_case.gallery_count }} gallery item{{ selected_case.gallery_count|pluralize }}</dd></div>
+        </dl>
+        <div class="workspace-form-actions">
+            <a class="workspace-control" href="{{ request.path }}{% querystring case=None %}#case-actions-{{ selected_case.id }}" autofocus>Close</a>
+            <a class="workspace-primary" href="{{ selected_case.url }}{% querystring source='cases' case=None %}">Edit case study</a>
+        </div>
+    </div>
+</dialog>

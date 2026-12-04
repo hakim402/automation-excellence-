@@ -1,4 +1,5 @@
 from apps.brands.registry import LANGUAGES
+from apps.content.admin_ui.editorial_lists import editorial_value
 from apps.content.admin_ui.forms.editorial import EditorialForm
 from apps.content.admin_ui.rich_text import WorkspaceBodyField, WorkspaceDraftail
 from apps.content.admin_ui.widgets import CreationSelect, DemoChoiceSelect, MediaChoiceSelect
@@ -16,6 +17,7 @@ from apps.content.models import (
 )
 from apps.content.pages import ordered_capabilities, ordered_services
 from django import forms
+from django.db.models import Case, IntegerField, When
 
 
 SECTIONS = {"hero": "Hero", "services": "Services", "featuredWork": "Featured work", "contact": "Contact"}
@@ -23,7 +25,7 @@ SECTIONS = {"hero": "Hero", "services": "Services", "featuredWork": "Featured wo
 
 SLOTS = {
     **SECTIONS, "featuredVideo": "Featured video", "servicePreview": "Media on the parent service",
-    "demos": "Work demos", "cover": "Cover image", "media": "Case study media",
+    "demos": "Work demos", "cover": "Cover image", "media": "Gallery",
 }
 
 
@@ -196,8 +198,9 @@ class PageEditorForm(EditorialForm):
                 "lang": draft.locale_code, "data-copy-direction": "ltr" if draft.locale_code == "en" else "rtl",
             })
             options = {}
+            if draft.kind in (PageKind.CAPABILITY, PageKind.CASE_STUDY):
+                widget.attrs["data-inline-text-toolbar"] = ""
             if draft.kind == PageKind.CAPABILITY:
-                widget.attrs["data-capability-description"] = ""
                 options["help_text"] = "Appears on the parent service and the capability detail page."
             self.simple("body", model_field.formfield(label=body, widget=widget, form_class=WorkspaceBodyField, **options))
         overview = [self[name] for name in self.simple_fields]
@@ -249,13 +252,26 @@ class PageEditorForm(EditorialForm):
         slots = MEDIA_SLOTS.get(draft.kind, ())
         choices = Demo.objects.filter(branch__brand_id=draft.brand_id, branch__page__locale_id=draft.locale_id).order_by("title")
         first_media = {}
+        case_media = {}
         if slots:
-            for pk, items in choices.values_list("pk", "media_items"):
-                if items:
-                    first_media[pk] = items[0].get("assetId")
-        assets = MediaAsset.objects.filter(brand_id=draft.brand_id).in_bulk(set(first_media.values())) if first_media else {}
-        previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
+            if draft.kind == PageKind.CASE_STUDY:
+                for demo in choices.select_related("latest_revision"):
+                    items = demo.media_items if demo.live else editorial_value(demo, "media_items")
+                    if items:
+                        case_media[demo.pk] = [item["assetId"] for item in items]
+                        first_media[demo.pk] = case_media[demo.pk][0]
+            else:
+                for pk, items in choices.values_list("pk", "media_items"):
+                    if items:
+                        first_media[pk] = items[0].get("assetId")
         library = MediaAsset.objects.filter(brand_id=draft.brand_id).order_by("title", "pk")
+        asset_ids = set(first_media.values()) | {pk for items in case_media.values() for pk in items}
+        assets = library.in_bulk(asset_ids)
+        previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
+        cover_previews = {
+            pk: next((asset for asset_id in items if (asset := assets.get(asset_id)) and asset.kind == MediaAsset.Kind.IMAGE), None)
+            for pk, items in case_media.items()
+        }
         page_media_fields = []
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
@@ -274,13 +290,24 @@ class PageEditorForm(EditorialForm):
                     kinds.insert(0, MediaAsset.Kind.IMAGE)
                 placement = self.library_placement_field(choices, library, kinds, previews, label, help_text)
             else:
-                placement = field_type(queryset=choices, required=False, label=label,
-                                       help_text=help_text,
-                                       widget=widget(attrs={"data-picker": "Work demos"}, previews=previews))
+                placement_choices = choices
+                placement_previews = previews
+                attrs = {"data-picker": "Work demos"}
+                if draft.kind == PageKind.CASE_STUDY:
+                    if slot == "cover":
+                        attrs["data-picker-kind"] = "image"
+                        placement_previews = cover_previews
+                    elif initial:
+                        placement_choices = choices.order_by(
+                            Case(*(When(pk=pk, then=index) for index, pk in enumerate(initial)),
+                                 default=len(initial), output_field=IntegerField()), "title", "pk",
+                        )
+                placement = field_type(queryset=placement_choices, required=False, label=label,
+                                       help_text=help_text, widget=widget(attrs=attrs, previews=placement_previews))
             field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
-            elif draft.kind in (PageKind.SERVICE, PageKind.CAPABILITY):
+            elif draft.kind in (PageKind.SERVICE, PageKind.CAPABILITY, PageKind.CASE_STUDY):
                 page_media_fields.append(field)
             else:
                 self.groups.append((label, [field]))
@@ -291,11 +318,13 @@ class PageEditorForm(EditorialForm):
         if draft.kind == PageKind.CAPABILITY:
             self.groups.extend([("Capability media", page_media_fields), ("Quote action", [])])
         if draft.kind == PageKind.CASE_STUDY:
-            related = forms.MultipleChoiceField(choices=ServiceKey.choices, required=False)
+            self.groups.append(("Case study media", page_media_fields))
+            related = forms.MultipleChoiceField(choices=ServiceKey.choices, required=False, widget=forms.CheckboxSelectMultiple)
             self.simple("related_service_keys", related)
             self.groups.append(("Related services", [self["related_service_keys"]]))
             self.simple("case_is_demo", forms.BooleanField(required=False, label="Label as a demo"))
-            self.simple("case_permission", forms.CharField(max_length=220, required=False, label="Client publication permission"))
+            self.simple("case_permission", forms.CharField(max_length=220, required=False, label="Client publication permission",
+                                                                     help_text="Required to publish client work."))
             self.groups.append(("Publication permission", [self["case_is_demo"], self["case_permission"]]))
         self.groups.append(("Search preview" if draft.kind == PageKind.HOME else "Search metadata",
                             [self["seo_title"], self["search_description"]]))

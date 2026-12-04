@@ -153,6 +153,7 @@ def edit_record(request, kind, obj, form_type, heading):
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
     from_pages = kind == "page" and request.GET.get("source") == "pages"
+    from_cases = kind == "page" and obj.kind == PageKind.CASE_STUDY and request.GET.get("source") == "cases"
     publishing = request.method == "POST" and request.POST.get("intent") == "publish"
     publisher = can_publish(request.user, obj.brand_id)
     if publishing and not publisher:
@@ -198,7 +199,7 @@ def edit_record(request, kind, obj, form_type, heading):
                                  buttons=buttons)
             else:
                 messages.success(request, "Published." if publishing else "Draft saved.")
-            if from_pages:
+            if from_pages or from_cases:
                 return redirect(reverse("workspace_editor", args=[kind, saved.pk], query=request.GET))
             return redirect(editor_url(kind, saved))
 
@@ -242,6 +243,13 @@ def edit_record(request, kind, obj, form_type, heading):
             draft = candidate.get_latest_revision_as_object()
             if any(obj.pk in ids for ids in draft.media_slots.values()):
                 preview_pages.append(candidate)
+    return_url = record_list_url(obj, listing)
+    if from_pages:
+        return_url = website_pages_return_url(request.GET)
+    elif from_cases:
+        filters = request.GET.copy()
+        filters.pop("source", None)
+        return_url = reverse("workspace_records", args=["cases"], query=filters)
     status = page_state(obj)
     is_settings = kind in ("identity", "locale")
     section = "site" if kind == "identity" else "seo" if request.GET.get("section") == "seo" else "navigation"
@@ -258,7 +266,7 @@ def edit_record(request, kind, obj, form_type, heading):
         ),
         "preview_pages": preview_pages, "rich_text_links": rich_text_links, "capability_url": capability_url, "workspace_nav_listing": listing,
         "list_label": LISTS[listing][0] if listing else "Settings",
-        "return_url": website_pages_return_url(request.GET) if from_pages else record_list_url(obj, listing),
+        "return_url": return_url,
         "settings_tabs": settings_tabs(obj.brand_id, can_edit=True, owner=context["is_owner"], active=section,
                                        locale=obj.branch.page.locale.language_code if kind == "locale" else None) if is_settings else None,
         "workspace_nav_route": "workspace_brand_details" if is_settings else None,

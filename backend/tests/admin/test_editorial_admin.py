@@ -463,6 +463,45 @@ class EditorialAdminTests(TestCase):
         live = self.api("page", path="/ps/services/digital-marketing/")
         self.assertEqual(live["page"]["title"], "Marketing")
 
+    def test_case_study_details_actions_and_gallery_follow_current_revision(self):
+        work = create_page(actor=self.owner, parent=self.home, kind=PageKind.WORK, title="Work")
+        publish(work, self.owner)
+        case = create_page(actor=self.owner, parent=work, kind=PageKind.CASE_STUDY, title="Example project")
+        first = Demo.objects.create(branch=self.branch, title="Z first", live=False)
+        second = Demo.objects.create(branch=self.branch, title="A second", live=False)
+        publish(case, self.owner)
+        case.refresh_from_db()
+        previous_live = case.live_revision_id
+
+        filters = {"brand": "infinity", "locale": "ps", "q": "Example"}
+        listing = reverse("workspace_records", args=["cases"], query=filters)
+        draft = reverse("workspace_editorial_action", args=["page", case.pk, "draft"], query=filters)
+        editor = reverse("workspace_editor", args=["page", case.pk], query={**filters, "source": "cases"})
+        self.client.force_login(self.editor)
+        response = self.client.get(listing)
+        self.assertContains(response, "View details")
+        self.assertContains(response, "Create draft")
+        self.assertNotContains(response, "Unpublish")
+        details = self.client.get(reverse("workspace_records", args=["cases"], query={**filters, "case": case.pk}))
+        self.assertContains(details, 'aria-labelledby="case-detail-title"')
+        self.assertContains(details, "Sample demo")
+        self.assertRedirects(self.client.post(draft, {"source": "cases", "revision": previous_live}), listing)
+        case.refresh_from_db()
+        self.assertNotEqual(case.latest_revision_id, previous_live)
+        save = {"title": case.title, "slug": case.slug, "case_is_demo": "on", "media_media": [first.pk, second.pk]}
+        save_draft(case, self.editor, {"media_slots": {"media": [first.pk, second.pk]}})
+        case.refresh_from_db()
+        response = self.client.get(editor)
+        self.assertContains(response, "Case study media")
+        self.assertEqual(response.context["return_url"], listing)
+        self.assertRedirects(self.client.post(editor, {**save, "revision": case.latest_revision_id}), editor)
+        case.refresh_from_db()
+        self.assertEqual(case.get_latest_revision_as_object().media_slots["media"], [first.pk, second.pk])
+        self.assertEqual(case.live_revision_id, previous_live)
+        self.client.force_login(self.publisher)
+        self.assertContains(self.client.get(listing), "Publish</button>")
+        self.assertContains(self.client.get(listing), "Unpublish</button>")
+
     def test_service_order_requires_approval_and_reaches_home_and_services(self):
         directory = self.marketing.get_parent().specific
         web = create_page(actor=self.owner, parent=directory, kind=PageKind.SERVICE, title="Web",

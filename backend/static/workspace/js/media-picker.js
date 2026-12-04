@@ -78,7 +78,9 @@ if (picker?.showModal) {
         const query = search.value.trim().toLocaleLowerCase();
         choices.replaceChildren();
         const matches = Array.from(select.options).filter(option =>
-            option.value && !option.disabled && (!typeFilter.value || typeFilter.value === option.dataset.kind) &&
+            option.value && !option.disabled &&
+            (!select.dataset.pickerKind || select.dataset.pickerKind === option.dataset.kind) &&
+            (!typeFilter.value || typeFilter.value === option.dataset.kind) &&
             option.textContent.toLocaleLowerCase().includes(query)
         );
         if (!query) matches.sort((a, b) => Number(selected.has(b.value)) - Number(selected.has(a.value)));
@@ -119,19 +121,48 @@ if (picker?.showModal) {
         }
     }
 
+    function renderPlacement(panel, options) {
+        const list = panel.querySelector("[data-case-placement-list]");
+        const template = panel.querySelector("[data-case-placement-row]");
+        list.replaceChildren();
+        for (const option of options) {
+            const row = template.content.firstElementChild.cloneNode(true);
+            const title = option.textContent.trim();
+            row.querySelector("strong").textContent = title;
+            const link = row.querySelector("a");
+            link.href = option.dataset.demoUrl;
+            link.setAttribute("aria-label", `Open work demo: ${title}`);
+            if (option.dataset.kind === "image" && option.dataset.preview) {
+                const image = row.querySelector("img");
+                image.src = option.dataset.preview;
+                image.hidden = false;
+                row.querySelector("svg").classList.add("has-thumbnail");
+            }
+            list.append(row);
+        }
+        panel.querySelector("[data-case-placement-empty]").hidden = options.length > 0;
+    }
+
     function setupField(field) {
         const opener = document.createElement("button");
         opener.type = "button";
         opener.className = "workspace-control workspace-picker-open";
         opener.setAttribute("aria-haspopup", "dialog");
+        const panel = field.closest("[data-case-placement-panel]");
         const fieldLabel = field.labels[0];
         const placement = fieldLabel?.textContent.trim() || field.dataset.picker;
         opener.textContent = `Browse ${field.dataset.picker.toLocaleLowerCase()}`;
         if (field.closest("[data-page-editor], [data-demo-media]")) {
             const updateLabel = () => {
-                const names = Array.from(field.selectedOptions).filter(option => option.value).map(option => option.textContent);
-                opener.textContent = names.length ? names.join(", ") : "Choose media";
-                opener.setAttribute("aria-label", `${placement}: ${opener.textContent}. Browse media`);
+                const options = Array.from(field.selectedOptions).filter(option => option.value);
+                if (panel) {
+                    opener.textContent = field.multiple ? "Manage gallery" : options.length ? "Change cover" : "Choose cover";
+                    opener.setAttribute("aria-label", opener.textContent);
+                    renderPlacement(panel, options);
+                } else {
+                    opener.textContent = options.length ? options.map(option => option.textContent).join(", ") : "Choose media";
+                    opener.setAttribute("aria-label", `${placement}: ${opener.textContent}. Browse media`);
+                }
             };
             opener.id = field.id + "-browse";
             if (fieldLabel) fieldLabel.htmlFor = opener.id;
@@ -156,6 +187,7 @@ if (picker?.showModal) {
             picker.querySelector("[data-picker-placement]").textContent = placement;
             search.value = "";
             typeFilter.value = "";
+            typeFilter.closest(".workspace-field").hidden = Boolean(field.dataset.pickerKind);
             const kinds = (field.dataset.uploadKinds || "").split(" ").filter(Boolean);
             upload.hidden = !kinds.length;
             upload.open = false;
@@ -167,7 +199,12 @@ if (picker?.showModal) {
             picker.showModal();
             search.focus();
         });
-        field.after(opener);
+        if (panel) {
+            const heading = panel.querySelector("[data-case-placement-heading]");
+            heading.append(fieldLabel, opener);
+        } else {
+            field.after(opener);
+        }
     }
     document.querySelectorAll("select[data-picker]").forEach(setupField);
     picker.addEventListener("workspace:register-media-field", event => setupField(event.detail));

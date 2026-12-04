@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=demo-publishing">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=demo-publishing"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}?v=demo-publishing"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=case-studies">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=case-studies"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}?v=demo-publishing"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
@@ -16,7 +16,7 @@
             {% for field in form.hidden_fields %}{{ field }}{% endfor %}
             {% include 'workspace/components/forms/errors.html' with form=form only %}
             {% for title, fields in form.groups %}
-                <section class="workspace-glass workspace-form-panel"{% if title == 'Service overview' %} data-service-overview{% elif title == 'Service media' or title == 'Capability media' %} data-editor-media{% if title == 'Capability media' %} data-capability-media{% endif %}{% elif kind == 'demo' %} data-demo-details{% elif title == 'Header navigation' %} id="settings-navigation"{% elif title == 'Search defaults' %} id="settings-seo"{% elif title == 'Service order' %} id="service-order"{% endif %}>
+                <section class="workspace-glass workspace-form-panel"{% if title == 'Service overview' %} data-service-overview{% elif title == 'Service media' or title == 'Capability media' %} data-editor-media{% if title == 'Capability media' %} data-capability-media{% endif %}{% elif kind == 'demo' %} data-demo-details{% elif obj.kind == 'caseStudy' %} data-case-editor{% elif title == 'Header navigation' %} id="settings-navigation"{% elif title == 'Search defaults' %} id="settings-seo"{% elif title == 'Service order' %} id="service-order"{% endif %}>
                     <div class="workspace-panel-heading">
                         <h2>{{ title }}</h2>
                         {% if title == 'Capability order' %}<a class="workspace-control" href="{{ capability_url }}">{% include 'workspace/components/icons/icon.html' with icon='plus' only %} Add capability</a>{% endif %}
@@ -30,6 +30,8 @@
                         {% endfor %}
                     {% elif title == 'Capability order' or title == 'Service order' %}
                         {% include 'workspace/editor/order.html' %}
+                    {% elif title == 'Case study media' %}
+                        {% include 'workspace/cases/media.html' %}
                     {% elif title == 'Quote action' %}
                         <dl class="workspace-publishing-scope"><div><dt>Inquiry selection</dt><dd><bdi>{{ obj.get_service_key_display }}</bdi> / <bdi>{{ heading }}</bdi></dd></div></dl>
                     {% else %}

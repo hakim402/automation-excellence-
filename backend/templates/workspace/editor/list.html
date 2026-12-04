@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=demo-details"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=delete-control">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=case-studies"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=delete-control">{% endblock %}
 {% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
@@ -28,6 +28,8 @@
                 {% include 'workspace/components/lists/empty.html' %}
             {% elif listing == 'demos' %}
                 {% include 'workspace/media/demo_list.html' %}
+            {% elif listing == 'cases' %}
+                {% include 'workspace/cases/list.html' %}
             {% elif listing == 'media' %}
                 {% include 'workspace/media/grid.html' %}
             {% else %}
@@ -41,6 +43,8 @@
             <summary>Directories and capabilities</summary>
             <ul class="workspace-activity">{% for item in related %}<li><a href="{{ item.url }}"><bdi>{{ item.title }}</bdi></a><small>{{ item.brand }} · {{ item.note }}</small></li>{% endfor %}</ul>
         </details>
+    {% elif selected_case %}
+        {% include 'workspace/cases/details.html' %}
     {% elif selected_demo %}
         {% include 'workspace/media/selected_demo.html' %}
     {% endif %}
