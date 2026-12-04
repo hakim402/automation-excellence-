@@ -173,7 +173,15 @@ document.addEventListener("keydown", (event) => {
 const publishOnEdit = document.querySelector("[data-publish-on-edit]");
 if (publishOnEdit) {
     const form = publishOnEdit.form;
-    const fieldValues = () => new URLSearchParams(new FormData(form)).toString();
+    const fieldValues = () => {
+        const data = new FormData(form);
+        for (const slot of form.querySelectorAll("[data-media-dialog]")) {
+            const asset = slot.querySelector("select");
+            if (asset.value) continue;
+            for (const field of slot.querySelectorAll("[name]")) data.delete(field.name);
+        }
+        return new URLSearchParams(data).toString();
+    };
     const original = fieldValues();
     const updatePublish = () => { publishOnEdit.hidden = fieldValues() === original; };
     form.addEventListener("input", updatePublish);

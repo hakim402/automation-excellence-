@@ -1,17 +1,17 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
-{% block title %}Revision history · {{ obj.draft_title }} | Website Admin{% endblock %}
+{% block title %}Revision history · {{ heading }} | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=page-controls">
+    <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=demo-publishing">
     <link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">
 {% endblock %}
 {% block content %}
     <header class="workspace-form-header">
-        <a class="workspace-form-back" href="{% url 'workspace_editor' 'page' obj.pk %}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Back to editor</a>
+        <a class="workspace-form-back" href="{% url 'workspace_editor' kind obj.pk %}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Back to editor</a>
         <h1 class="workspace-page-heading">Revision history</h1>
     </header>
     <section class="workspace-glass workspace-form-panel">
-        <h2><bdi>{{ obj.draft_title }}</bdi></h2>
+        <h2><bdi>{{ heading }}</bdi></h2>
         {% include 'workspace/editor/history_events.html' %}
         {% include 'workspace/components/lists/pagination.html' with record_label='action' record_plural='s' %}
     </section>

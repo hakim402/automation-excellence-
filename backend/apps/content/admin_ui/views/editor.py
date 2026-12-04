@@ -127,7 +127,7 @@ def add_record(request, kind, code, locale=None):
     })
 
 
-PAGE_HISTORY_SIZE = 5
+EDITOR_HISTORY_SIZE = 5
 
 
 def ordered_history(obj):
@@ -136,14 +136,15 @@ def ordered_history(obj):
 
 @never_cache
 @require_http_methods(["GET", "HEAD"])
-def page_history(request, record_id):
-    obj = record_for("page", record_id)
+def editorial_history(request, record_id, kind="page"):
+    obj = record_for(kind, record_id)
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
-    page = Paginator(ordered_history(obj), PAGE_HISTORY_SIZE).get_page(request.GET.get("page"))
-    return render(request, "workspace/pages/history.html", {
-        **editorial_context(request), "obj": obj, "kind": "page", "page_obj": page, "events": page,
-        "active_brand": obj.brand_id, "workspace_nav_listing": record_listing("page", obj),
+    page = Paginator(ordered_history(obj), EDITOR_HISTORY_SIZE).get_page(request.GET.get("page"))
+    return render(request, "workspace/editor/history.html", {
+        **editorial_context(request), "obj": obj, "kind": kind, "page_obj": page, "events": page,
+        "heading": obj.draft_title if kind == "page" else obj.get_latest_revision_as_object().title,
+        "active_brand": obj.brand_id, "workspace_nav_listing": record_listing(kind, obj),
     })
 
 
@@ -201,7 +202,8 @@ def edit_record(request, kind, obj, form_type, heading):
                 return redirect(reverse("workspace_editor", args=[kind, saved.pk], query=request.GET))
             return redirect(editor_url(kind, saved))
 
-    history_limit = PAGE_HISTORY_SIZE if kind == "page" else 12
+    is_content_editor = kind in ("page", "demo")
+    history_limit = EDITOR_HISTORY_SIZE if is_content_editor else 12
     record_history = list(ordered_history(obj)[:history_limit + 1]) if obj.pk else []
     translations = []
     preview_pages = []
@@ -246,9 +248,14 @@ def edit_record(request, kind, obj, form_type, heading):
     return render(request, "workspace/editor/edit.html", {
         **context, "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
         "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history[:history_limit],
-        "more_history": kind == "page" and len(record_history) > history_limit,
+        "history_url": reverse(f"workspace_{kind}_history", args=[obj.pk])
+                       if is_content_editor and len(record_history) > history_limit else "",
         "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,
-        "publisher": publisher, "translations": translations,
+        "publisher": publisher, "translations": translations, "compact_actions": is_content_editor,
+        "publish_on_edit": is_content_editor and status == "Published" and not form.is_bound,
+        "show_action_menu": kind == "page" or (
+            kind == "demo" and (context["is_owner"] or bool(preview_pages and obj.latest_revision_id))
+        ),
         "preview_pages": preview_pages, "rich_text_links": rich_text_links, "capability_url": capability_url, "workspace_nav_listing": listing,
         "list_label": LISTS[listing][0] if listing else "Settings",
         "return_url": website_pages_return_url(request.GET) if from_pages else record_list_url(obj, listing),

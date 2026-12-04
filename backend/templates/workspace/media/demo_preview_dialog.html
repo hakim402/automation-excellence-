@@ -1,0 +1,16 @@
+<dialog class="workspace-dialog" id="demo-preview-dialog" aria-labelledby="demo-preview-heading">
+    <header class="workspace-dialog-header"><h2 id="demo-preview-heading">Preview Work Demo</h2></header>
+    <form class="workspace-dialog-body" action="{% url 'workspace_preview' obj.latest_revision_id %}" method="post">
+        {% csrf_token %}
+        <div class="workspace-field">
+            <label for="id_preview_page">Preview placement</label>
+            <select id="id_preview_page" name="page" required autofocus>
+                {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="workspace-form-actions">
+            <button class="workspace-control" type="submit" formmethod="dialog" formnovalidate>Cancel</button>
+            <button class="workspace-primary" type="submit">Open preview</button>
+        </div>
+    </form>
+</dialog>

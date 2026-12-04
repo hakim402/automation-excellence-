@@ -119,6 +119,7 @@ if (demoMedia && typeof HTMLDialogElement.prototype.showModal === "function") {
             }
             updateRow();
             updateListState();
+            asset.dispatchEvent(new Event("change", { bubbles: true }));
             if (!row.hidden && (returnFocus === add || returnFocus === edit)) edit.focus();
             else if (returnFocus !== edit && returnFocus?.isConnected && !returnFocus.hidden) returnFocus.focus();
             else add.focus();
@@ -169,4 +170,16 @@ if (demoMedia && typeof HTMLDialogElement.prototype.showModal === "function") {
         }
     });
     updateListState();
+}
+
+
+const previewOpener = document.querySelector("[data-demo-preview]");
+const previewDialog = document.querySelector("#demo-preview-dialog");
+if (previewOpener && previewDialog?.showModal) {
+    const menu = previewOpener.closest("details");
+    previewOpener.addEventListener("click", () => {
+        menu.open = false;
+        previewDialog.showModal();
+    });
+    previewDialog.addEventListener("close", () => menu.querySelector("summary").focus());
 }

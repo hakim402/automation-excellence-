@@ -341,6 +341,45 @@ class EditorialAdminTests(TestCase):
         self.assertEqual([item["assetId"] for item in draft.media_items], [asset.pk, asset.pk])
         self.assertEqual([item["speech"] for item in draft.media_items], [False, True])
 
+    def test_demo_publishing_card_and_paginated_history_follow_brand_roles(self):
+        self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
+        asset = create_asset(self.owner, self.brand, "Clip", SimpleUploadedFile("demo.mp4", DEMO_VIDEO.read_bytes()))
+        demo = Demo.objects.create(branch=self.branch, title="Demo with history", live=False)
+        for index in range(6):
+            save_draft(demo, self.owner, {"caption": f"Caption {index}", "media_items": [{"assetId": asset.pk}]})
+        publish(demo, self.owner)
+        demo.refresh_from_db()
+        live_revision = demo.live_revision_id
+        save_draft(self.marketing, self.owner, {"media_slots": {"featuredVideo": [demo.pk]}})
+        editor_url = reverse("workspace_editor", args=["demo", demo.pk])
+        history_url = reverse("workspace_demo_history", args=[demo.pk])
+
+        self.client.force_login(self.owner)
+        editor = self.client.get(editor_url)
+        self.assertContains(editor, "hidden data-publish-on-edit")
+        self.assertContains(editor, 'aria-label="More demo actions"')
+        self.assertContains(editor, 'id="demo-preview-dialog"')
+        self.assertContains(editor, "Delete permanently")
+        self.assertContains(editor, history_url + "?page=2")
+        self.assertEqual(len(editor.context["events"]), 5)
+
+        self.client.force_login(self.editor)
+        editor = self.client.get(editor_url)
+        self.assertNotContains(editor, 'value="publish"')
+        self.assertNotContains(editor, "Delete permanently")
+        older = self.client.get(history_url, {"page": 2})
+        self.assertContains(older, "Restore to draft")
+        self.assertContains(older, editor_url)
+        revision = older.context["events"][0].revision_id
+        restore_url = reverse("workspace_editorial_action", args=["demo", demo.pk, "restore"])
+        self.assertRedirects(self.client.post(restore_url, {"revision": revision}), editor_url)
+        demo.refresh_from_db()
+        self.assertEqual(demo.live_revision_id, live_revision)
+        self.assertNotEqual(demo.latest_revision_id, live_revision)
+
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(history_url).status_code, 403)
+
     def test_page_history_shows_five_and_scopes_older_actions(self):
         page = self.video_page
         for index in range(6):

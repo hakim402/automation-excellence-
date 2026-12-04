@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=demo-editor">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=demo-editor"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=demo-publishing">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=demo-publishing"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}?v=demo-publishing"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
@@ -66,13 +66,16 @@
                 <section class="workspace-glass workspace-form-panel">
                     <h2>Revision history</h2>
                     {% include 'workspace/editor/history_events.html' %}
-                    {% if more_history %}
-                        <a class="workspace-history-more workspace-control" href="{% url 'workspace_page_history' obj.pk %}?page=2">See more{% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
+                    {% if history_url %}
+                        <a class="workspace-history-more workspace-control" href="{{ history_url }}?page=2">See more{% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
                     {% endif %}
                 </section>
             {% endif %}
         </aside>
     </div>
     {% include 'workspace/media/picker.html' %}
+    {% if kind == 'demo' and obj.latest_revision_id and preview_pages %}
+        {% include 'workspace/media/demo_preview_dialog.html' %}
+    {% endif %}
     {% if form.body %}{% include 'workspace/editor/rich_text/link_dialog.html' %}{% endif %}
 {% endblock %}
