@@ -376,9 +376,9 @@
     }
     [data-mobile-navigation] .workspace-bar {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
     }
-    [data-mobile-navigation] .workspace-bar .brand-picker { justify-self: center; }
+    [data-mobile-navigation] .workspace-bar .brand-picker { justify-self: start; }
     .workspace .workspace-nav-toggle:not([hidden]),
     .workspace .workspace-drawer-close {
         display: inline-flex;

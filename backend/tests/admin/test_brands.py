@@ -130,7 +130,10 @@ class BrandScopeTests(TestCase):
             "Dashboard", "Website Pages", "Services", "Work Demos", "Case Studies",
             "Media Library", "Inquiries", "Users & Access",
         ])
-        toggle = document.select_one(".workspace-bar .workspace-nav-toggle")
+        header = document.select_one(".workspace-bar")
+        self.assertEqual([child["class"][-1] for child in header.select(":scope > *")],
+                         ["brand-picker", "workspace-nav-toggle", "workspace-account"])
+        toggle = header.select_one(".workspace-nav-toggle")
         self.assertEqual(toggle.get_text(strip=True), "")
         self.assertEqual(toggle["aria-expanded"], "false")
         self.assertEqual(document.find(id=toggle["aria-controls"]).name, "dialog")
