@@ -135,10 +135,17 @@
 .dashboard-locales li { display: flex; justify-content: space-between; gap: .5rem; }
 .dashboard-message { margin: 0; padding: 1rem; }
 
-.dashboard-activity {
+.dashboard-inquiries {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: 1rem;
+}
+
+@media (min-width: 72rem) {
+    .dashboard-inquiries:has(> .dashboard-recent-inquiries) {
+        grid-template-columns: minmax(0, 1fr) 21rem;
+    }
 }
 
 .dashboard-activity-list { margin: 0; padding: 0; list-style: none; }
@@ -280,7 +287,7 @@
 }
 
 @media (max-width: 35rem) {
-    .dashboard, .dashboard-activity { gap: .75rem; }
+    .dashboard, .dashboard-inquiries { gap: .75rem; }
     .dashboard-panel { padding: .875rem; }
     .dashboard-chart-options { inline-size: 100%; }
     .dashboard-chart-controls { inline-size: 100%; }

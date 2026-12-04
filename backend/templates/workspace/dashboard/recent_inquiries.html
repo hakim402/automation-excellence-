@@ -1,7 +1,7 @@
-<section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-recent-inquiries">
+<section class="workspace-glass dashboard-panel dashboard-recent-inquiries" aria-labelledby="dashboard-recent-inquiries">
     <div class="dashboard-panel-heading">
         <h2 id="dashboard-recent-inquiries">Recent inquiries</h2>
-        <a href="{{ inquiries.inbox_url }}">View inbox</a>
+        <a href="{{ inquiries.inbox_url }}">View all inquiries</a>
     </div>
     <ul class="dashboard-activity-list">
         {% for inquiry in inquiries.recent %}

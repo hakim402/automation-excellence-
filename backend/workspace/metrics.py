@@ -33,7 +33,7 @@ def inquiry_metrics(brand, *, interval="week"):
     did_fail = {"notification__status": NotificationJob.Status.FAILED}
     failed = latest.filter(**did_fail)
     failed_count = failed.count()
-    recent = list(latest.exclude(**did_fail).select_related("assignee")[:4])
+    recent = list(latest.exclude(**did_fail).select_related("assignee")[:5])
     return {
         "new": new.count(),
         "unassigned": new.filter(assignee__isnull=True).count(),

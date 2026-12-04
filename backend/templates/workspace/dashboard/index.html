@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Overview | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=inquiry-chart-periods">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=inquiry-chart-row">
 {% endblock %}
 {% block content %}
 <div class="dashboard">
@@ -39,18 +39,16 @@
         {% endif %}
 
         {% if inquiries.trend %}
-            {% include 'workspace/dashboard/trend.html' with trend=inquiries.trend only %}
-        {% endif %}
-
-        {% if inquiries.show_recent or dashboard_publishing %}
-            <div class="dashboard-activity">
+            <div class="dashboard-inquiries">
+                {% include 'workspace/dashboard/trend.html' with trend=inquiries.trend only %}
                 {% if inquiries.show_recent %}
                     {% include 'workspace/dashboard/recent_inquiries.html' with inquiries=inquiries only %}
                 {% endif %}
-                {% if dashboard_publishing %}
-                    {% include 'workspace/dashboard/recent_publishing.html' with records=dashboard_publishing only %}
-                {% endif %}
             </div>
+        {% endif %}
+
+        {% if dashboard_publishing %}
+            {% include 'workspace/dashboard/recent_publishing.html' with records=dashboard_publishing only %}
         {% endif %}
     {% endwith %}
 </div>

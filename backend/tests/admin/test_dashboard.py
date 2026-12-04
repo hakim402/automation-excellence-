@@ -101,7 +101,10 @@ class DashboardTests(TestCase):
         document = BeautifulSoup(response.content, "html.parser")
         panels = document.select(".dashboard > section, .dashboard > div")
         self.assertEqual([panel["class"][-1] for panel in panels],
-                         ["dashboard-attention", "dashboard-metrics", "dashboard-panel", "dashboard-activity"])
+                         ["dashboard-attention", "dashboard-metrics", "dashboard-inquiries", "dashboard-publishing"])
+        inquiry_panels = document.select(".dashboard-inquiries > section")
+        self.assertEqual([panel["aria-labelledby"] for panel in inquiry_panels],
+                         ["dashboard-trend-heading", "dashboard-recent-inquiries"])
         for field in ("new", "unassigned"):
             linked = self.client.get(inquiry[f"{field}_url"])
             self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
@@ -149,6 +152,21 @@ class DashboardTests(TestCase):
         self.assertNotContains(response, "Recent inquiries")
         inbox = self.client.get(metrics["failed_url"])
         self.assertEqual(inbox.context["page_obj"].paginator.count, 6)
+
+    def test_recent_inquiries_previews_five_and_links_to_the_full_inbox(self):
+        self.client.force_login(self.owner)
+        automex = Brand.objects.get(pk="automex")
+        for index in range(6):
+            saved_inquiry(automex, name=f"Recent inquiry sample {index}", created_at=MONDAY + timedelta(minutes=index + 1))
+
+        response = self.dashboard()
+        inquiries = response.context["dashboard_inquiries"]
+        self.assertEqual([record.name for record in inquiries["recent"]],
+                         [f"Recent inquiry sample {index}" for index in range(5, 0, -1)])
+        self.assertNotContains(response, "Recent inquiry sample 0")
+        self.assertContains(response, "View all inquiries")
+        inbox = self.client.get(inquiries["inbox_url"])
+        self.assertContains(inbox, "Recent inquiry sample 0")
 
     def test_empty_inbox_still_shows_the_chart_on_the_zero_baseline(self):
         self.client.force_login(self.owner)
