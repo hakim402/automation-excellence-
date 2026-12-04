@@ -1,0 +1,68 @@
+# Company Nginx host blocks. Replace the two existing public frontend host blocks.
+# The administrator-managed TLS gateway continues to forward both hosts to port 11080.
+
+server {
+    listen 127.0.0.1:11080;
+    server_name www.automex.tech;
+    access_log off;
+    server_tokens off;
+
+    location = / {
+        return 301 https://automex.tech/en/$is_args$args;
+    }
+
+    location / {
+        return 301 https://automex.tech$request_uri;
+    }
+}
+
+server {
+    listen 127.0.0.1:11080;
+    server_name automex.tech;
+    access_log off;
+    server_tokens off;
+
+    location / {
+        proxy_pass http://127.0.0.1:14321;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+    }
+}
+
+server {
+    listen 127.0.0.1:11080;
+    server_name www.infinity-solutions.pro;
+    access_log off;
+    server_tokens off;
+
+    location = / {
+        return 301 https://infinity-solutions.pro/prs/$is_args$args;
+    }
+
+    location / {
+        return 301 https://infinity-solutions.pro$request_uri;
+    }
+}
+
+server {
+    listen 127.0.0.1:11080;
+    server_name infinity-solutions.pro;
+    access_log off;
+    server_tokens off;
+
+    location / {
+        proxy_pass http://127.0.0.1:14322;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+    }
+}

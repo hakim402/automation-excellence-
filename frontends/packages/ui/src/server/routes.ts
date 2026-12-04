@@ -1,4 +1,5 @@
 import type { APIRoute, AstroGlobal } from "astro";
+import type { Path } from "@automation-excellence/api-contract/content";
 import type { SiteConfig } from "../site/types";
 import { getBackend } from "./backend";
 import { quoteOptions, submitQuote } from "./inquiries";
@@ -18,6 +19,19 @@ export async function loadPublishedPage(context: PageContext, config: SiteConfig
   response.headers.set("Cache-Control", "no-store");
   if (route.status === 503) response.headers.set("Retry-After", "60");
   return route;
+}
+
+export async function redirectPublishedPage(url: URL, target: Path, config: SiteConfig) {
+  const destination = new URL(url);
+  destination.pathname = target;
+  const route = await resolveRoute(config, config.defaultLocale, destination, getBackend);
+  if (route instanceof Response) return route;
+  if (route.status !== 200) return;
+
+  return new Response(null, {
+    status: 301,
+    headers: { Location: destination.pathname + destination.search, "Cache-Control": "no-store" },
+  });
 }
 
 export async function loadPreviewPage(context: PageContext, config: SiteConfig) {

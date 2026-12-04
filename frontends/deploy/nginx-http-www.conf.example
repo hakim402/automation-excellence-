@@ -1,0 +1,15 @@
+# Administrator-managed port 80 gateway. Remove these two www aliases from
+# the existing plaintext host blocks before adding this block.
+# Preserve the gateway's existing certificate renewal handling.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.automex.tech www.infinity-solutions.pro;
+    access_log off;
+
+    location / {
+        proxy_pass http://127.0.0.1:11080;
+        proxy_set_header Host $host;
+    }
+}

@@ -48,7 +48,7 @@ const homeHeading = page?.type === "home" ? page.content.hero.heading : undefine
 const heading = homeHeading || page?.title || (status === 404 ? labels.notFound : labels.unavailable);
 const title = page?.seo.title || site?.seoDefaults.title || heading;
 const description = page?.seo.description || site?.seoDefaults.description;
-const documentTitle = formatSeoTitle(status === 200 ? title : heading, siteName);
+const documentTitle = formatSeoTitle(status === 200 ? title : heading, siteName, config.brand);
 const canonical = !preview && page && Astro.site ? new URL(page.path, Astro.site).href : undefined;
 const languages = page && alternates.length ? publishedLanguages(config, locale, page.path, alternates) : [];
 const socialImage = Astro.site ? new URL(config.socialPreview, Astro.site).href : undefined;
