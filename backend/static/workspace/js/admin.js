@@ -26,11 +26,35 @@ window.addEventListener("pageshow", () => {
 });
 
 const navToggle = document.querySelector(".workspace-nav-toggle");
-if (navToggle) {
+const navDrawer = document.getElementById("workspace-navigation-drawer");
+const sidebar = document.querySelector(".workspace-sidebar");
+
+if (navToggle && navDrawer?.showModal && sidebar) {
+    const grid = sidebar.parentElement;
+    const mobile = window.matchMedia("(max-width: 48rem)");
+    grid.dataset.mobileNavigation = "";
     navToggle.hidden = false;
+
     navToggle.addEventListener("click", () => {
-        const expanded = navToggle.getAttribute("aria-expanded") === "true";
-        navToggle.setAttribute("aria-expanded", String(!expanded));
+        navDrawer.append(sidebar);
+        navDrawer.showModal();
+        navToggle.setAttribute("aria-expanded", "true");
+    });
+    navDrawer.querySelector(".workspace-drawer-close").addEventListener("click", () => navDrawer.close());
+    navDrawer.addEventListener("click", (event) => {
+        if (event.target === navDrawer) navDrawer.close();
+    });
+    navDrawer.addEventListener("close", () => {
+        grid.insertBefore(sidebar, navDrawer);
+        navToggle.setAttribute("aria-expanded", "false");
+        if (mobile.matches) navToggle.focus();
+        else (sidebar.querySelector('[aria-current="page"]') || sidebar.querySelector(".workspace-nav a"))?.focus();
+    });
+    mobile.addEventListener("change", () => {
+        if (!mobile.matches && navDrawer.open) navDrawer.close();
+    });
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted && navDrawer.open) navDrawer.close();
     });
 }
 
@@ -161,12 +185,6 @@ document.addEventListener("keydown", (event) => {
         popover.querySelector("summary").focus();
         event.preventDefault();
         return;
-    }
-    if (navToggle?.offsetWidth && navToggle.getAttribute("aria-expanded") === "true" &&
-        event.target.closest(".workspace-sidebar")) {
-        navToggle.setAttribute("aria-expanded", "false");
-        navToggle.focus();
-        event.preventDefault();
     }
 });
 

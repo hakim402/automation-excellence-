@@ -1,4 +1,8 @@
 <header class="workspace-bar" aria-label="Workspace controls">
+    <button class="workspace-control workspace-nav-toggle" type="button" aria-label="Open navigation"
+            aria-haspopup="dialog" aria-controls="workspace-navigation-drawer" aria-expanded="false" hidden>
+        {% include 'workspace/components/icons/icon.html' with icon='menu' only %}
+    </button>
     {% include 'workspace/navigation/brand_switcher.html' %}
     {% include 'workspace/navigation/profile_menu.html' %}
 </header>

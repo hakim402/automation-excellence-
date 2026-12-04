@@ -126,6 +126,15 @@ class BrandScopeTests(TestCase):
         choices = document.select('.brand-picker button[name="brand"]')
         self.assertEqual([choice["value"] for choice in choices], ["automex", "infinity"])
         navigation = document.select_one("#workspace-navigation")
+        self.assertEqual([link.get_text(strip=True) for link in navigation.select(":scope > a")], [
+            "Dashboard", "Website Pages", "Services", "Work Demos", "Case Studies",
+            "Media Library", "Inquiries", "Users & Access",
+        ])
+        toggle = document.select_one(".workspace-bar .workspace-nav-toggle")
+        self.assertEqual(toggle.get_text(strip=True), "")
+        self.assertEqual(toggle["aria-expanded"], "false")
+        self.assertEqual(document.find(id=toggle["aria-controls"]).name, "dialog")
+        self.assertIsNone(document.select_one(".workspace-sidebar .workspace-nav-toggle"))
         inquiries = navigation.find("a", href=reverse("workspace_inbox"))
         self.assertEqual(inquiries.find_next_sibling("a")["href"], reverse("workspace_staff_list"))
         footer = navigation.select_one(".workspace-nav-footer")
