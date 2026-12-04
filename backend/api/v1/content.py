@@ -3,7 +3,7 @@ from wagtail.whitelist import DEFAULT_ELEMENT_RULES, Whitelister, attribute_rule
 
 from apps.content.media import SAMPLE_LABELS, logo_media, page_media
 from apps.content.models import HOME_SECTIONS, BrandSettings, LocaleSettings, PageKind, PathAlias
-from apps.content.pages import canonical_path, live_pages, ordered_capabilities, ordered_services
+from apps.content.pages import canonical_path, ordered_capabilities, ordered_services, public_pages
 from apps.content.routes import normalize_public_path
 
 from .scope import api_error, frontend_scope, resolve_scope
@@ -19,10 +19,7 @@ class LiveContent:
         self.translations = None
 
     def pages_for_locale(self, locale):
-        pages = live_pages(self.brand, locale)
-        if not any(page.kind == PageKind.CASE_STUDY for page in pages):
-            return [page for page in pages if page.kind != PageKind.WORK]
-        return pages
+        return public_pages(self.brand, locale)
 
     def alternates(self, page):
         if self.translations is None:

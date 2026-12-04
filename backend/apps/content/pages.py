@@ -89,6 +89,13 @@ def live_pages(brand, locale):
     return results
 
 
+def public_pages(brand, locale):
+    pages = live_pages(brand, locale)
+    if not any(page.kind == PageKind.CASE_STUDY for page in pages):
+        return [page for page in pages if page.kind != PageKind.WORK]
+    return pages
+
+
 def ordered_children(parent, pages, *, kind, order, key):
     candidates = {
         key(page): page for page in pages

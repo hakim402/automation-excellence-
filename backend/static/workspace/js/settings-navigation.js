@@ -34,7 +34,7 @@ const footer = menuStates.get("footer_links");
 
 const describe = (page) => page?.live
     ? (page.status === "Draft" ? "Live, with a draft" : "Published")
-    : (page ? "Draft page" : "Page unavailable");
+    : (page && !page.published ? "Draft page" : "Page unavailable");
 
 function render(menu) {
     menu.rows.replaceChildren();
@@ -106,7 +106,7 @@ function filterDestinations(selected) {
     }
     destination.value = selected;
     destinationStatus.textContent = destination.value && !pages.get(Number(destination.value))?.live
-        ? "This link appears on the website after the page is published." : "";
+        ? "This link appears on the website when its destination is publicly available." : "";
 }
 
 function openEditor(menu, index, trigger) {

@@ -4,7 +4,7 @@ from apps.content.admin_ui.editorial_lists import page_state
 from apps.content.admin_ui.forms.editorial import EditorialForm
 from apps.content.admin_ui.widgets import MediaChoiceSelect
 from apps.content.models import BrandSettings, ContentPage, MediaAsset, validate_page_links
-from apps.content.pages import canonical_path, live_pages
+from apps.content.pages import canonical_path, public_pages
 from django import forms
 from django.core.exceptions import ValidationError
 
@@ -47,9 +47,9 @@ class SettingsForm(EditorialForm):
     def navigation_pages(self):
         branch = self.draft.branch
         scope = ContentPage.objects.filter(brand_id=self.draft.brand_id, locale_id=branch.page.locale_id)
-        available = {page.pk for page in live_pages(branch.brand, branch.page.locale.language_code)}
+        available = {page.pk for page in public_pages(branch.brand, branch.page.locale.language_code)}
         return [
-            {"id": page.pk, "title": page.title, "path": canonical_path(page), "status": page_state(page),
+            {"id": page.pk, "title": page.title, "path": canonical_path(page), "status": page_state(page), "published": page.live,
              "live": page.pk in available}
             for page in scope.select_related("locale").order_by("title", "pk")
         ]
