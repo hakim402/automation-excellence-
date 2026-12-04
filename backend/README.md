@@ -117,3 +117,9 @@ For email delivery, configure an eligible recipient for each brand, configure SM
 In Inquiries, staff with inquiry access can choose **Reply by email**, review the message and addresses, then select **Send reply**. The inquiry history records the staff member, message, and mail server result. An accepted message may still bounce later. Customer responses go to the configured Reply-to mailbox.
 
 To enable replies, configure the existing SMTP backend and set `INQUIRY_REPLY_AUTOMEX_FROM` and `INQUIRY_REPLY_AUTOMEX_REPLY_TO` for Automex, or the corresponding `INQUIRY_REPLY_INFINITY_*` settings for Infinity. The relay must authorize each From address. Use a monitored Reply-to mailbox for each brand. Test outbound acceptance and the return reply with a test inquiry for each brand before enabling customer use.
+
+### Admin sign-in protection
+
+A failed admin sign-in starts a three-second retry delay for the submitted sign-in ID. From the fifth failure within five minutes, the delay is 15 seconds. The cooldown is shared across workers and browser sessions, returns HTTP 429 with `Retry-After`, and clears on successful authentication. The table stores keyed hashes of sign-in IDs and timing information. Schedule `manage.py prune_admin_login_attempts` hourly using the staging timer example or your hosting scheduler.
+
+Apply Django migrations before enabling the new release. Keep reverse-proxy rate limits in place for the admin and verify the proxy uses the intended client address. Origin rate limits reduce request load. Network-level DDoS mitigation depends on the upstream hosting or edge service.

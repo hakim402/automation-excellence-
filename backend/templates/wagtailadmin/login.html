@@ -6,10 +6,14 @@
 {% block introduction %}<p>{% translate "Use your staff account to continue." %}</p>{% endblock %}
 
 {% block content %}
-    <form method="post" action="{% url 'wagtailadmin_login' %}"{% if form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
+    <form method="post" action="{% url 'wagtailadmin_login' %}"{% if login_cooldown or form.non_field_errors %} aria-describedby="login-errors"{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        {% include "workspace/auth/errors.html" %}
+        {% if login_cooldown %}
+            <div class="login-alert" id="login-errors" role="alert">{{ login_cooldown }}</div>
+        {% else %}
+            {% include "workspace/auth/errors.html" %}
+        {% endif %}
         {% include "workspace/auth/field.html" with field=form.username only %}
         {% include "workspace/auth/field.html" with field=form.password only %}
         {% for field_name, field in form.extra_fields %}

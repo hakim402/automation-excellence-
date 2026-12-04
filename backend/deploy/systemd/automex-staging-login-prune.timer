@@ -1,0 +1,10 @@
+[Unit]
+Description=Prune expired admin sign-in attempts in Automex staging
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=automex-staging-job@prune_admin_login_attempts.service
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,7 @@
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from bs4 import BeautifulSoup
@@ -15,9 +17,10 @@ from wagtail.models import Site
 from wagtail.users.models import UserProfile
 
 from api.v1.scope import frontend_scope, resolve_scope
-from apps.brands.models import AccessEvent, Brand, Role
+from apps.brands.models import AccessEvent, AdminLoginAttempt, Brand, Role
 from apps.brands.permissions import can_edit, can_manage_inquiries, can_publish
 from apps.brands.staff import save_staff
+from workspace.login import ATTEMPT_LIMIT, REPEATED_RETRY_DELAY, RETRY_DELAY
 
 TOKENS = {"automex": "sample-token-automex-0000000000000", "infinity": "sample-token-infinity-000000000000"}
 
@@ -447,18 +450,77 @@ class BrandScopeTests(TestCase):
                 self.assertContains(missing, f'id="id_{field}_error"')
 
         username = self.staff["editor"].username
-        invalid = client.post(login_url, {**post_data, "username": username, "password": "wrong-test-password"})
+        instant = datetime(2026, 12, 4, tzinfo=UTC)
+        with patch("workspace.login.now", return_value=instant):
+            invalid = client.post(login_url, {**post_data, "username": username, "password": "wrong-test-password"})
         self.assertEqual(invalid.context["form"].non_field_errors().as_data()[0].code, "invalid_login")
         self.assertContains(invalid, 'id="login-errors" role="alert"')
         self.assertContains(invalid, f'value="{username}"')
         self.assertNotContains(invalid, "wrong-test-password")
 
-        valid = client.post(login_url, {
-            **post_data, "username": username, "password": "unique-test-password", "remember": "on",
-        })
+        with patch("workspace.login.now", return_value=instant + RETRY_DELAY):
+            valid = client.post(login_url, {
+                **post_data, "username": username, "password": "unique-test-password", "remember": "on",
+            })
         self.assertRedirects(valid, account_url)
         self.assertFalse(client.session.get_expire_at_browser_close())
         self.assertEqual(client.get(reverse("workspace_brand_details", args=["infinity"])).status_code, 403)
+
+    def test_sign_in_rejects_cross_origin_and_tokenless_posts_before_throttling(self):
+        client = Client(enforce_csrf_checks=True)
+        url = reverse("wagtailadmin_login")
+        credentials = {"username": self.staff["editor"].username, "password": "unique-test-password"}
+        client.get(url)
+        self.assertEqual(client.post(url, credentials).status_code, 403)
+        self.assertEqual(client.post(url, {
+            **credentials, "csrfmiddlewaretoken": client.cookies["csrftoken"].value,
+        }, HTTP_ORIGIN="https://unrelated.example.test").status_code, 403)
+        self.assertFalse(AdminLoginAttempt.objects.exists())
+        self.assertNotIn("_auth_user_id", client.session)
+
+    def test_admin_login_cooldown_applies_across_sessions_and_allows_retry(self):
+        url = reverse("wagtailadmin_login")
+        editor = self.staff["editor"]
+        credentials = {"username": editor.username, "password": "unique-test-password"}
+        wrong = {**credentials, "password": "wrong-test-password"}
+        first = Client()
+        second = Client()
+        instant = datetime(2026, 12, 4, tzinfo=UTC)
+        with patch("workspace.login.now", return_value=instant) as clock:
+            for attempt in range(ATTEMPT_LIMIT):
+                self.assertEqual(first.post(url, wrong).status_code, 200)
+                if attempt == 0:
+                    early_retry = second.post(url, credentials)
+                    self.assertEqual(early_retry.status_code, 429)
+                    self.assertEqual(early_retry["Retry-After"], "3")
+                if attempt < ATTEMPT_LIMIT - 1:
+                    clock.return_value += RETRY_DELAY
+            stored = AdminLoginAttempt.objects.get()
+            self.assertNotIn(editor.username, stored.pk)
+
+            response = second.post(url, credentials)
+            self.assertContains(response, "Too many sign-in attempts.", status_code=429)
+            self.assertEqual(response["Retry-After"], str(int(REPEATED_RETRY_DELAY.total_seconds())))
+            self.assertNotContains(response, credentials["password"], status_code=429)
+            self.assertNotIn("_auth_user_id", second.session)
+            self.assertEqual(AdminLoginAttempt.objects.get().retry_at, stored.retry_at)
+
+            clock.return_value += REPEATED_RETRY_DELAY
+            self.assertRedirects(second.post(url, credentials), reverse("workspace_home"))
+            self.assertFalse(AdminLoginAttempt.objects.exists())
+
+    def test_admin_login_treats_identifier_as_data_and_unknown_names_also_cool_down(self):
+        user = get_user_model().objects.create_superuser("review.o'neil", "", "test-review-password")
+        url = reverse("wagtailadmin_login")
+        client = Client()
+        self.assertRedirects(client.post(url, {"username": user.username, "password": "test-review-password"}),
+                             reverse("workspace_home"))
+        client.logout()
+
+        credentials = {"username": "unregistered-review-user", "password": "test-review-password"}
+        response = client.post(url, credentials)
+        self.assertEqual(response.context["form"].non_field_errors().as_data()[0].code, "invalid_login")
+        self.assertEqual(client.post(url, credentials).status_code, 429)
 
     @override_settings(
         EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",

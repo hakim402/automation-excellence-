@@ -64,3 +64,10 @@ class NotificationRecipient(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("brand", "user"), name="one_notification_recipient_per_brand")
         ]
+
+
+class AdminLoginAttempt(models.Model):
+    key = models.CharField(primary_key=True, max_length=64)
+    window_ends_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveIntegerField(default=0)
+    retry_at = models.DateTimeField(null=True)
