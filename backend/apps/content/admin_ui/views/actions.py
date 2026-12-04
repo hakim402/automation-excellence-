@@ -14,6 +14,24 @@ from wagtail.admin import messages
 from workspace.context import workspace_context
 
 
+PAGE_LIST_SELECTIONS = {
+    PageKind.CASE_STUDY: ("cases", "case"),
+    PageKind.SERVICE: ("services", "service_record"),
+}
+
+
+def page_list_destination(request, kind, obj, source):
+    if kind != "page":
+        return None
+    listing, selection = PAGE_LIST_SELECTIONS.get(obj.kind, (None, None))
+    if not listing or source != listing:
+        return None
+    filters = request.GET.copy()
+    filters.pop("source", None)
+    filters.pop(selection, None)
+    return reverse("workspace_records", args=[listing], query=filters)
+
+
 @never_cache
 @require_POST
 def editorial_action(request, kind, record_id, action):
@@ -41,10 +59,8 @@ def editorial_action(request, kind, record_id, action):
         messages.success(request, "Publication state updated.")
     if kind == "demo" and request.POST.get("source") == "demos":
         return redirect(reverse("workspace_records", args=["demos"], query=request.GET))
-    if kind == "page" and obj.kind == PageKind.CASE_STUDY and request.POST.get("source") == "cases":
-        filters = request.GET.copy()
-        filters.pop("case", None)
-        return redirect(reverse("workspace_records", args=["cases"], query=filters))
+    if destination := page_list_destination(request, kind, obj, request.POST.get("source")):
+        return redirect(destination)
     if from_list:
         if action == "draft":
             filters = request.GET.copy()
@@ -62,14 +78,12 @@ def editorial_delete(request, kind, record_id):
     listing = record_listing(kind, obj)
     destination = record_list_url(obj, listing)
     from_pages = kind == "page" and request.GET.get("source") == "pages"
-    from_cases = kind == "page" and obj.kind == PageKind.CASE_STUDY and request.GET.get("source") == "cases"
-    if from_pages:
-        destination = website_pages_return_url(request.GET)
-    elif from_cases:
-        filters = request.GET.copy()
-        filters.pop("source", None)
-        filters.pop("case", None)
-        destination = reverse("workspace_records", args=["cases"], query=filters)
+    filtered_destination = (
+        website_pages_return_url(request.GET) if from_pages
+        else page_list_destination(request, kind, obj, request.GET.get("source"))
+    )
+    if filtered_destination:
+        destination = filtered_destination
     error_message = ""
     if request.method == "POST":
         try:
@@ -93,5 +107,5 @@ def editorial_delete(request, kind, record_id):
         "brand_name": SITES[obj.brand_id].name, "language": label_locale(obj), "kind": kind,
         "record_title": obj.draft_title if isinstance(obj, ContentPage) else str(obj),
         "children": records[1:], "confirmation": confirmation_token(records) if records else "",
-        "back": destination if from_pages or from_cases or kind == "media" else editor_url(kind, obj), "error": error_message,
+        "back": destination if filtered_destination or kind == "media" else editor_url(kind, obj), "error": error_message,
     }, status=409 if error_message else 200)

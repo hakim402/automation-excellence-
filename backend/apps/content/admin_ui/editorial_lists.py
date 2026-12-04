@@ -93,8 +93,13 @@ def service_rows(records, languages, locale, status, search):
             else:
                 cells.append({"language": label, "text": "—"})
         row = table_row(representative, "page", cells, editorial_value(representative, "slug"))
-        row.update(order=orders[brand], capability_count=capable[representative.path],
-                   summary=editorial_value(representative, "summary"), language=LANGUAGES[representative.locale_code])
+        state = states[representative.locale_code]
+        row.update(
+            order=orders[brand], capability_count=capable[representative.path],
+            summary=editorial_value(representative, "summary"), language=LANGUAGES[representative.locale_code],
+            multilingual=len(SITES[brand].locales) > 1, status=state, live=representative.live,
+            revision=representative.latest_revision_id, live_revision=representative.live_revision_id,
+        )
         rows.append(row)
     return columns, rows, directories
 

@@ -236,6 +236,10 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 .record-details-dialog { overflow-wrap: anywhere; }
 .record-details-dialog .workspace-dialog-header h2 { margin-block-start: .25rem; }
 
+.website-pages-panel:has(.workspace-services-table .page-actions[open]) {
+    position: relative;
+    z-index: 1;
+}
 .workspace-services-table { container: services-table / inline-size; }
 .workspace-services-table table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
 .workspace-services-table :is(th, td) {
@@ -255,6 +259,7 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 .workspace-services-table a { color: var(--ink); text-decoration: none; }
 .workspace-services-table a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; }
 .workspace-services-table .services-row-actions { text-align: end; }
+.services-menu-language { margin: 0; padding: .25rem .5rem; color: var(--muted); text-align: start; font-size: .6875rem; }
 .services-mobile-label { display: none; }
 @container services-table (max-width: 42rem) {
     .workspace-services-table :is(table, tbody) { display: block; }

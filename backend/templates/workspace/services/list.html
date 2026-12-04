@@ -36,8 +36,13 @@
                         <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
                             <summary id="service-actions-{{ row.id }}" aria-label="Actions for {{ row.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
                             <div class="workspace-popover-panel popover-end">
+                                {% if row.multilingual %}<p class="services-menu-language">{{ row.language }}</p>{% endif %}
                                 <a href="{{ row.url }}">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} Edit service</a>
                                 <a aria-haspopup="dialog" href="{% querystring service_record=row.id %}">{% include 'workspace/components/icons/icon.html' with icon='page' only %} View details</a>
+                                {% include 'workspace/components/lists/publishing_actions.html' with kind='page' source='services' %}
+                                {% if is_owner %}
+                                    <a class="page-action-delete" href="{% url 'workspace_editorial_delete' 'page' row.id %}{% querystring source='services' service_record=None %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
+                                {% endif %}
                             </div>
                         </details>
                     </td>

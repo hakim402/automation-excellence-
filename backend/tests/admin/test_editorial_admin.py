@@ -275,6 +275,61 @@ class EditorialAdminTests(TestCase):
         self.assertFalse(page.live)
         self.assertNotContains(self.client.get(listing, filters), unpublish_url)
 
+    def test_service_row_actions_target_the_selected_language_and_revision(self):
+        page = self.marketing
+        branch = self.brand.branches.get(page__locale__language_code="en")
+        home = create_page(actor=self.owner, parent=branch.page, kind=PageKind.HOME, title="Infinity")
+        publish(home, self.owner)
+        directory = create_page(actor=self.owner, parent=home, kind=PageKind.SERVICES, title="Services")
+        publish(directory, self.owner)
+        english = create_page(actor=self.owner, parent=directory, kind=PageKind.SERVICE, title="Marketing",
+                              slug="digital-marketing", service_key=page.service_key)
+        publish(english, self.owner)
+        english.refresh_from_db()
+        english_live = english.live_revision_id
+        page.refresh_from_db()
+        live = page.live_revision_id
+        filters = {"brand": "infinity", "locale": "ps", "q": "Marketing"}
+        listing = reverse("workspace_records", args=["services"], query=filters)
+        delete = reverse("workspace_editorial_delete", args=["page", page.pk], query={**filters, "source": "services"})
+
+        def act(action, revision):
+            endpoint = reverse("workspace_editorial_action", args=["page", page.pk, action], query=filters)
+            return self.client.post(endpoint, {"source": "services", "revision": revision})
+
+        self.client.force_login(self.owner)
+        result = self.client.get(listing)
+        self.assertContains(result, "Create draft</button>")
+        self.assertContains(result, "Unpublish</button>")
+        self.assertNotContains(result, "> Publish</button>")
+        confirmation = self.client.get(delete)
+        self.assertEqual(confirmation.context["back"], listing)
+        self.assertContains(confirmation, self.video_page.title)
+        self.client.force_login(self.editor)
+        result = self.client.get(listing)
+        self.assertNotContains(result, "Unpublish</button>")
+        self.assertNotContains(result, "Delete permanently")
+        self.assertEqual(self.client.get(delete).status_code, 403)
+        self.assertRedirects(act("draft", live), listing)
+        page.refresh_from_db()
+        draft = page.latest_revision_id
+        self.assertNotEqual(draft, live)
+        self.assertEqual(page.live_revision_id, live)
+        self.assertEqual(act("publish", draft).status_code, 403)
+
+        self.client.force_login(self.publisher)
+        self.assertContains(self.client.get(listing), "Publish</button>")
+        self.assertRedirects(act("publish", live), listing)
+        page.refresh_from_db()
+        self.assertEqual(page.live_revision_id, live)
+        self.assertRedirects(act("publish", draft), listing)
+        self.assertRedirects(act("unpublish", draft), listing)
+        page.refresh_from_db()
+        english.refresh_from_db()
+        self.assertFalse(page.live)
+        self.assertTrue(english.live)
+        self.assertEqual(english.live_revision_id, english_live)
+
     def test_demo_list_dialog_and_publishing_actions(self):
         self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
         asset = create_asset(self.owner, self.brand, "Clip", SimpleUploadedFile("demo.mp4", DEMO_VIDEO.read_bytes()))
