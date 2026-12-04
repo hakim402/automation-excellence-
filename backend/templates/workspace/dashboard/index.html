@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Overview | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=overview">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=overview-activity">
 {% endblock %}
 {% block content %}
 <div class="dashboard">
@@ -21,10 +21,12 @@
                 {% endif %}
                 {% if editorial %}
                     {% url 'workspace_dashboard_records' 'drafts' as drafts_url %}
-                    {% url 'workspace_dashboard_records' 'missing' as translations_url %}
                     {% url 'workspace_dashboard_records' 'live' as published_url %}
                     {% include 'workspace/dashboard/summary.html' with label='Drafts' icon='page' count=editorial.drafts|length url=drafts_url only %}
-                    {% include 'workspace/dashboard/summary.html' with label='Missing translations' icon='globe' count=editorial.missing|length url=translations_url only %}
+                    {% if editorial.locales|length > 1 %}
+                        {% url 'workspace_dashboard_records' 'missing' as translations_url %}
+                        {% include 'workspace/dashboard/summary.html' with label='Missing translations' icon='globe' count=editorial.missing|length url=translations_url only %}
+                    {% endif %}
                     {% include 'workspace/dashboard/summary.html' with label='Published pages' icon='stack' count=editorial.live|length url=published_url locales=editorial.locales only %}
                 {% endif %}
             </div>
@@ -44,6 +46,20 @@
                     </ul>
                 </div>
             </section>
+        {% endif %}
+        {% if inquiries.trend %}
+            {% include 'workspace/dashboard/trend.html' with trend=inquiries.trend only %}
+        {% endif %}
+
+        {% if inquiries.recent or dashboard_publishing %}
+            <div class="dashboard-activity">
+                {% if inquiries.recent %}
+                    {% include 'workspace/dashboard/recent_inquiries.html' with inquiries=inquiries only %}
+                {% endif %}
+                {% if dashboard_publishing %}
+                    {% include 'workspace/dashboard/recent_publishing.html' with records=dashboard_publishing only %}
+                {% endif %}
+            </div>
         {% endif %}
     {% endwith %}
 </div>

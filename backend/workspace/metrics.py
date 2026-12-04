@@ -1,9 +1,15 @@
-from django.db.models import F
+from collections import defaultdict
+from datetime import UTC, timedelta
+
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Count, F
+from django.db.models.functions import TruncWeek
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.brands.models import Brand
 from apps.brands.registry import LANGUAGES, SITES
-from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings
+from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, ReviewEvent
 from apps.content.pages import live_pages
 from apps.inquiries.models import Inquiry, NotificationJob
 
@@ -13,13 +19,52 @@ EDITORIAL_MODELS = {ContentPage: "page", Demo: "demo", BrandSettings: "identity"
 def inquiry_metrics(brand):
     records = Inquiry.objects.filter(brand_id=brand)
     new = records.filter(status=Inquiry.Status.NEW)
-    failed = records.filter(notification__status=NotificationJob.Status.FAILED).order_by("-created_at", "pk")
+    latest = records.order_by("-created_at", "pk")
+    did_fail = {"notification__status": NotificationJob.Status.FAILED}
     return {
         "new": new.count(),
         "unassigned": new.filter(assignee__isnull=True).count(),
-        "failed": failed[:4],
+        "failed": latest.filter(**did_fail)[:4],
+        "recent": latest.exclude(**did_fail)[:4],
+        "inbox_url": reverse("workspace_inbox", query={"brand": brand}),
+        "trend": inquiry_trend(records),
         "new_url": reverse("workspace_inbox", query={"brand": brand, "status": "new"}),
         "unassigned_url": reverse("workspace_inbox", query={"brand": brand, "status": "new", "unassigned": 1}),
+    }
+
+
+def trend_points(values, ceiling):
+    return " ".join(
+        f"{index * 100},{100 - round(value * 100 / ceiling)}"
+        for index, value in enumerate(values)
+    )
+
+
+def inquiry_trend(records):
+    now = timezone.now().astimezone(UTC)
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    dates = [monday - timedelta(weeks=week) for week in range(8, 0, -1)]
+    counts = dict(
+        records.filter(created_at__gte=dates[0], created_at__lt=monday)
+        .annotate(week=TruncWeek("created_at", tzinfo=UTC))
+        .values("week").annotate(total=Count("pk")).values_list("week", "total")
+    )
+    if not counts:
+        return None
+
+    current = [counts.get(day, 0) for day in dates[4:]]
+    previous = [counts.get(day, 0) for day in dates[:4]]
+    tick = max(1, (max(current + previous) + 3) // 4)
+    return {
+        "current_total": sum(current),
+        "previous_total": sum(previous),
+        "current_points": trend_points(current, tick * 4),
+        "previous_points": trend_points(previous, tick * 4),
+        "ticks": [(value * tick, 100 - value * 25) for value in range(4, -1, -1)],
+        "weeks": [
+            {"date": day, "previous_date": prior_day, "count": count, "previous_count": prior_count}
+            for day, prior_day, count, prior_count in zip(dates[4:], dates[:4], current, previous)
+        ],
     }
 
 
@@ -74,3 +119,40 @@ def editorial_row(record, title, when):
         locale = LANGUAGES[record.locale_code]
     return {"title": title, "brand": SITES[record.brand_id].name,
             "locale": locale, "url": url, "when": when}
+
+
+def publishing_activity(brand_code):
+    events = list(ReviewEvent.objects.filter(
+        brand_id=brand_code,
+        action__in=(ReviewEvent.Action.PUBLISHED, ReviewEvent.Action.UNPUBLISHED),
+    ).select_related("revision").order_by("-pk")[:18])
+    if not events:
+        return []
+
+    ids = defaultdict(set)
+    unique_events = []
+    for event in events:
+        record_ids = ids[event.record_type_id]
+        if event.record_id not in record_ids:
+            record_ids.add(event.record_id)
+            unique_events.append(event)
+
+    types = ContentType.objects.get_for_models(*EDITORIAL_MODELS)
+    records = {
+        content_type.pk: scoped_editorial_records(model, brand_code).in_bulk(ids[content_type.pk])
+        for model, content_type in types.items()
+        if content_type.pk in ids
+    }
+    rows = []
+    for event in unique_events:
+        record = records.get(event.record_type_id, {}).get(event.record_id)
+        if record is None:
+            continue
+        title = event.revision.object_str if event.revision_id else str(record)
+        rows.append({
+            **editorial_row(record, title, event.timestamp),
+            "action": event.get_action_display(),
+        })
+        if len(rows) == 4:
+            break
+    return rows

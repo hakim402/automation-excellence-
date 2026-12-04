@@ -1,0 +1,16 @@
+<section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-recent-publishing">
+    <div class="dashboard-panel-heading">
+        <h2 id="dashboard-recent-publishing">Recent publishing activity</h2>
+    </div>
+    <ul class="dashboard-activity-list">
+        {% for record in records %}
+            <li>
+                <div>
+                    <a dir="auto" href="{{ record.url }}">{{ record.title }}</a>
+                    <small>{{ record.locale }} · <time datetime="{{ record.when|date:'c' }}">{{ record.when|date:'M j, H:i' }}</time></small>
+                </div>
+                {% include 'workspace/components/status.html' with status=record.action only %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

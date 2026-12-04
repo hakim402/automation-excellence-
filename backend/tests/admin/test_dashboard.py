@@ -1,3 +1,6 @@
+from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -12,6 +15,9 @@ from apps.inquiries.models import Inquiry, NotificationJob
 
 from tests.inquiries.test_inquiry_workflow import saved_inquiry
 from tests.content.test_publishing import publish
+
+
+MONDAY = datetime(2026, 11, 30, tzinfo=UTC)
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
@@ -46,16 +52,18 @@ class DashboardTests(TestCase):
         save_draft(demo, cls.owner, {})
         save_draft(about, cls.owner, {"title": "Newest about draft"})
 
-        saved_inquiry(auto, status=Inquiry.Status.CLOSED)
-        saved_inquiry(auto, status=Inquiry.Status.IN_PROGRESS)
-        saved_inquiry(auto, name="Automex inquiry")
-        saved_inquiry(auto, assignee=cls.staff)
-        saved_inquiry(auto)
-        hidden = saved_inquiry(infinity, name="Infinity confidential inquiry")
+        recent = MONDAY - timedelta(weeks=4)
+        saved_inquiry(auto, status=Inquiry.Status.CLOSED, created_at=recent - timedelta(weeks=1))
+        saved_inquiry(auto, status=Inquiry.Status.IN_PROGRESS, created_at=recent - timedelta(microseconds=1))
+        saved_inquiry(auto, name="Automex inquiry", created_at=recent)
+        saved_inquiry(auto, assignee=cls.staff, created_at=MONDAY - timedelta(microseconds=1))
+        saved_inquiry(auto, created_at=MONDAY)
+        hidden = saved_inquiry(infinity, name="Infinity confidential inquiry", created_at=recent)
         NotificationJob.objects.filter(inquiry=hidden).update(status=NotificationJob.Status.FAILED)
 
     def dashboard(self):
-        return self.client.get(reverse("workspace_home"))
+        with patch("workspace.metrics.timezone.now", return_value=MONDAY + timedelta(hours=1)):
+            return self.client.get(reverse("workspace_home"))
 
     def test_owner_counts_and_drilldowns_match(self):
         self.client.force_login(self.owner)
@@ -69,13 +77,20 @@ class DashboardTests(TestCase):
         self.assertEqual(content["drafts"], [])
         inquiry = response.context["dashboard_inquiries"]
         self.assertEqual((inquiry["new"], inquiry["unassigned"]), (3, 2))
-        self.assertContains(response, 'class="dashboard-summary-link"', count=4)
+        self.assertContains(response, 'class="dashboard-summary-link"', count=3)
         self.assertContains(response, "2 awaiting assignment", count=1)
         self.assertNotContains(response, "By language")
         self.assertNotContains(response, "Inquiry delivery failures")
         self.assertNotContains(response, "Infinity confidential inquiry")
-        self.assertNotContains(response, "Automex inquiry")
-        self.assertNotContains(response, "<table")
+        self.assertNotContains(response, "Missing translations")
+        self.assertNotContains(response, "Inquiries by brand")
+        self.assertNotContains(response, "Needs attention")
+        self.assertContains(response, "Automex inquiry", count=1)
+        self.assertContains(response, "Inquiries over time", count=1)
+        self.assertContains(response, "Recent publishing activity", count=1)
+        self.assertEqual(inquiry["trend"]["current_total"], 2)
+        self.assertEqual(inquiry["trend"]["previous_total"], 2)
+        self.assertEqual([row["count"] for row in inquiry["trend"]["weeks"]], [1, 0, 0, 1])
         for field in ("new", "unassigned"):
             linked = self.client.get(inquiry[f"{field}_url"])
             self.assertEqual(linked.context["page_obj"].paginator.count, inquiry[field])
@@ -89,7 +104,9 @@ class DashboardTests(TestCase):
         scoped = self.dashboard()
         self.assertEqual(scoped.context["workspace_brand"], "infinity")
         self.assertNotContains(scoped, "Automex inquiry")
-        self.assertContains(scoped, "Infinity confidential inquiry")
+        self.assertContains(scoped, "Infinity confidential inquiry", count=1)
+        self.assertContains(scoped, "Missing translations", count=1)
+        self.assertNotContains(scoped, "Recent inquiries")
         self.assertContains(scoped, "Inquiry delivery failures", count=1)
         self.assertContains(scoped, reverse("workspace_inquiry_detail", args=[Inquiry.objects.get(name="Infinity confidential inquiry").pk]))
         self.assertContains(scoped, "By language", count=1)

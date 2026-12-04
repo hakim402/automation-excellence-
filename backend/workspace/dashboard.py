@@ -5,7 +5,7 @@ from django.views.decorators.http import require_safe
 from wagtail.admin.auth import require_admin_access
 from workspace.access import workspace_access
 from workspace.context import workspace_context
-from workspace.metrics import content_metrics, inquiry_metrics
+from workspace.metrics import content_metrics, inquiry_metrics, publishing_activity
 
 
 @never_cache
@@ -16,6 +16,7 @@ def home(request):
     brand = context["workspace_brand"]
     if context["can_edit_content"]:
         context["dashboard_content"] = content_metrics(brand)
+        context["dashboard_publishing"] = publishing_activity(brand)
     if context["can_read_inquiries"]:
         context["dashboard_inquiries"] = inquiry_metrics(brand)
     return render(request, "workspace/dashboard/index.html", context)

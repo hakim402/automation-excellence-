@@ -1,0 +1,17 @@
+<section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-recent-inquiries">
+    <div class="dashboard-panel-heading">
+        <h2 id="dashboard-recent-inquiries">Recent inquiries</h2>
+        <a href="{{ inquiries.inbox_url }}">View inbox</a>
+    </div>
+    <ul class="dashboard-activity-list">
+        {% for inquiry in inquiries.recent %}
+            <li>
+                <div>
+                    <a dir="auto" href="{% url 'workspace_inquiry_detail' inquiry.pk %}">{{ inquiry.name }}</a>
+                    <small>{{ inquiry.get_service_key_display|default:'General inquiry' }} · <time datetime="{{ inquiry.created_at|date:'c' }}">{{ inquiry.created_at|date:'M j, H:i' }}</time></small>
+                </div>
+                {% include 'workspace/components/status.html' with status=inquiry.get_status_display only %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>
