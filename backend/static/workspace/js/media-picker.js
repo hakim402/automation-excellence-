@@ -119,7 +119,7 @@ if (picker?.showModal) {
         }
     }
 
-    for (const field of document.querySelectorAll("select[data-picker]")) {
+    function setupField(field) {
         const opener = document.createElement("button");
         opener.type = "button";
         opener.className = "workspace-control workspace-picker-open";
@@ -127,7 +127,7 @@ if (picker?.showModal) {
         const fieldLabel = field.labels[0];
         const placement = fieldLabel?.textContent.trim() || field.dataset.picker;
         opener.textContent = `Browse ${field.dataset.picker.toLocaleLowerCase()}`;
-        if (field.closest("[data-page-editor]")) {
+        if (field.closest("[data-page-editor], [data-demo-media]")) {
             const updateLabel = () => {
                 const names = Array.from(field.selectedOptions).filter(option => option.value).map(option => option.textContent);
                 opener.textContent = names.length ? names.join(", ") : "Choose media";
@@ -169,6 +169,9 @@ if (picker?.showModal) {
         });
         field.after(opener);
     }
+    document.querySelectorAll("select[data-picker]").forEach(setupField);
+    picker.addEventListener("workspace:register-media-field", event => setupField(event.detail));
+
     uploadForm.addEventListener("submit", async event => {
         event.preventDefault();
         if (uploading) return;

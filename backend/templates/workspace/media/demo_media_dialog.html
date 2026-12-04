@@ -1,0 +1,26 @@
+<dialog class="workspace-dialog demo-media-dialog" data-media-dialog aria-labelledby="{{ fields.0.id_for_label }}-heading">
+    <header class="workspace-dialog-header">
+        <h2 id="{{ fields.0.id_for_label }}-heading" data-media-dialog-heading>Edit media</h2>
+    </header>
+    <div class="workspace-dialog-body">
+        <div class="workspace-form-fields">
+            {% include 'workspace/components/forms/field.html' with field=fields.0 only %}
+            <div class="workspace-form-fields" data-media-kind="image">
+                {% for field in fields|slice:"1:3" %}
+                    {% include 'workspace/components/forms/field.html' with field=field only %}
+                {% endfor %}
+            </div>
+            <div class="workspace-form-fields demo-video-fields" data-media-kind="video">
+                {% for field in fields|slice:"3:" %}
+                    {% include 'workspace/components/forms/field.html' with field=field only %}
+                {% endfor %}
+            </div>
+        </div>
+        <p class="demo-editor-error" role="alert" data-media-error hidden>Choose an image or video to continue.</p>
+        <div class="workspace-form-actions">
+            <button type="button" class="workspace-control" data-remove-media>Remove from demo</button>
+            <button type="button" class="workspace-control" data-cancel-media>Cancel</button>
+            <button type="button" class="workspace-primary" data-apply-media>Apply changes</button>
+        </div>
+    </div>
+</dialog>

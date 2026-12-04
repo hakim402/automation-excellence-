@@ -316,6 +316,31 @@ class EditorialAdminTests(TestCase):
         demo.refresh_from_db()
         self.assertFalse(demo.live)
 
+    def test_demo_editor_accepts_multiple_new_media_slots_in_one_draft(self):
+        self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
+        asset = create_asset(self.owner, self.brand, "Clip", SimpleUploadedFile("demo.mp4", DEMO_VIDEO.read_bytes()))
+        demo = Demo.objects.create(branch=self.branch, title="Example", live=False)
+        save_draft(demo, self.owner, {"caption": "Demo caption", "media_items": [{"assetId": asset.pk}]})
+        publish(demo, self.owner)
+        demo.refresh_from_db()
+        live = demo.live_revision_id
+        editor_url = reverse("workspace_editor", args=["demo", demo.pk])
+        self.client.force_login(self.editor)
+        response = self.client.get(editor_url)
+        self.assertContains(response, "Demo media")
+        self.assertContains(response, 'dir="rtl"')
+        data = {"title": demo.title, "caption": demo.caption, "origin": demo.origin, "revision": live,
+                "asset_0": "", "asset_1": asset.pk, "asset_2": asset.pk, "asset_2_speech": "on"}
+        invalid = self.client.post(editor_url, {**data, "asset_2": 999999})
+        self.assertContains(invalid, 'href="#id_asset_2"')
+        self.assertRedirects(self.client.post(editor_url, data), editor_url)
+        demo.refresh_from_db()
+        draft = demo.get_latest_revision_as_object()
+        self.assertEqual(demo.live_revision_id, live)
+        self.assertEqual(len(demo.media_items), 1)
+        self.assertEqual([item["assetId"] for item in draft.media_items], [asset.pk, asset.pk])
+        self.assertEqual([item["speech"] for item in draft.media_items], [False, True])
+
     def test_page_history_shows_five_and_scopes_older_actions(self):
         page = self.video_page
         for index in range(6):

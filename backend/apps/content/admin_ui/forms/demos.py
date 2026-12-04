@@ -6,37 +6,54 @@ from django import forms
 
 
 class DemoForm(EditorialForm):
+    media_limit = 16
+
     def setup(self):
         self.simple("title", forms.CharField(max_length=180))
         self.simple("caption", forms.CharField(required=False, max_length=220))
         self.simple("description", forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3})))
         self.simple("origin", forms.ChoiceField(choices=Demo.Origin.choices))
-        self.simple("approval_reference", forms.CharField(required=False, max_length=220))
+        self.simple("approval_reference", forms.CharField(
+            required=False, max_length=220, help_text="Required to publish client work.",
+        ))
         self.groups.append(("Demo details and permission", [self[name] for name in self.simple_fields]))
         media = MediaAsset.objects.filter(brand_id=self.draft.brand_id).order_by("title")
-        self.media_count = min(16, len(self.draft.media_items) + 1)
+        posted_slots = [index + 1 for index in range(self.media_limit) if f"asset_{index}" in self.data]
+        self.media_count = min(self.media_limit, max(len(self.draft.media_items), max(posted_slots, default=0)))
+        self.media_fields = []
         for index in range(self.media_count):
             original = self.draft.media_items[index] if index < len(self.draft.media_items) else {}
-            prefix = f"asset_{index}"
-            fields = [
-                self.field(prefix, forms.ModelChoiceField(queryset=media.exclude(kind=MediaAsset.Kind.CAPTIONS),
-                           required=False, label="Media asset", widget=MediaChoiceSelect(attrs={"data-picker": "Media files", "data-upload-kinds": "image video"})), original.get("assetId")),
-                self.field(f"{prefix}_alt", forms.CharField(required=False, label="Image alternative text"), original.get("alt")),
-                self.field(f"{prefix}_decorative", forms.BooleanField(required=False, label="Decorative image"), original.get("decorative")),
-                self.field(f"{prefix}_poster", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.IMAGE),
-                           required=False, label="Video poster", widget=MediaChoiceSelect(attrs={"data-picker": "Images", "data-upload-kinds": "image"})), original.get("posterId")),
-                self.field(f"{prefix}_speech", forms.BooleanField(required=False, label="Video contains speech"), original.get("speech")),
-            ]
-            selected = {track["locale"]: track["assetId"] for track in original.get("tracks", [])}
-            for code, display in LANGUAGES.items():
-                fields.append(self.field(
-                    f"{prefix}_{code}", forms.ModelChoiceField(queryset=media.filter(kind=MediaAsset.Kind.CAPTIONS), required=False,
-                                                               label=f"{display} captions", widget=MediaChoiceSelect(attrs={
-                                                                   "data-picker": "Captions", "data-upload-kinds": "captions",
-                                                               })), selected.get(code),
-                ))
-            self.groups.append((f"Media {index + 1}", fields))
+            self.media_fields.append(self.media_slot(self, f"asset_{index}", media, original))
+        blank = forms.Form(label_suffix="")
+        self.empty_media_fields = self.media_slot(blank, "asset__slot_", media, {})
+        if self.draft.locale_code != "en":
+            blank.fields["asset__slot__alt"].widget.attrs["dir"] = "rtl"
         self.set_copy_direction(self.draft.locale_code)
+
+    @staticmethod
+    def media_slot(form, prefix, media, original):
+        selected = {track["locale"]: track["assetId"] for track in original.get("tracks", [])}
+
+        def choice(queryset, label, picker, kinds):
+            return forms.ModelChoiceField(
+                queryset=queryset, required=False, label=label,
+                widget=MediaChoiceSelect(attrs={"data-picker": picker, "data-upload-kinds": kinds}),
+            )
+
+        fields = [
+            (prefix, choice(media.exclude(kind=MediaAsset.Kind.CAPTIONS), "Media file", "Media files", "image video"), original.get("assetId")),
+            (f"{prefix}_alt", forms.CharField(required=False, label="Image alternative text"), original.get("alt")),
+            (f"{prefix}_decorative", forms.BooleanField(required=False, label="Decorative image"), original.get("decorative")),
+            (f"{prefix}_poster", choice(media.filter(kind=MediaAsset.Kind.IMAGE), "Video poster", "Images", "image"), original.get("posterId")),
+            (f"{prefix}_speech", forms.BooleanField(required=False, label="Video contains speech"), original.get("speech")),
+        ]
+        captions = media.filter(kind=MediaAsset.Kind.CAPTIONS)
+        for code, display in LANGUAGES.items():
+            fields.append((f"{prefix}_{code}", choice(captions, f"{display} captions", "Captions", "captions"), selected.get(code)))
+        for name, field, initial in fields:
+            form.fields[name] = field
+            form.initial[name] = initial
+        return [form[name] for name, _, _ in fields]
 
     def changes(self):
         changes = super().changes()

@@ -1,0 +1,33 @@
+<section class="workspace-glass workspace-form-panel" data-demo-media data-media-limit="{{ form.media_limit }}">
+    <div class="workspace-panel-heading">
+        <h2>Demo media</h2>
+        <button type="button" class="workspace-control" data-add-media aria-haspopup="dialog">
+            {% include 'workspace/components/icons/icon.html' with icon='plus' only %} Add media
+        </button>
+    </div>
+    <p class="demo-editor-note">Save the demo to keep media changes.</p>
+    <p class="demo-editor-empty" data-media-empty>No media attached yet.</p>
+    <ul class="demo-editor-list" data-media-list aria-label="Attached media"></ul>
+    <span class="demo-editor-note" data-media-limit-message hidden>Maximum of {{ form.media_limit }} items reached.</span>
+    <div data-media-dialogs>
+        {% for fields in form.media_fields %}
+            {% include 'workspace/media/demo_media_dialog.html' with fields=fields only %}
+        {% endfor %}
+    </div>
+    <template data-media-row>
+        <li>
+            <span class="demo-editor-thumb" aria-hidden="true">
+                <img alt="" loading="lazy" hidden>
+                {% include 'workspace/components/icons/icon.html' with icon='video' only %}
+            </span>
+            <div class="demo-editor-info">
+                <strong dir="auto" data-media-title></strong>
+                <small dir="auto" data-media-summary></small>
+            </div>
+            <button type="button" class="workspace-control" aria-haspopup="dialog">Edit</button>
+        </li>
+    </template>
+    <template data-media-new>
+        {% include 'workspace/media/demo_media_dialog.html' with fields=form.empty_media_fields only %}
+    </template>
+</section>
