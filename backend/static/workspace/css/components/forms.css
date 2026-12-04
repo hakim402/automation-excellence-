@@ -337,6 +337,53 @@
 
 .workspace .Draftail-Editor { font: inherit; min-inline-size: 0; }
 .workspace .Draftail-Toolbar { flex-wrap: wrap; }
+/* Reserve space inside the editor for the command list, including on narrow screens.
+   Popper writes viewport coordinates inline; the glass panel has its own coordinate system. */
+.workspace [data-draftail-tooltip-parent] > [data-tippy-root]:has(.w-combobox) {
+    position: static !important;
+    transform: none !important;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+}
+.workspace .Draftail-Editor .Draftail-BlockToolbar__trigger {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    min-height: 0;
+    padding: 0;
+    margin-inline-end: 0;
+    border-radius: 50%;
+    border-color: var(--line);
+    background: white;
+    color: var(--ink);
+}
+.workspace .Draftail-Tooltip[data-state="hidden"] { visibility: hidden; }
+.workspace .Draftail-Tooltip .w-combobox-container {
+    inline-size: min(15rem, calc(100vw - 3rem));
+    padding: .375rem;
+    border: 1px solid var(--line);
+    border-radius: .625rem;
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 .5rem 1.5rem #0b254524;
+}
+.workspace .Draftail-Tooltip .w-sr-only { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+.workspace .Draftail-Tooltip [role="combobox"] { inline-size: 100%; margin-block-end: .25rem; }
+.workspace .Draftail-Tooltip [role="combobox"]:disabled { display: none; }
+.workspace .Draftail-Tooltip [role="listbox"] { max-block-size: min(14rem, 40vh); overflow-y: auto; }
+.workspace .Draftail-Tooltip [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-block-size: 2.5rem;
+    padding-inline: .625rem;
+    font-size: .875rem;
+    border-radius: .375rem;
+    cursor: pointer;
+}
+.workspace .Draftail-Tooltip [role="option"]:is(:hover, [aria-selected="true"]) { color: var(--accent); background: #edf3fa; }
+.workspace .Draftail-Tooltip .icon { display: block; inline-size: 1rem; block-size: 1rem; fill: currentColor; }
 [data-page-editor] .Draftail-Toolbar .Draftail-ToolbarButton {
     min-height: 2rem;
     padding: .35rem .5rem;
