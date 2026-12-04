@@ -1,15 +1,18 @@
 {% if form.order_rows %}
-    <div class="table-scroll workspace-form-table" tabindex="0" role="region" aria-label="{{ title }}">
-        <table>
-            <thead><tr><th scope="col">Order</th><th scope="col">{% if form.order_field == "service_order" %}Service{% else %}Capability{% endif %}</th><th scope="col">Short description</th><th scope="col">Status</th></tr></thead>
-            <tbody>{% for child, position in form.order_rows %}
-                <tr>
-                    <td><div class="workspace-field"><span class="workspace-visually-hidden">{{ position.label_tag }}</span>{{ position }}{{ position.errors }}</div></td>
-                    <th scope="row"><a href="{% url 'workspace_editor' 'page' child.pk %}"><bdi>{{ child.title }}</bdi></a></th>
-                    <td><bdi>{{ child.summary|default:'—' }}</bdi></td>
-                    <td>{% if child.live %}{% include 'workspace/components/status.html' with status='Published' only %}{% else %}{% include 'workspace/components/status.html' with status='Draft' only %}{% endif %}</td>
-                </tr>
-            {% endfor %}</tbody>
-        </table>
-    </div>
+    <p class="workspace-order-hint">Set the display order. The lowest number appears first.</p>
+    <ol class="workspace-order-list" aria-label="{{ title }}">
+        {% for child, position in form.order_rows %}
+            <li>
+                <div class="workspace-field workspace-order-position">
+                    <span class="workspace-visually-hidden">{{ position.label_tag }}</span>
+                    {{ position }}{{ position.errors }}
+                </div>
+                <div class="workspace-order-detail">
+                    <a href="{% url 'workspace_editor' 'page' child.pk %}"><bdi>{{ child.title }}</bdi></a>
+                    {% if child.summary %}<p><bdi>{{ child.summary }}</bdi></p>{% endif %}
+                </div>
+                {% if child.live %}{% include 'workspace/components/status.html' with status='Published' only %}{% else %}{% include 'workspace/components/status.html' with status='Draft' only %}{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
 {% else %}<p class="workspace-form-muted">{% if form.order_field == "service_order" %}No services yet.{% else %}No capabilities yet.{% endif %}</p>{% endif %}
