@@ -1,9 +1,7 @@
 <aside class="workspace-sidebar">
     <div class="workspace-sidebar-content">
         <div class="workspace-product">
-            <a class="wordmark" href="{% url 'workspace_home' %}">
-                {% include 'workspace/components/branding/mark.html' with code=workspace_brand only %} {{ workspace_brand_name }}
-            </a>
+            {% include 'workspace/navigation/wordmark.html' %}
         </div>
         <nav class="workspace-nav" id="workspace-navigation" aria-label="Admin">
             {% include 'workspace/navigation/link.html' with route='workspace_home' icon='dashboard' label='Dashboard' %}

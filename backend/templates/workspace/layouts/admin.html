@@ -8,7 +8,7 @@
     {% include 'workspace/components/branding/favicon.html' with code=workspace_brand only %}
     <link rel="stylesheet" href="{% static 'workspace/css/base.css' %}?v=custom-workspace">
     <link rel="stylesheet" href="{% static 'workspace/css/layout/ribbon.css' %}?v=custom-workspace">
-    <link rel="stylesheet" href="{% static 'workspace/css/layout/shell.css' %}?v=mobile-header-order">
+    <link rel="stylesheet" href="{% static 'workspace/css/layout/shell.css' %}?v=mobile-drawer-brand">
     {% block styles %}{% endblock %}
     <script defer src="{% static 'workspace/js/admin.js' %}?v=mobile-navigation"></script>
 </head>
@@ -22,6 +22,7 @@
         {% block sidebar %}{% include 'workspace/navigation/sidebar.html' %}{% endblock %}
         <dialog class="workspace-sidebar-drawer" id="workspace-navigation-drawer" aria-label="Admin navigation">
             <div class="workspace-drawer-controls">
+                {% include 'workspace/navigation/wordmark.html' %}
                 <button class="workspace-control workspace-drawer-close" type="button" aria-label="Close navigation" autofocus>
                     {% include 'workspace/components/icons/icon.html' with icon='close' only %}
                 </button>

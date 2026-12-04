@@ -132,7 +132,7 @@ class BrandScopeTests(TestCase):
         ])
         header = document.select_one(".workspace-bar")
         self.assertEqual([child["class"][-1] for child in header.select(":scope > *")],
-                         ["brand-picker", "workspace-nav-toggle", "workspace-account"])
+                         ["brand-picker", "workspace-account", "workspace-nav-toggle"])
         toggle = header.select_one(".workspace-nav-toggle")
         self.assertEqual(toggle.get_text(strip=True), "")
         self.assertEqual(toggle["aria-expanded"], "false")
@@ -152,9 +152,10 @@ class BrandScopeTests(TestCase):
         for brand, name in (("automex", "Automex"), ("infinity", "Infinity")):
             self.client.post(reverse("workspace_select_brand"), {"brand": brand})
             document = BeautifulSoup(self.client.get(home).content, "html.parser")
-            wordmark = document.select_one(".workspace-product .wordmark")
-            self.assertEqual(wordmark.get_text(strip=True), name)
-            self.assertTrue(wordmark.img["src"].endswith(f"/images/brands/{brand}/mark.webp"))
+            for selector in (".workspace-product .wordmark", ".workspace-drawer-controls .wordmark"):
+                wordmark = document.select_one(selector)
+                self.assertEqual(wordmark.get_text(strip=True), name)
+                self.assertTrue(wordmark.img["src"].endswith(f"/images/brands/{brand}/mark.webp"))
             self.assertEqual(document.select_one(".brand-picker .workspace-brand-switch").get_text(strip=True), name)
             self.assertIsNotNone(document.select_one(
                 f'.workspace-account-menu a[href="{reverse("workspace_brand_details", args=[brand])}"]'
