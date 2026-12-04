@@ -210,3 +210,6 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
     .demo-status { grid-area: status; }
     .workspace-demo-list .page-actions { grid-area: menu; }
 }
+
+.demo-detail-dialog { overflow-wrap: anywhere; }
+.demo-detail-dialog .workspace-dialog-header h2 { margin-block-start: .25rem; }

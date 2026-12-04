@@ -29,9 +29,9 @@ def editorial_action(request, kind, record_id, action):
                 unpublish(obj, request.user, expected_revision=revision)
             else:
                 unpublish(obj, request.user)
-        elif kind == "page" and action == "publish":
+        elif kind in ("page", "demo") and action == "publish":
             publish(obj, request.user, expected_revision=revision)
-        elif kind == "page" and action == "draft":
+        elif kind in ("page", "demo") and action == "draft":
             draft_from_live(obj, request.user, expected_revision=revision)
         else:
             raise Http404
@@ -39,6 +39,8 @@ def editorial_action(request, kind, record_id, action):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, "Publication state updated.")
+    if kind == "demo" and request.POST.get("source") == "demos":
+        return redirect(reverse("workspace_records", args=["demos"], query=request.GET))
     if from_list:
         if action == "draft":
             filters = request.GET.copy()

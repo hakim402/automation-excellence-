@@ -275,6 +275,47 @@ class EditorialAdminTests(TestCase):
         self.assertFalse(page.live)
         self.assertNotContains(self.client.get(listing, filters), unpublish_url)
 
+    def test_demo_list_dialog_and_publishing_actions(self):
+        self.enterContext(override_settings(MEDIA_ROOT=self.enterContext(TemporaryDirectory())))
+        asset = create_asset(self.owner, self.brand, "Clip", SimpleUploadedFile("demo.mp4", DEMO_VIDEO.read_bytes()))
+        demo = Demo.objects.create(branch=self.branch, title="Example", live=False)
+        save_draft(demo, self.editor, {"caption": "Demo caption", "media_items": [{"assetId": asset.pk}]})
+        listing = reverse("workspace_records", args=["demos"])
+        filters = {"q": "Example", "brand": "infinity"}
+        destination = reverse("workspace_records", args=["demos"], query=filters)
+
+        def action(name):
+            return reverse("workspace_editorial_action", args=["demo", demo.pk, name], query=filters)
+
+        def act(name, revision):
+            return self.client.post(action(name), {"source": "demos", "revision": revision})
+
+        self.client.force_login(self.publisher)
+        result = self.client.get(listing, filters)
+        self.assertNotContains(result, 'id="demo-detail-title"')
+        self.assertContains(result, "Publish</button>")
+        details = self.client.get(listing, {**filters, "demo": demo.pk})
+        self.assertContains(details, 'aria-labelledby="demo-detail-title"')
+        self.assertContains(details, "Demo caption")
+        demo.refresh_from_db()
+        live = demo.latest_revision_id
+        self.assertRedirects(act("publish", live), destination)
+        self.client.force_login(self.editor)
+        self.assertContains(self.client.get(listing, filters), "Create draft</button>")
+        self.assertRedirects(act("draft", live), destination)
+        demo.refresh_from_db()
+        self.assertNotEqual(demo.latest_revision_id, live)
+        self.assertEqual(demo.live_revision_id, live)
+        self.assertNotContains(self.client.get(listing, filters), "Unpublish</button>")
+        self.assertEqual(act("publish", demo.latest_revision_id).status_code, 403)
+        self.client.force_login(self.publisher)
+        self.assertRedirects(act("publish", live), destination)
+        demo.refresh_from_db()
+        self.assertEqual(demo.live_revision_id, live)
+        self.assertRedirects(act("unpublish", live), destination)
+        demo.refresh_from_db()
+        self.assertFalse(demo.live)
+
     def test_page_history_shows_five_and_scopes_older_actions(self):
         page = self.video_page
         for index in range(6):

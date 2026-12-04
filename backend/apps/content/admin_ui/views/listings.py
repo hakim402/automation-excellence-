@@ -139,6 +139,7 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         **context, "active_brand": selected, "heading": heading, "description": description, "listing": listing,
         "rows": page, "page_obj": page, "record_label": singular, "record_plural": plural, "selection": selected,
         "primary_column": {"services": "Service", "cases": "Case study", "demos": "Demo"}.get(listing),
+        "publishing_brands": [code for code in codes if Role.PUBLISHER in context["workspace_roles"][code]],
         "columns": columns, "related": related, "selected_demo": selected_demo, "list_url": list_url,
         "filter_controls": filters, "hidden_filters": hidden, "search": search, "search_label": "Search media" if listing == "media" else f"Search {heading.lower()}",
         "tabs": tabs, "tab_param": "kind" if listing == "media" else "status", "tab_active": media_kind if listing == "media" else status,

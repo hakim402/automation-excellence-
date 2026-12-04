@@ -1,0 +1,8 @@
+{% if row.status == 'Published' %}
+    {% include 'workspace/components/lists/action_form.html' with action='draft' label='Create draft' icon='page' revision=row.revision %}
+{% elif row.revision and row.code in publishing_brands %}
+    {% include 'workspace/components/lists/action_form.html' with action='publish' label='Publish' icon='upload' revision=row.revision %}
+{% endif %}
+{% if row.live and row.code in publishing_brands %}
+    {% include 'workspace/components/lists/action_form.html' with action='unpublish' label='Unpublish' icon='withdraw' revision=row.live_revision %}
+{% endif %}
