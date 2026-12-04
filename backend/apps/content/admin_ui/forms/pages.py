@@ -197,6 +197,7 @@ class PageEditorForm(EditorialForm):
             })
             options = {}
             if draft.kind == PageKind.CAPABILITY:
+                widget.attrs["data-capability-description"] = ""
                 options["help_text"] = "Appears on the parent service and the capability detail page."
             self.simple("body", model_field.formfield(label=body, widget=widget, form_class=WorkspaceBodyField, **options))
         overview = [self[name] for name in self.simple_fields]
@@ -255,7 +256,7 @@ class PageEditorForm(EditorialForm):
         assets = MediaAsset.objects.filter(brand_id=draft.brand_id).in_bulk(set(first_media.values())) if first_media else {}
         previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
         library = MediaAsset.objects.filter(brand_id=draft.brand_id).order_by("title", "pk")
-        service_media = []
+        page_media_fields = []
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
@@ -279,16 +280,16 @@ class PageEditorForm(EditorialForm):
             field = self.field(f"media_{slot}", placement, initial if multiple else next(iter(initial), None))
             if slot in home_fields:
                 home_fields[slot].append(field)
-            elif draft.kind == PageKind.SERVICE:
-                service_media.append(field)
+            elif draft.kind in (PageKind.SERVICE, PageKind.CAPABILITY):
+                page_media_fields.append(field)
             else:
                 self.groups.append((label, [field]))
             self.slot_keys.append(slot)
         if draft.kind == PageKind.SERVICE:
-            self.groups.extend([("Service media", service_media), ("Capability order", [])])
+            self.groups.extend([("Service media", page_media_fields), ("Capability order", [])])
         self.home_sections = [(SECTIONS[key], fields) for key, fields in home_fields.items()]
         if draft.kind == PageKind.CAPABILITY:
-            self.groups.append(("Quote action", []))
+            self.groups.extend([("Capability media", page_media_fields), ("Quote action", [])])
         if draft.kind == PageKind.CASE_STUDY:
             related = forms.MultipleChoiceField(choices=ServiceKey.choices, required=False)
             self.simple("related_service_keys", related)

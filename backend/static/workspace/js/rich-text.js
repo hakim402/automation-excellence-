@@ -74,6 +74,12 @@ if (input && linkDialog) {
     if (linkType) linkType.source = WorkspaceLinkSource;
     options.textDirectionality = input.dataset.copyDirection.toUpperCase();
     window.draftail.initEditor(`#${input.id}`, options);
+    if (input.hasAttribute("data-capability-description")) {
+        // Apply the workspace layout after Draftail registers its toolbar listener.
+        requestAnimationFrame(() => document.dispatchEvent(
+            new CustomEvent("draftail:toolbar", { detail: { toolbar: "sticky" } }),
+        ));
+    }
     // Capture Draftail’s serialized initial value before admin.js snapshots the form.
     if (options.onSave) input.draftailEditor?.saveState();
     input.form.addEventListener("submit", () => input.draftailEditor?.saveState());

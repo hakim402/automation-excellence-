@@ -42,23 +42,25 @@
 .workspace-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .workspace-editor-fields > .workspace-field { grid-column: 1 / -1; }
 .workspace-editor-fields:has([data-field-name="slug"], [data-field-name="url-path"]) > :is([data-field-name="title"], [data-field-name="slug"], [data-field-name="url-path"]) { grid-column: auto; }
-[data-service-overview], [data-service-media] { container-type: inline-size; }
-[data-service-overview] .Draftail-Editor .DraftEditor-root {
+[data-service-overview], [data-editor-media] { container-type: inline-size; }
+[data-service-overview] .Draftail-Editor .DraftEditor-root,
+[data-capability-description] ~ .Draftail-Editor__wrapper .DraftEditor-root {
     font-family: inherit;
     font-size: 1rem;
     line-height: 1.6;
 }
-[data-service-media] .workspace-editor-fields { margin-block-start: .875rem; }
+[data-editor-media]:not([data-capability-media]) .workspace-editor-fields { margin-block-start: .875rem; }
 @container (min-width: 32rem) {
-    [data-service-media] .workspace-editor-fields,
+    [data-editor-media] .workspace-editor-fields,
     [data-service-overview] .workspace-editor-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    [data-service-media] .workspace-editor-fields > .workspace-field,
+    [data-editor-media] .workspace-editor-fields > .workspace-field,
     [data-service-overview] .workspace-editor-fields > :is([data-field-name="summary"], [data-field-name="goal"]) { grid-column: auto; }
-    [data-service-media] .workspace-field { grid-template-rows: auto 1fr auto; }
+    [data-editor-media] .workspace-field { grid-template-rows: auto 1fr auto; }
+    [data-capability-media] [data-field-name="media_demos"] { grid-column: 1 / -1; }
 }
 @container (max-width: 31.99rem) {
     [data-service-overview] .workspace-editor-fields,
-    [data-service-media] .workspace-editor-fields { grid-template-columns: minmax(0, 1fr); }
+    [data-editor-media] .workspace-editor-fields { grid-template-columns: minmax(0, 1fr); }
 }
 .workspace-form-muted { margin: 0; color: var(--muted); font-size: .8125rem; }
 
@@ -337,6 +339,24 @@
 
 .workspace .Draftail-Editor { font: inherit; min-inline-size: 0; }
 .workspace .Draftail-Toolbar { flex-wrap: wrap; }
+[data-capability-description] ~ .Draftail-Editor__wrapper :is(.Draftail-BlockToolbar, .Draftail-ToolbarButton--pin) {
+    display: none;
+}
+.workspace [data-capability-description] ~ .Draftail-Editor__wrapper :is(.Draftail-Toolbar, .DraftEditor-root) {
+    margin-inline-start: 0;
+}
+[data-capability-description] ~ .Draftail-Editor__wrapper .Draftail-Toolbar {
+    position: static;
+    border-block-end: 1px solid var(--line);
+    background: #edf4fa;
+}
+@media (max-width: 40rem) {
+    [data-page-editor] [data-capability-description] ~ .Draftail-Editor__wrapper .Draftail-Toolbar .Draftail-ToolbarButton {
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: .25rem;
+    }
+}
 /* Reserve space inside the editor for the command list, including on narrow screens.
    Popper writes viewport coordinates inline; the glass panel has its own coordinate system. */
 .workspace [data-draftail-tooltip-parent] > [data-tippy-root]:has(.w-combobox) {
