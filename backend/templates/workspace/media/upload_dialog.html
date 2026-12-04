@@ -1,0 +1,40 @@
+<dialog class="workspace-dialog library-upload-dialog" id="library-upload-dialog" aria-labelledby="library-upload-heading">
+    <header class="workspace-dialog-header"><h2 id="library-upload-heading">Upload media</h2></header>
+    <form class="workspace-form workspace-dialog-body" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="workspace-form-fields">
+            <div class="workspace-field">
+                <label for="library-upload-brand">Brand</label>
+                <select id="library-upload-brand" name="brand" required>
+                    {% for brand in upload_brands %}
+                        <option value="{{ brand.pk }}" data-upload-url="{% url 'workspace_upload_asset' brand.pk %}"{% if brand.pk == active_brand or active_brand == 'all' and brand.pk == workspace_brand %} selected{% endif %}>{{ brand }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <label class="library-upload-zone" data-drop-zone>
+                <span><strong>Choose files</strong> or drag them here</span>
+                <small>JPEG, PNG, WebP, MP4, or WebVTT</small>
+                <input type="file" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.vtt" data-library-files>
+            </label>
+            <ul class="library-upload-queue" data-upload-queue aria-label="Selected files"></ul>
+            <p class="workspace-form-muted" role="status" data-library-upload-status></p>
+        </div>
+        <div class="workspace-form-actions">
+            <button type="button" class="workspace-control" data-close-upload>Close</button>
+            <button type="submit" class="workspace-primary" data-start-upload disabled>Upload files</button>
+        </div>
+    </form>
+    <template data-upload-item>
+        <li>
+            <div class="workspace-field">
+                <label>Title</label>
+                <input type="text" maxlength="180" required>
+                <small data-file-name></small>
+            </div>
+            <div class="library-upload-item-actions">
+                <span data-file-status>Ready</span>
+                <button class="workspace-control" type="button">Remove</button>
+            </div>
+        </li>
+    </template>
+</dialog>

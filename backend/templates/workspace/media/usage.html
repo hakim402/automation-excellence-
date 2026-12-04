@@ -1,0 +1,9 @@
+{% if usage %}
+    <ul class="workspace-activity">
+        {% for reference in usage %}
+            <li><div><a href="{{ reference.url }}" target="_blank" rel="noopener"><bdi>{{ reference.title }}</bdi></a><small>{{ reference.context }}</small></div></li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No current Work Demo or brand logo references.</p>
+{% endif %}

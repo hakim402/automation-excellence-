@@ -1,6 +1,9 @@
 from apps.brands.permissions import require_owner
 from apps.brands.registry import SITES
-from apps.content.admin_ui.views.records import editor_url, label_locale, record_for, record_list_url, record_listing, website_pages_return_url
+from apps.content.admin_ui.views.media import media_usage
+from apps.content.admin_ui.views.records import (
+    editor_url, label_locale, media_library_return_url, record_for, record_list_url, record_listing, website_pages_return_url,
+)
 from apps.content.deletion import confirmation_token, delete_record, records_to_delete
 from apps.content.models import ContentPage, MediaAsset, PageKind, PendingMediaDeletion
 from apps.content.publishing import draft_from_live, publish, restore, unpublish
@@ -76,7 +79,7 @@ def editorial_delete(request, kind, record_id):
     require_owner(request.user)
     obj = get_object_or_404(MediaAsset, pk=record_id) if kind == "media" else record_for(kind, record_id)
     listing = record_listing(kind, obj)
-    destination = record_list_url(obj, listing)
+    destination = media_library_return_url(request.GET, obj.brand_id) if kind == "media" else record_list_url(obj, listing)
     from_pages = kind == "page" and request.GET.get("source") == "pages"
     filtered_destination = (
         website_pages_return_url(request.GET) if from_pages
@@ -106,6 +109,7 @@ def editorial_delete(request, kind, record_id):
         **workspace_context(request), "active_brand": obj.brand_id, "workspace_nav_listing": listing,
         "brand_name": SITES[obj.brand_id].name, "language": label_locale(obj), "kind": kind,
         "record_title": obj.draft_title if isinstance(obj, ContentPage) else str(obj),
+        "media_usage": media_usage(obj) if kind == "media" else [],
         "children": records[1:], "confirmation": confirmation_token(records) if records else "",
         "back": destination if filtered_destination or kind == "media" else editor_url(kind, obj), "error": error_message,
     }, status=409 if error_message else 200)

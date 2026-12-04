@@ -1,6 +1,7 @@
 from apps.brands.models import Role
 from apps.brands.registry import LANGUAGES, SITES
 from apps.content.admin_ui.editorial_lists import add_case_thumbnails, case_rows, demo_rows, service_rows, with_editorial_revision
+from apps.content.admin_ui.views.media import asset_delivery, media_preview
 from apps.content.admin_ui.views.records import LISTS, editorial_context
 from apps.content.admin_ui.website_pages import website_page_rows
 from apps.content.catalog import ServiceKey
@@ -75,7 +76,7 @@ def records(request, listing):
                 query = query.filter(kind=media_kind)
             elif status:
                 query = query.filter(kind=dict((label, value) for value, label in MediaAsset.Kind.choices).get(status, ""))
-            rows = list(query.order_by(*(("title", "pk") if order == "title" else ("-created_at", "pk"))))
+            rows = list(query.select_related("brand").order_by(*(("title", "pk") if order == "title" else ("-created_at", "pk"))))
     except OperationalError:
         unavailable = True
     return render_editorial_list(request, context, listing, selected, codes, heading, languages, locale, search,
@@ -124,7 +125,12 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
     if listing == "cases":
         add_case_thumbnails(page.object_list)
         selected_case = next((row for row in page if str(row["id"]) == request.GET.get("case")), None)
+    selected_media = None
     if listing == "media":
+        for asset in page.object_list:
+            asset.available = bool(asset_delivery(asset))
+            if str(asset.pk) == request.GET.get("asset"):
+                selected_media = media_preview(asset)
         tabs = [("", "All files"), ("image", "Images"), ("video", "Videos"), ("captions", "Caption files")]
     else:
         tab_label = "All case studies" if listing == "cases" else f"All {singular}s"
@@ -142,9 +148,10 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
         "rows": page, "page_obj": page, "record_label": singular, "record_plural": plural, "selection": selected,
         "primary_column": {"services": "Service", "cases": "Case study", "demos": "Demo"}.get(listing),
         "publishing_brands": [code for code in codes if Role.PUBLISHER in context["workspace_roles"][code]],
-        "columns": columns, "related": related, "selected_service": selected_service, "selected_demo": selected_demo, "selected_case": selected_case, "list_url": list_url,
+        "columns": columns, "related": related, "selected_service": selected_service, "selected_demo": selected_demo, "selected_case": selected_case, "selected_media": selected_media, "list_url": list_url,
         "filter_controls": filters, "hidden_filters": hidden, "search": search, "search_label": "Search media" if listing == "media" else f"Search {heading.lower()}",
         "tabs": tabs, "tab_param": "kind" if listing == "media" else "status", "tab_active": media_kind if listing == "media" else status,
+        "upload_brands": [brand for brand in context["editable_brands"] if brand.pk in codes] if listing == "media" else [],
         "add_label": add_label, "add_actions": actions, "unavailable": unavailable,
         "record_action_label": record_action_label, "record_actions": record_actions,
         "filters_active": bool(search or locale or status or media_kind or service),

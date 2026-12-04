@@ -1,0 +1,34 @@
+{% with preview=selected_media asset=selected_media.asset %}
+<dialog class="workspace-dialog library-preview-dialog" open data-workspace-dialog aria-labelledby="library-preview-title">
+    <header class="workspace-dialog-header">
+        <h2 id="library-preview-title"><bdi>{{ asset.title }}</bdi></h2>
+        <p>{{ asset.brand }} · {{ asset.get_kind_display }}{% if asset.kind == 'image' and asset.width and asset.height %} · {{ asset.width }} × {{ asset.height }} px{% endif %}</p>
+    </header>
+    <div class="workspace-dialog-body">
+        {% if not preview.available %}
+            <p class="library-file-status">File unavailable</p>
+        {% else %}
+            {% url 'workspace_asset' asset.pk as file_url %}
+            {% if asset.kind == 'image' %}
+                <img class="library-preview-image" src="{{ file_url }}" data-library-preview alt="{{ asset.title }}">
+                <p class="library-file-status" data-image-fallback hidden>File unavailable</p>
+            {% elif asset.kind == 'video' %}
+                <video class="library-preview-video" src="{{ file_url }}" controls playsinline preload="metadata" data-library-preview></video>
+                <p class="library-file-status" data-image-fallback hidden>File unavailable</p>
+            {% else %}
+                <pre class="library-caption-preview" dir="auto" tabindex="0" aria-label="WebVTT caption text">{{ preview.caption }}</pre>
+                {% if preview.caption_truncated %}<p>Preview shortened. Open the file to read the full caption track.</p>{% endif %}
+            {% endif %}
+        {% endif %}
+        <div class="workspace-publishing-section">
+            <h3>Used in</h3>
+            {% include 'workspace/media/usage.html' with usage=preview.usage only %}
+        </div>
+        <div class="workspace-form-actions">
+            <a class="workspace-control" href="{{ request.path }}{% querystring asset=None %}#media-preview-{{ asset.pk }}" autofocus>Close</a>
+            {% if preview.available %}<a class="workspace-control" href="{{ file_url }}" target="_blank" rel="noopener">Open file</a>{% endif %}
+            <a class="workspace-primary" href="{% url 'workspace_edit_asset' asset.pk %}{% querystring source='media' asset=None %}">Rename</a>
+        </div>
+    </div>
+</dialog>
+{% endwith %}

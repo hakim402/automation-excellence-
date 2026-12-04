@@ -1,22 +1,35 @@
 <div class="workspace-media-grid">
     {% for asset in rows %}
         <article>
-            {% url 'workspace_asset' asset.pk as asset_url %}
-            <a class="workspace-media-cover" href="{{ asset_url }}" aria-label="Open {{ asset.title }}">
-                {% if asset.kind == 'image' %}<img src="{{ asset_url }}" alt="" loading="lazy">
-                {% else %}{% if asset.kind == 'video' %}{% include 'workspace/components/icons/icon.html' with icon='video' only %}{% else %}{% include 'workspace/components/icons/icon.html' with icon='page' only %}{% endif %}{% endif %}
+            {% querystring asset=asset.pk as preview_url %}
+            <a class="workspace-media-cover" id="media-preview-{{ asset.pk }}" href="{{ preview_url }}" aria-haspopup="dialog" aria-label="Preview {{ asset.title }}">
+                {% if not asset.available %}
+                    <span>File unavailable</span>
+                {% elif asset.kind == 'image' %}
+                    <img src="{% url 'workspace_asset' asset.pk %}" alt="" loading="lazy" data-library-preview>
+                    <span data-image-fallback hidden>File unavailable</span>
+                {% elif asset.kind == 'video' %}
+                    {% include 'workspace/components/icons/icon.html' with icon='video' only %}
+                {% else %}
+                    {% include 'workspace/components/icons/icon.html' with icon='page' only %}
+                {% endif %}
             </a>
             <div class="workspace-media-label">
                 <div class="workspace-media-caption">
-                    <a href="{{ asset_url }}"><bdi>{{ asset.title }}</bdi></a><small>{{ asset.get_kind_display }} · {{ asset.content_type }}</small>
+                    <a href="{{ preview_url }}" aria-haspopup="dialog"><bdi>{{ asset.title }}</bdi></a>
+                    <small>{{ asset.get_kind_display }}{% if asset.kind == 'image' and asset.width and asset.height %} · {{ asset.width }} × {{ asset.height }}{% endif %}</small>
                     {% if selection == 'all' %}{% include 'workspace/components/branding/label.html' with code=asset.brand_id label=asset.brand only %}{% endif %}
                 </div>
-                <div class="workspace-media-actions">
-                    <a class="workspace-media-edit" href="{% url 'workspace_edit_asset' asset.pk %}" aria-label="Edit title for {{ asset.title }}" title="Edit title">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %}</a>
-                    {% if is_owner %}
-                        <a class="workspace-delete-control workspace-delete-icon" href="{% url 'workspace_editorial_delete' 'media' asset.pk %}" aria-label="Delete {{ asset.title }} permanently" title="Delete permanently">{% include 'workspace/components/icons/icon.html' with icon='trash' only %}</a>
-                    {% endif %}
-                </div>
+                <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+                    <summary aria-label="Actions for {{ asset.title }}">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                    <div class="workspace-popover-panel popover-end">
+                        <a href="{{ preview_url }}" aria-haspopup="dialog">{% include 'workspace/components/icons/icon.html' with icon='eye' only %} Preview</a>
+                        <a href="{% url 'workspace_edit_asset' asset.pk %}{% querystring source='media' asset=None %}">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} Rename</a>
+                        {% if is_owner %}
+                            <a class="page-action-delete" href="{% url 'workspace_editorial_delete' 'media' asset.pk %}{% querystring source='media' asset=None %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
+                        {% endif %}
+                    </div>
+                </details>
             </div>
         </article>
     {% endfor %}

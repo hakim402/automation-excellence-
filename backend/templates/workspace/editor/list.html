@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=service-actions"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=delete-control">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}?v=media-library"><link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=media-library">{% if listing == 'media' %}<script defer src="{% static 'workspace/js/media-library.js' %}?v=media-library"></script>{% endif %}{% endblock %}
 {% block content %}
 <div class="website-pages">
     <header class="website-pages-header">
@@ -17,7 +17,11 @@
                     </details>
                 {% endif %}
             {% endif %}
-            {% include 'workspace/components/lists/add.html' %}
+            {% if listing == 'media' and add_actions %}
+                <a class="workspace-primary" href="{{ add_actions.0.1 }}" aria-haspopup="dialog" data-open-upload>{% include 'workspace/components/icons/icon.html' with icon='plus' only %} {{ add_label }}</a>
+            {% else %}
+                {% include 'workspace/components/lists/add.html' %}
+            {% endif %}
         </div>
     </header>
     <section class="workspace-glass website-pages-panel" aria-label="{{ heading }} records">
@@ -50,8 +54,13 @@
         {% include 'workspace/services/details.html' %}
     {% elif selected_case %}
         {% include 'workspace/cases/details.html' %}
+    {% elif selected_media %}
+        {% include 'workspace/media/preview_dialog.html' %}
     {% elif selected_demo %}
         {% include 'workspace/media/selected_demo.html' %}
+    {% endif %}
+    {% if listing == 'media' and upload_brands %}
+        {% include 'workspace/media/upload_dialog.html' %}
     {% endif %}
 </div>
 {% endblock %}

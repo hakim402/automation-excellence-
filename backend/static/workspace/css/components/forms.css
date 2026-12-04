@@ -606,3 +606,47 @@
     justify-items: start;
 }
 [data-case-editor] #id_case_is_demo { grid-column: 1; grid-row: 1; }
+
+.library-preview-dialog, .library-upload-dialog { inline-size: min(calc(100% - 2rem), 39rem); overflow-wrap: anywhere; }
+.library-preview-dialog [hidden], .library-upload-dialog [hidden] { display: none; }
+.library-preview-image, .library-preview-video {
+    display: block;
+    inline-size: 100%;
+    max-block-size: min(52dvh, 26rem);
+    border-radius: .625rem;
+    background: #e8f1fa;
+    object-fit: contain;
+}
+.library-caption-preview {
+    margin: 0;
+    max-block-size: 50dvh;
+    overflow: auto;
+    padding: .75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: .625rem;
+    background: #e8f1fa;
+    font-size: .75rem;
+}
+.library-file-status { padding: .75rem; border-radius: .625rem; color: var(--muted); background: #e8f1fa; }
+.library-upload-zone {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: .25rem;
+    padding: 1.125rem .75rem;
+    border: 1px dashed #8baaca;
+    border-radius: .625rem;
+    background: #edf5fc;
+    text-align: center;
+    cursor: pointer;
+}
+.library-upload-zone small, .library-upload-item-actions { color: var(--muted); font-size: .75rem; }
+.library-upload-zone:is(:focus-within, .is-dragging) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.library-upload-zone input { position: absolute; inset: 0; inline-size: 100%; opacity: 0; cursor: pointer; }
+.library-upload-queue { display: grid; gap: .625rem; margin: 0; padding: 0; list-style: none; }
+.library-upload-queue:empty, [data-library-upload-status]:empty { display: none; }
+.library-upload-queue li { display: grid; gap: .375rem; padding: .75rem; border: 1px solid var(--line); border-radius: .625rem; }
+.library-upload-item-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.library-upload-queue [data-upload-state="uploaded"] [data-file-status] { color: #16604b; }
+.library-upload-queue :is([data-upload-state="failed"], [data-upload-state="unknown"]) [data-file-status] { color: #972f25; }

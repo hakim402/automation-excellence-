@@ -134,26 +134,18 @@ details.workspace-record-extra { padding: .875rem 1.1875rem; }
 details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
 .workspace-demo-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: .875rem; }
 .workspace-media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; padding: 0 1.1875rem 1rem; }
-.workspace-media-grid article { min-inline-size: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .75rem; background: #ffffffa8; }
-.workspace-media-cover { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; block-size: 7.625rem; background: linear-gradient(145deg, #0b2545, #243672 50%, #1e5fa8); }
+.workspace-media-grid article { position: relative; min-inline-size: 0; border: 1px solid var(--line); border-radius: .75rem; background: #ffffffa8; }
+.workspace-media-grid article:has(.page-actions[open]) { z-index: 1; }
+.workspace-media-cover { display: grid; border-start-start-radius: .75rem; border-start-end-radius: .75rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; block-size: 7.625rem; background: linear-gradient(145deg, #0b2545, #243672 50%, #1e5fa8); }
 .workspace-media-grid .workspace-media-cover { color: white; }
 .workspace-media-cover img { inline-size: 100%; block-size: 100%; object-fit: contain; background: #e2eef8; }
 .workspace-media-cover .workspace-icon { font-size: 1.875rem; }
 .workspace-media-label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6875rem; }
 .workspace-media-caption { min-inline-size: 0; overflow-wrap: anywhere; }
 .workspace-media-caption > a { color: var(--workspace-heading); font: 700 .9375rem var(--display-font); text-decoration: none; }
-.workspace-media-actions { display: flex; flex: none; gap: .25rem; }
-.workspace a.workspace-media-edit {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border: 1px solid #cddff0;
-    border-radius: .625rem;
-    background: #eef5fd;
-    color: var(--blue);
-}
-.workspace a.workspace-media-edit:hover { background: #e2effd; border-color: #a8c5df; }
+.workspace-media-cover span { font-weight: 700; }
+.workspace-media-grid [hidden] { display: none; }
+.workspace-media-label small { display: block; margin-block-start: .125rem; color: var(--muted); }
 .workspace-list-check { display: flex; align-items: center; gap: .25rem; font-size: .75rem; }
 
 @media (max-width: 48rem) {

@@ -150,6 +150,34 @@ class PrivateMediaTests(TestCase):
         self.assertEqual(page_media(self.seo)[0]["demos"][0]["media"][0], published)
         self.assertEqual(self.get_asset(published["url"]).status_code, 200)
 
+    def test_media_library_previews_caption_usage_and_preserves_filters(self):
+        demo = self.demo([{"assetId": self.video.pk, "posterId": self.image.pk, "speech": True,
+                           "tracks": [{"assetId": self.track.pk, "locale": "ps", "label": "Pashto"}]}])
+        filters = {"brand": "infinity", "kind": "captions", "q": "Pashto", "sort": "title", "page": "1"}
+        listing = reverse("workspace_records", args=["media"], query=filters)
+        edit = reverse("workspace_edit_asset", args=[self.track.pk], query={**filters, "source": "media"})
+        delete = reverse("workspace_editorial_delete", args=["media", self.track.pk], query={**filters, "source": "media"})
+        details = reverse("workspace_records", args=["media"], query={**filters, "asset": self.track.pk})
+        self.client.force_login(self.owner)
+        preview = self.client.get(details)
+        self.assertContains(preview, "WEBVTT")
+        self.assertContains(preview, "Synthetic demo")
+        self.assertContains(preview, reverse("workspace_editor", args=["demo", demo.pk]))
+        confirmation = self.client.get(delete)
+        self.assertContains(confirmation, "Synthetic demo")
+        self.assertEqual(confirmation.context["back"], listing)
+        self.assertRedirects(self.client.post(edit, {"title": "Pashto caption track"}), listing)
+
+        self.image.rendition.storage.delete(self.image.rendition.name)
+        image = reverse("workspace_asset", args=[self.image.pk])
+        response = self.client.head(image)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.image.original.storage.delete(self.image.original.name)
+        details = reverse("workspace_records", args=["media"], query={"brand": "infinity", "asset": self.image.pk})
+        self.assertContains(self.client.get(details), "File unavailable")
+        self.assertEqual(self.client.get(image).status_code, 404)
+
     def test_uploaded_videos_in_both_service_hero_fields_require_locale_review(self):
         image_demo = self.demo([{"assetId": self.image.pk, "alt": "Search report"}])
         publish(image_demo, self.owner)

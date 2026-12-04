@@ -78,3 +78,10 @@ def record_list_url(record, listing):
     if listing:
         return reverse("workspace_records", args=[listing], query={"brand": record.brand_id})
     return reverse("workspace_brand_details", args=[record.brand_id])
+
+
+def media_library_return_url(query, brand_id):
+    if query.get("source") != "media":
+        return reverse("workspace_records", args=["media"], query={"brand": brand_id})
+    filters = [(key, query[key]) for key in ("brand", "kind", "status", "q", "sort", "page") if key in query]
+    return reverse("workspace_records", args=["media"], query=filters)

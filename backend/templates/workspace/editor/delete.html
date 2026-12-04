@@ -20,6 +20,10 @@
                 <p>Its placements will be removed from pages. The files will remain available in the Media Library.</p>
             {% elif kind == 'media' %}
                 <p>Any links to this file will be removed from demos and site settings. Placements that lose their media will be cleared.</p>
+                <div class="workspace-publishing-section">
+                    <h2>Used in</h2>
+                    {% include 'workspace/media/usage.html' with usage=media_usage only %}
+                </div>
             {% endif %}
             <p class="workspace-delete-warning">This action is permanent.</p>
             {% if error %}<p class="workspace-form-errors" role="alert">{{ error }}</p>{% endif %}
