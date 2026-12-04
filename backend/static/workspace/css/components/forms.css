@@ -339,6 +339,26 @@
     padding: 0;
     font-size: 1.125rem;
 }
+@media (hover: hover) {
+    .workspace [data-page-editor] .workspace-publishing-actions > .workspace-control:enabled:hover,
+    .workspace [data-page-editor] .workspace-publishing-actions .page-actions > summary:hover {
+        border-color: color-mix(in srgb, var(--accent) 45%, white);
+        background-color: color-mix(in srgb, var(--accent) 9%, white);
+        color: var(--accent);
+    }
+
+    .workspace [data-page-editor] .workspace-publishing-actions > .workspace-primary:enabled:hover {
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-page-editor] .workspace-publishing-actions > button,
+    [data-page-editor] .workspace-publishing-actions .page-actions > summary {
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+}
+
 .workspace [data-publish-on-edit][hidden] { display: none; }
 .workspace-history-more { margin-block-start: .75rem; }
 @media (min-width: 53.01rem) {
