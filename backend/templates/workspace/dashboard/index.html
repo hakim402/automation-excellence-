@@ -1,159 +1,50 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
-{% block title %}Dashboard | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}">{% endblock %}
+{% block title %}Overview | Website Admin{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'workspace/css/features/dashboard.css' %}?v=overview">
+{% endblock %}
 {% block content %}
 <div class="dashboard">
     <header class="dashboard-header">
-        <h1>Dashboard</h1>
-        {% if editable_sites|length > 1 %}
-            <details class="workspace-popover" data-workspace-popover name="workspace-popover">
-                <summary class="workspace-primary">{% include 'workspace/components/icons/icon.html' with icon='plus' only %} New page</summary>
-                <div class="workspace-popover-panel popover-end">
-                    {% for site in editable_sites %}
-                        <a href="{% url 'workspace_add' 'page' site.code %}">{% include 'workspace/components/branding/label.html' with code=site.code label=site.name only %}</a>
-                    {% endfor %}
-                </div>
-            </details>
-        {% elif editable_sites %}
-            <a class="workspace-primary" href="{% url 'workspace_add' 'page' editable_sites.0.code %}">{% include 'workspace/components/icons/icon.html' with icon='plus' only %} New page</a>
+        <h1>Overview</h1>
+        {% if can_edit_content %}
+            <a class="workspace-primary" href="{% url 'workspace_add' 'page' workspace_brand %}">{% include 'workspace/components/icons/icon.html' with icon='plus' only %} New page</a>
         {% endif %}
     </header>
 
     {% with editorial=dashboard_content inquiries=dashboard_inquiries %}
-        <div class="dashboard-metrics">
-            {% if inquiries %}
-                <section class="workspace-glass dashboard-kpi">
-                    <h2><a href="{{ inquiries.new_url }}">New inquiries</a></h2>
-                    {% include 'workspace/components/icons/icon.html' with icon='mail' only %}
-                    <strong>{{ inquiries.new }}</strong>
-                    <small><a href="{{ inquiries.unassigned_url }}">{{ inquiries.unassigned }} awaiting assignment</a></small>
-                </section>
-            {% endif %}
-            {% if editorial %}
-                <section class="workspace-glass dashboard-kpi">
-                    <h2><a href="{% url 'workspace_dashboard_records' 'drafts' %}">Drafts</a></h2>
-                    {% include 'workspace/components/icons/icon.html' with icon='page' only %}
-                    <strong>{{ editorial.drafts|length }}</strong>
-                    <small>{% if editable_sites|length > 1 %}Across both brands{% else %}{{ editable_sites.0.name }}{% endif %}</small>
-                </section>
-                <section class="workspace-glass dashboard-kpi">
-                    <h2><a href="{% url 'workspace_dashboard_records' 'missing' %}">Missing translations</a></h2>
-                    {% include 'workspace/components/icons/icon.html' with icon='globe' only %}
-                    <strong>{{ editorial.missing|length }}</strong>
-                    {% if editorial.missing %}<small>{{ editorial.missing.0.brand }}</small>{% endif %}
-                </section>
-                <section class="workspace-glass dashboard-kpi">
-                    <h2><a href="{% url 'workspace_dashboard_records' 'live' %}">Published pages</a></h2>
-                    {% include 'workspace/components/icons/icon.html' with icon='stack' only %}
-                    <strong>{{ editorial.live|length }}</strong>
-                    <details class="dashboard-locales">
-                        <summary>By language</summary>
-                        <ul>{% for row in editorial.locales %}<li>{{ row.brand }} · {{ row.locale }} · {{ row.total }}</li>{% endfor %}</ul>
-                    </details>
-                </section>
-            {% endif %}
-        </div>
-
-        {% if inquiries %}
-            <div class="dashboard-columns">
-                {% include 'workspace/dashboard/trend.html' with inquiries=inquiries only %}
-                <section class="workspace-glass dashboard-panel" aria-labelledby="dashboard-brand-heading">
-                    <div class="dashboard-panel-heading">
-                        <h2 id="dashboard-brand-heading">Inquiries by brand</h2><small>Last 4 completed weeks</small>
-                    </div>
-                    <ul class="dashboard-brand-chart">
-                        {% for brand in inquiries.brands %}
-                            <li data-series-brand="{{ brand.code }}" style="--bar: {{ brand.bar }}">
-                                <dl><dt>{{ brand.name }}</dt><dd>{{ brand.count }}<span class="dashboard-brand-bar" aria-hidden="true"></span></dd></dl>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
+        {% if editorial or inquiries %}
+            <div class="dashboard-metrics">
+                {% if inquiries %}
+                    {% include 'workspace/dashboard/summary.html' with label='New inquiries' icon='mail' count=inquiries.new url=inquiries.new_url unassigned=inquiries.unassigned unassigned_url=inquiries.unassigned_url only %}
+                {% endif %}
+                {% if editorial %}
+                    {% url 'workspace_dashboard_records' 'drafts' as drafts_url %}
+                    {% url 'workspace_dashboard_records' 'missing' as translations_url %}
+                    {% url 'workspace_dashboard_records' 'live' as published_url %}
+                    {% include 'workspace/dashboard/summary.html' with label='Drafts' icon='page' count=editorial.drafts|length url=drafts_url only %}
+                    {% include 'workspace/dashboard/summary.html' with label='Missing translations' icon='globe' count=editorial.missing|length url=translations_url only %}
+                    {% include 'workspace/dashboard/summary.html' with label='Published pages' icon='stack' count=editorial.live|length url=published_url locales=editorial.locales only %}
+                {% endif %}
             </div>
+        {% else %}
+            <p class="workspace-glass dashboard-message">Use the sidebar to manage your workspace.</p>
         {% endif %}
 
-        <div class="dashboard-columns{% if not inquiries %} dashboard-columns-single{% endif %}">
-            {% if inquiries %}
-                <section class="workspace-glass dashboard-panel dashboard-recent" aria-labelledby="dashboard-inquiries-heading">
-                    <div class="dashboard-panel-heading">
-                        <h2 id="dashboard-inquiries-heading">Recent inquiries</h2>
-                        <a href="{{ inquiries.inbox }}">View inquiries {% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
-                    </div>
-                    <div class="table-scroll dashboard-table-scroll" tabindex="0" role="region" aria-labelledby="dashboard-inquiries-heading">
-                        <table class="dashboard-table">
-                            <thead><tr><th scope="col">Request</th><th scope="col">Brand</th><th scope="col">Service</th><th scope="col">Status</th></tr></thead>
-                            <tbody>{% for row in inquiries.recent %}
-                                <tr>
-                                    <th scope="row"><a dir="auto" href="{% url 'workspace_inquiry_detail' row.pk %}">{{ row.name }}</a></th>
-                                    <td>{% include 'workspace/components/branding/label.html' with code=row.brand_id label=row.brand only %}</td>
-                                    <td>{{ row.get_service_key_display|default:'—' }}</td>
-                                    <td>{% include 'workspace/components/status.html' with status=row.get_status_display only %}</td>
-                                </tr>
-                            {% empty %}<tr><td colspan="4">No inquiries in this workspace.</td></tr>{% endfor %}</tbody>
-                        </table>
-                    </div>
-                </section>
-            {% endif %}
-
-            <section class="workspace-glass dashboard-panel">
-                <div class="dashboard-panel-heading"><h2>Needs attention</h2></div>
-                <ul class="dashboard-attention">
-                    {% if editorial.missing %}
-                        <li>
-                            <span class="attention-icon attention-warning">{% include 'workspace/components/icons/icon.html' with icon='warn' only %}</span>
-                            <div><a href="{% url 'workspace_dashboard_records' 'missing' %}">{% if editorial.missing|length == 1 %}{{ editorial.missing.0.locale }} translation missing{% else %}{{ editorial.missing|length }} missing translations{% endif %}</a>
-                                <small><bdi>{{ editorial.missing.0.title }}</bdi> · {{ editorial.missing.0.brand }}</small></div>
-                        </li>
-                    {% endif %}
-                    {% for row in editorial.drafts|slice:':4' %}
-                        <li>
-                            <span class="attention-icon">{% if row.is_demo %}{% include 'workspace/components/icons/icon.html' with icon='video' only %}{% else %}{% include 'workspace/components/icons/icon.html' with icon='page' only %}{% endif %}</span>
-                            <div><a href="{{ row.url }}">{% if row.is_demo %}Work demo draft{% else %}Unpublished draft{% endif %}</a>
-                                <small><bdi>{{ row.title }}</bdi> · {{ row.brand }}</small></div>
-                        </li>
-                    {% endfor %}
-                    {% if inquiries.unassigned %}
-                        <li>
-                            <span class="attention-icon">{% include 'workspace/components/icons/icon.html' with icon='mail' only %}</span>
-                            <div><a href="{{ inquiries.unassigned_url }}">Unassigned inquiries</a><small>{{ inquiries.unassigned }} awaiting assignment</small></div>
-                        </li>
-                    {% endif %}
-                    {% for row in inquiries.failed %}
-                        <li>
-                            <span class="attention-icon attention-warning">{% include 'workspace/components/icons/icon.html' with icon='warn' only %}</span>
-                            <div><a href="{% url 'workspace_inquiry_detail' row.pk %}">Delivery failed</a><small><bdi>{{ row.name }}</bdi> · {{ row.brand }}</small></div>
-                        </li>
-                    {% endfor %}
-                    {% if not editorial.missing and not editorial.drafts and not inquiries.unassigned and not inquiries.failed %}<li>No items need attention.</li>{% endif %}
-                </ul>
-            </section>
-        </div>
-
-        {% if editorial %}
-            <section class="workspace-glass dashboard-panel dashboard-publishing" aria-labelledby="dashboard-publishing-heading">
-                <div class="dashboard-panel-heading"><h2 id="dashboard-publishing-heading">Recent publishing activity</h2></div>
-                <div class="table-scroll dashboard-table-scroll" tabindex="0" role="region" aria-labelledby="dashboard-publishing-heading">
-                    <table class="dashboard-table">
-                        <thead><tr><th scope="col">Activity</th><th scope="col">Record</th><th scope="col">Brand</th><th scope="col">Language</th><th scope="col">Time</th></tr></thead>
-                        <tbody>{% for row in editorial.recent %}
-                            <tr>
-                                <td>{% include 'workspace/components/status.html' with status=row.action only %}</td>
-                                <th scope="row"><a dir="auto" href="{{ row.url }}">{{ row.title }}</a></th>
-                                <td>{% include 'workspace/components/branding/label.html' with code=row.code label=row.brand only %}</td>
-                                <td>{{ row.locale }}</td><td><time datetime="{{ row.when|date:'c' }}">{{ row.when|date:'M j, Y · H:i' }}</time></td>
-                            </tr>
-                        {% empty %}<tr><td colspan="5">No publishing activity in this workspace.</td></tr>{% endfor %}</tbody>
-                    </table>
+        {% if inquiries.failed %}
+            <section class="workspace-glass dashboard-notice" aria-labelledby="dashboard-delivery-heading">
+                {% include 'workspace/components/icons/icon.html' with icon='warn' only %}
+                <div>
+                    <h2 id="dashboard-delivery-heading">Inquiry delivery failures</h2>
+                    <ul>
+                        {% for inquiry in inquiries.failed %}
+                            <li><a dir="auto" href="{% url 'workspace_inquiry_detail' inquiry.pk %}">{{ inquiry.name }}</a></li>
+                        {% endfor %}
+                    </ul>
                 </div>
             </section>
         {% endif %}
     {% endwith %}
-
-    <section class="workspace-sites" aria-label="Workspace access">
-        {% for site in sites %}
-            <p><a href="{% url 'workspace_brand_details' site.code %}">{{ site.name }}</a> · {% if is_owner %}Owner{% else %}{{ site.roles|join:', ' }}{% endif %}</p>
-        {% endfor %}
-    </section>
 </div>
 {% endblock %}

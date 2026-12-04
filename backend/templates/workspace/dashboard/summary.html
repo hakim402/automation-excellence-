@@ -1,0 +1,20 @@
+<section class="workspace-glass dashboard-summary">
+    <a href="{{ url }}" class="dashboard-summary-link">
+        <h2>{{ label }}</h2>
+        {% include 'workspace/components/icons/icon.html' with icon=icon only %}
+        <strong>{{ count }}</strong>
+    </a>
+    {% if unassigned %}
+        <a href="{{ unassigned_url }}" class="dashboard-summary-detail">{{ unassigned }} awaiting assignment</a>
+    {% endif %}
+    {% if locales|length > 1 %}
+        <details class="dashboard-locales">
+            <summary>By language</summary>
+            <ul>
+                {% for row in locales %}
+                    <li>{{ row.locale }} <strong>{{ row.total }}</strong></li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</section>
