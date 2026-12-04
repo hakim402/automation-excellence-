@@ -1,0 +1,26 @@
+<dialog id="settings-link-dialog" class="workspace-dialog" aria-labelledby="settings-link-title">
+    <header class="workspace-dialog-header">
+        <h2 id="settings-link-title">Add link</h2>
+    </header>
+    <form class="workspace-dialog-body workspace-form" method="dialog">
+        <div class="workspace-form-fields">
+            <div class="workspace-field">
+                <label for="settings-link-label">Link label</label>
+                <input id="settings-link-label" name="label" type="text" required dir="auto" autofocus>
+            </div>
+            <div class="workspace-field">
+                <label for="settings-link-search">Find a page</label>
+                <input id="settings-link-search" name="search" type="search" autocomplete="off" dir="auto">
+            </div>
+            <div class="workspace-field">
+                <label for="settings-link-page">Destination</label>
+                <select id="settings-link-page" name="page" required aria-describedby="settings-link-status"></select>
+                <small id="settings-link-status"></small>
+            </div>
+        </div>
+        <div class="workspace-form-actions">
+            <button class="workspace-control" type="button" data-cancel-link>Cancel</button>
+            <button class="workspace-primary" type="submit">Apply link</button>
+        </div>
+    </form>
+</dialog>

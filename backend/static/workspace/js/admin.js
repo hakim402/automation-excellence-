@@ -175,6 +175,15 @@ if (publishOnEdit) {
     const form = publishOnEdit.form;
     const fieldValues = () => {
         const data = new FormData(form);
+        for (const menu of form.querySelectorAll("[data-settings-menu]")) {
+            const name = menu.dataset.settingsMenu;
+            try {
+                const links = JSON.parse(data.get(name));
+                if (Array.isArray(links)) data.set(name, JSON.stringify(links.map(({ label, pageId }) => ({ label, pageId }))));
+            } catch {
+                // Leave invalid form data intact so submitting can surface the validation error.
+            }
+        }
         for (const slot of form.querySelectorAll("[data-media-dialog]")) {
             const asset = slot.querySelector("select");
             if (asset.value) continue;

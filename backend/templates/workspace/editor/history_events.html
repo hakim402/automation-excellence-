@@ -9,6 +9,7 @@
             {% if event.revision_id and event.revision_id != obj.latest_revision_id %}
                 <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'restore' %}" data-pending>
                     {% csrf_token %}<input type="hidden" name="revision" value="{{ event.revision_id }}">
+                    {% if settings_section %}<input type="hidden" name="section" value="{{ settings_section }}">{% endif %}
                     <button class="workspace-control" type="submit">Restore to draft</button>
                 </form>
             {% endif %}

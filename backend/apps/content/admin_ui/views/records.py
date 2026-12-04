@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from workspace.context import workspace_context
+from workspace.settings_navigation import locale_settings_url
 
 
 LISTS = {
@@ -47,11 +48,12 @@ def label_locale(record):
     return ", ".join(LANGUAGES[code] for code in SITES[record.brand_id].locales)
 
 
-def editor_url(kind, record):
+def editor_url(kind, record, *, section=None):
     if kind == "identity":
-        return reverse("workspace_public_settings", args=[record.brand_id])
+        return reverse("workspace_brand_details", args=[record.brand_id])
     if kind == "locale":
-        return reverse("workspace_locale_settings", args=[record.brand_id, record.branch.page.locale.language_code])
+        return locale_settings_url(record.brand_id, record.branch.page.locale.language_code,
+                                   "seo" if section == "seo" else "navigation")
     return reverse("workspace_editor", args=[kind, record.pk])
 
 

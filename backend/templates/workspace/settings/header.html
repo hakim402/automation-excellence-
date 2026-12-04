@@ -1,4 +1,19 @@
-<header class="website-pages website-pages-header"><div><h1 class="workspace-page-heading">Settings</h1><p>Manage website settings.</p></div></header>
+<header class="website-pages website-pages-header">
+    <div>
+        <h1 class="workspace-page-heading">{{ heading }}</h1>
+        {% if settings_brand %}<p>{{ settings_brand }} · <bdi>{{ settings_domain }}</bdi> ·
+            {% if settings_enabled_languages %}Default language {% endif %}{{ settings_language }}</p>{% endif %}
+    </div>
+</header>
 <nav class="workspace-glass website-pages-tabs workspace-settings-tabs" aria-label="Settings sections">
     {% for label, url, current in settings_tabs %}<a href="{{ url }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
 </nav>
+{% if settings_locale_tabs %}
+    <nav class="workspace-settings-locales" aria-label="Settings language">
+        {% for label, url, current in settings_locale_tabs %}
+            <a class="workspace-control" href="{{ url }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+{% elif settings_enabled_languages %}
+    <p class="workspace-settings-languages">Enabled languages {{ settings_enabled_languages|join:', ' }}</p>
+{% endif %}

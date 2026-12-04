@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
     <header class="workspace-form-header">
-        <a class="workspace-form-back" href="{% url 'workspace_editor' kind obj.pk %}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Back to editor</a>
+        <a class="workspace-form-back" href="{{ editor_back }}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Back to editor</a>
         <h1 class="workspace-page-heading">Revision history</h1>
     </header>
     <section class="workspace-glass workspace-form-panel">

@@ -24,6 +24,8 @@ def editorial_urls():
         ("workspace/edit/<slug:kind>/<int:record_id>/", editor, "workspace_editor"),
         ("workspace/edit/page/<int:record_id>/history/", editorial_history, "workspace_page_history"),
         ("workspace/edit/demo/<int:record_id>/history/", partial(editorial_history, kind="demo"), "workspace_demo_history"),
+        ("workspace/edit/identity/<int:record_id>/history/", partial(editorial_history, kind="identity"), "workspace_identity_history"),
+        ("workspace/edit/locale/<int:record_id>/history/", partial(editorial_history, kind="locale"), "workspace_locale_history"),
         ("workspace/edit/<slug:kind>/<int:record_id>/<slug:action>/", editorial_action, "workspace_editorial_action"),
         ("workspace/delete/<slug:kind>/<int:record_id>/", editorial_delete, "workspace_editorial_delete"),
         ("workspace/assets/upload/<slug:code>/", upload_asset, "workspace_upload_asset"),

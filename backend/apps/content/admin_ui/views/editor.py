@@ -5,6 +5,7 @@ from apps.content.admin_ui.editorial_lists import live_note, page_state, with_ed
 from apps.content.admin_ui.forms.demos import DemoForm
 from apps.content.admin_ui.forms.media import UploadForm
 from apps.content.admin_ui.forms.pages import CreatePageForm, PageEditorForm
+from apps.content.admin_ui.forms.settings import MAX_MENU_LINKS, NAVIGATION_FIELDS, SEO_FIELDS
 from apps.content.admin_ui.views.records import (
     LISTS,
     PAGE_LISTINGS,
@@ -19,7 +20,7 @@ from apps.content.admin_ui.views.records import (
 )
 from apps.content.admin_ui.website_pages import translation_create_url
 from apps.content.media import create_asset
-from apps.content.models import ContentPage, Demo, PageKind
+from apps.content.models import BrandSettings, ContentPage, Demo, LocaleSettings, PageKind
 from apps.content.pages import canonical_path, create_page
 from apps.content.publishing import history, publish, save_draft
 from django import forms
@@ -33,7 +34,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from wagtail.admin import messages
 from wagtail.models import Page
-from workspace.settings_navigation import settings_tabs
+from workspace.settings_navigation import settings_header, settings_tabs
 
 
 @never_cache
@@ -141,14 +142,25 @@ def editorial_history(request, record_id, kind="page"):
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
     page = Paginator(ordered_history(obj), EDITOR_HISTORY_SIZE).get_page(request.GET.get("page"))
+    section = request.GET.get("section") if kind == "locale" else None
+    heading = str(obj) if kind in ("identity", "locale") else obj.get_latest_revision_as_object().title
     return render(request, "workspace/editor/history.html", {
         **editorial_context(request), "obj": obj, "kind": kind, "page_obj": page, "events": page,
-        "heading": obj.draft_title if kind == "page" else obj.get_latest_revision_as_object().title,
+        "heading": heading, "editor_back": editor_url(kind, obj, section=section), "settings_section": section,
         "active_brand": obj.brand_id, "workspace_nav_listing": record_listing(kind, obj),
     })
 
 
-def edit_record(request, kind, obj, form_type, heading):
+def settings_publication(record, draft):
+    groups = (("Navigation", NAVIGATION_FIELDS), ("SEO defaults", SEO_FIELDS))
+    if not record.live:
+        return []
+    return [label for label, fields in groups if any(
+        getattr(record, field) != getattr(draft, field) for field in fields
+    )]
+
+
+def edit_record(request, kind, obj, form_type, heading, *, section=None):
     context = editorial_context(request)
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
@@ -158,10 +170,9 @@ def edit_record(request, kind, obj, form_type, heading):
     publisher = can_publish(request.user, obj.brand_id)
     if publishing and not publisher:
         raise PermissionDenied
-    form = form_type(
-        request.POST if request.method == "POST" else None, record=obj,
-        draft=obj.get_latest_revision_as_object() if obj.pk else obj,
-    )
+    draft = obj.get_latest_revision_as_object() if obj.pk else obj
+    form = form_type(request.POST if request.method == "POST" else None, record=obj, draft=draft,
+                     **({"section": section} if section else {}))
     if request.method == "POST" and form.is_valid():
         asset_demos = {}
         saved = obj
@@ -201,11 +212,9 @@ def edit_record(request, kind, obj, form_type, heading):
                 messages.success(request, "Published." if publishing else "Draft saved.")
             if from_pages or from_cases:
                 return redirect(reverse("workspace_editor", args=[kind, saved.pk], query=request.GET))
-            return redirect(editor_url(kind, saved))
+            return redirect(editor_url(kind, saved, section=section))
 
-    is_content_editor = kind in ("page", "demo")
-    history_limit = EDITOR_HISTORY_SIZE if is_content_editor else 12
-    record_history = list(ordered_history(obj)[:history_limit + 1]) if obj.pk else []
+    record_history = list(ordered_history(obj)[:EDITOR_HISTORY_SIZE + 1]) if obj.pk else []
     translations = []
     preview_pages = []
     rich_text_links = []
@@ -252,26 +261,41 @@ def edit_record(request, kind, obj, form_type, heading):
         return_url = reverse("workspace_records", args=["cases"], query=filters)
     status = page_state(obj)
     is_settings = kind in ("identity", "locale")
-    section = "site" if kind == "identity" else "seo" if request.GET.get("section") == "seo" else "navigation"
+    locale = obj.branch.page.locale.language_code if kind == "locale" else None
+    seo_preview = {}
+    if "seo_title" in form.fields:
+        name = BrandSettings.objects.filter(brand_id=obj.brand_id, live=True, live_revision__isnull=False).values_list(
+            "site_name", flat=True,
+        ).first()
+        seo_preview = {"seo_site_name": name or SITES[obj.brand_id].name}
+        if kind == "page":
+            title = LocaleSettings.objects.filter(
+                branch__brand_id=obj.brand_id, branch__page__locale_id=obj.locale_id,
+                live=True, live_revision__isnull=False,
+            ).values_list("seo_title", flat=True).first()
+            seo_preview["seo_fallback"] = title or ""
     return render(request, "workspace/editor/edit.html", {
-        **context, "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
-        "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history[:history_limit],
-        "history_url": reverse(f"workspace_{kind}_history", args=[obj.pk])
-                       if is_content_editor and len(record_history) > history_limit else "",
+        **context, **seo_preview,
+        **(settings_header(obj.brand_id, active=section or "site", locale=locale) if is_settings else {}),
+        "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
+        "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history[:EDITOR_HISTORY_SIZE],
+        "history_url": reverse(f"workspace_{kind}_history", args=[obj.pk], query={
+            "page": 2, **({"section": section} if section else {}),
+        }) if len(record_history) > EDITOR_HISTORY_SIZE else "",
         "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,
-        "publisher": publisher, "translations": translations, "compact_actions": is_content_editor,
-        "publish_on_edit": is_content_editor and status == "Published" and not form.is_bound,
+        "publisher": publisher, "translations": translations, "compact_actions": True,
+        "publish_on_edit": status == "Published" and not form.is_bound,
         "show_action_menu": kind == "page" or (
             kind == "demo" and (context["is_owner"] or bool(preview_pages and obj.latest_revision_id))
-        ),
+        ) or (is_settings and bool(obj.latest_revision_id or (obj.pk and context["is_owner"]))),
         "preview_pages": preview_pages, "rich_text_links": rich_text_links, "capability_url": capability_url, "workspace_nav_listing": listing,
         "list_label": LISTS[listing][0] if listing else "Settings",
         "return_url": return_url,
-        "settings_tabs": settings_tabs(obj.brand_id, can_edit=True, owner=context["is_owner"], active=section,
-                                       locale=obj.branch.page.locale.language_code if kind == "locale" else None) if is_settings else None,
+        "settings_tabs": settings_tabs(obj.brand_id, can_edit=True, owner=context["is_owner"],
+                                       active=section or "site", locale=locale) if is_settings else None,
+        "settings_section": section, "menu_limit": MAX_MENU_LINKS,
+        "settings_pending_sections": settings_publication(obj, draft) if kind == "locale" else [],
         "workspace_nav_route": "workspace_brand_details" if is_settings else None,
-        "default_language": LANGUAGES[SITES[obj.brand_id].default_locale] if kind == "identity" else None,
-        "enabled_languages": [LANGUAGES[code] for code in SITES[obj.brand_id].locales] if kind == "identity" else [],
     })
 
 

@@ -4,6 +4,7 @@ import QuoteDialog from "../contact/QuoteDialog.astro";
 import SiteHeader from "../navigation/SiteHeader.astro";
 import { serviceQuoteQuery } from "../services/service-routing";
 import { scopedMediaUrl, scopedPath, supportedLocale } from "./paths";
+import { formatSeoTitle } from "./seo-title";
 import type { ContentRoute, SiteConfig } from "./types";
 import { publishedLanguages } from "./languages";
 import styles from "./SiteLayout.module.css";
@@ -47,7 +48,7 @@ const homeHeading = page?.type === "home" ? page.content.hero.heading : undefine
 const heading = homeHeading || page?.title || (status === 404 ? labels.notFound : labels.unavailable);
 const title = page?.seo.title || site?.seoDefaults.title || heading;
 const description = page?.seo.description || site?.seoDefaults.description;
-const documentTitle = title === siteName ? title : `${title} · ${siteName}`;
+const documentTitle = formatSeoTitle(status === 200 ? title : heading, siteName);
 const canonical = !preview && page && Astro.site ? new URL(page.path, Astro.site).href : undefined;
 const languages = page && alternates.length ? publishedLanguages(config, locale, page.path, alternates) : [];
 const socialImage = Astro.site ? new URL(config.socialPreview, Astro.site).href : undefined;
@@ -62,7 +63,7 @@ const phoneLink = phoneTarget && /^\+?[0-9]+$/.test(phoneTarget) ? `tel:${phoneT
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>{status === 200 ? documentTitle : `${heading} · ${siteName}`}</title>
+    <title>{documentTitle}</title>
     {canonical && <>
       <link rel="canonical" href={canonical} />
       {languages.map(item => <link rel="alternate" hreflang={item.language} href={new URL(item.path, Astro.site).href} />)}

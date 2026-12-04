@@ -70,7 +70,7 @@ def editorial_action(request, kind, record_id, action):
             filters["source"] = "pages"
             return redirect(reverse("workspace_editor", args=[kind, obj.pk], query=filters))
         return redirect(website_pages_return_url(request.GET))
-    return redirect(editor_url(kind, obj))
+    return redirect(editor_url(kind, obj, section=request.POST.get("section")))
 
 
 @never_cache

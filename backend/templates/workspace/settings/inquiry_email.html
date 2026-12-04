@@ -1,0 +1,50 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}Inquiry email | Website Admin{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=brand-settings">
+    <script defer src="{% static 'workspace/js/inquiry-recipients.js' %}?v=brand-settings"></script>
+{% endblock %}
+{% block content %}
+    {% include 'workspace/settings/header.html' %}
+    <div class="workspace-editor-grid">
+        <form method="post" class="workspace-form" data-pending data-inquiry-recipients>
+            {% csrf_token %}
+            <section class="workspace-glass workspace-form-panel" aria-labelledby="notification-recipients">
+                <div class="workspace-panel-heading">
+                    <h2 id="notification-recipients">Staff notifications</h2>
+                    <small role="status" data-recipient-count>{{ recipient_count }} selected</small>
+                </div>
+                <p>Selected staff receive an email when a new inquiry arrives.</p>
+                {% include 'workspace/components/forms/errors.html' with form=form only %}
+                {% if staff_recipients %}
+                    <div class="workspace-recipient-list" id="id_recipients" tabindex="-1" role="group" aria-labelledby="notification-recipients">
+                        {% for user, checked in staff_recipients %}
+                            <label>
+                                <input type="checkbox" name="recipients" value="{{ user.pk }}"{% if checked %} checked{% endif %}>
+                                <span><strong><bdi>{{ user.get_full_name|default:user.username }}</bdi></strong><small><bdi>{{ user.email }}</bdi></small></span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <p data-no-recipients{% if recipient_count %} hidden{% endif %}>No staff selected. New inquiries will still appear in the inbox.</p>
+                    <div class="workspace-form-actions"><button type="submit" class="workspace-primary">Save recipients</button></div>
+                {% else %}
+                    <p>No active staff with inquiry access and an email address.</p>
+                {% endif %}
+            </section>
+        </form>
+        <section class="workspace-glass workspace-form-panel">
+            <h2>Customer replies</h2>
+            {% if reply_addresses %}
+                <dl class="workspace-publishing-scope">
+                    <div><dt>Status</dt><dd>Configured</dd></div>
+                    <div><dt>From</dt><dd><bdi>{{ reply_addresses.0 }}</bdi></dd></div>
+                    <div><dt>Reply-to</dt><dd><bdi>{{ reply_addresses.1 }}</bdi></dd></div>
+                </dl>
+            {% else %}
+                <p>Reply email is unavailable in this environment.</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

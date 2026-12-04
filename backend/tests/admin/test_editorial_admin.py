@@ -1,3 +1,4 @@
+from json import dumps
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -145,16 +146,58 @@ class EditorialAdminTests(TestCase):
         }).status_code, 302)
         settings_editor = reverse("workspace_locale_settings", args=["infinity", "ps"])
         self.assertContains(self.client.get(settings_editor), "Header navigation")
-        self.assertEqual(self.client.post(settings_editor, {
-            "header_links_0_label": "خدمتونه", "header_links_0_page": market.pk, "seo_title": "Infinity",
-        }).status_code, 302)
+        links = {"header_links": dumps([{"label": "خدمتونه", "pageId": market.pk}]), "footer_links": "[]"}
+        self.assertEqual(self.client.post(settings_editor, links).status_code, 302)
         locale_settings = LocaleSettings.objects.get(branch=self.branch)
         self.publish_via_admin(self.home, {"title": "Infinity", "hero_heading": "نوې سرلیک"})
-        self.publish_via_admin(locale_settings, {
-            "header_links_0_label": "خدمتونه", "header_links_0_page": market.pk, "seo_title": "Infinity",
-        }, kind="locale")
+        self.publish_via_admin(locale_settings, links, kind="locale")
         self.assertEqual(self.api("page", path="/ps/")["page"]["content"]["hero"]["heading"], "نوې سرلیک")
         self.assertEqual(self.api("site")["headerLinks"], [{"label": "خدمتونه", "path": path}])
+
+    def test_locale_settings_sections_share_revision_and_keep_scoped_links(self):
+        self.client.force_login(self.publisher)
+        url = reverse("workspace_locale_settings", args=["infinity", "ps"])
+        navigation, seo = f"{url}?section=navigation", f"{url}?section=seo"
+        self.assertNotContains(self.client.get(navigation), 'name="seo_title"')
+        page = self.client.get(seo)
+        self.assertNotContains(page, 'name="header_links"')
+        english = reverse("workspace_locale_settings", args=["infinity", "en"], query={"section": "seo"})
+        self.assertContains(page, f'href="{english}"')
+        self.assertContains(page, 'dir="rtl"')
+        links = {"header_links": dumps([{"label": "خدمتونه", "pageId": self.marketing.pk}]), "footer_links": "[]"}
+        self.assertRedirects(self.client.post(navigation, links), navigation)
+        record = LocaleSettings.objects.get(branch=self.branch)
+        initial = record.latest_revision_id
+        invalid = self.client.post(navigation, {
+            **links, "revision": initial,
+            "header_links": dumps([{"label": "Other", "pageId": self.branch.page_id}]),
+        })
+        self.assertContains(invalid, "Select pages in the same brand and locale.")
+        repeated = self.client.post(navigation, {
+            **links, "revision": initial, "header_links": dumps([
+                {"label": "Services", "pageId": self.marketing.pk},
+                {"label": "Again", "pageId": self.marketing.pk},
+            ]),
+        })
+        self.assertContains(repeated, "Choose each destination once per menu.")
+        self.assertRedirects(self.client.post(seo, {
+            "revision": initial, "seo_title": "Services | Infinity", "seo_description": "New description",
+        }), seo)
+        record.refresh_from_db()
+        self.assertEqual(record.get_latest_revision_as_object().header_links, [
+            {"label": "خدمتونه", "pageId": self.marketing.pk},
+        ])
+        stale = self.client.post(navigation, {**links, "revision": initial})
+        self.assertContains(stale, "This draft has changed. Reload before saving.")
+        self.assertRedirects(self.client.post(navigation, {
+            **links, "revision": record.latest_revision_id, "intent": "publish",
+        }), navigation)
+        record.refresh_from_db()
+        self.assertEqual(record.seo_title, "Services | Infinity")
+        self.assertContains(self.client.get(seo), "data-publish-on-edit")
+        action = reverse("workspace_editorial_action", args=["locale", record.pk, "restore"])
+        self.assertRedirects(self.client.post(action, {"revision": initial, "section": "seo"}), seo)
+        self.assertContains(self.client.get(seo), "Saved draft changes")
 
     def test_scoped_lists_states_read_only_configuration_and_recipients(self):
         self.client.force_login(self.editor)
@@ -175,7 +218,9 @@ class EditorialAdminTests(TestCase):
         self.client.force_login(self.owner)
         self.assertContains(self.client.get(listing, {"brand": "automex"}), "No pages yet")
         form = self.client.get(recipients)
-        self.assertContains(form, self.manager.username)
+        self.assertContains(form, self.manager.get_full_name())
+        self.assertContains(form, self.manager.email)
+        self.assertContains(form, "0 selected")
         self.assertNotContains(form, self.editor.username)
         self.assertNotContains(form, self.other.username)
         self.assertEqual(self.client.post(recipients, {"recipients": [self.manager.pk]}).status_code, 302)

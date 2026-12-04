@@ -1,14 +1,14 @@
 from apps.brands.models import Brand, NotificationRecipient
 from apps.brands.permissions import eligible_inquiry_users, require_owner
+from apps.inquiries.replies import reply_identity
 from django import forms
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from wagtail.admin import messages
 from workspace.context import workspace_context
-from workspace.settings_navigation import settings_tabs
+from workspace.settings_navigation import settings_header, settings_tabs
 
 
 @never_cache
@@ -17,10 +17,11 @@ def recipients(request, code):
     require_owner(request.user)
     context = workspace_context(request)
     brand = get_object_or_404(Brand, pk=code)
+    eligible = eligible_inquiry_users(code).exclude(email="").order_by("first_name", "last_name", "email")
     form = forms.Form(request.POST if request.method == "POST" else None, label_suffix="")
     form.fields["recipients"] = forms.ModelMultipleChoiceField(
-        queryset=eligible_inquiry_users(code).exclude(email="").order_by("email"),
-        initial=brand.notification_recipients.values_list("user_id", flat=True), required=False,
+        queryset=eligible, initial=brand.notification_recipients.values_list("user_id", flat=True),
+        required=False, label="Notification recipients",
     )
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -33,10 +34,12 @@ def recipients(request, code):
             ])
         messages.success(request, "Notification recipients saved.")
         return redirect("workspace_recipients", code=code)
-    return render(request, "workspace/editor/create.html", {
-        **context, "form": form, "heading": "Inquiry notification recipients",
-        "brand": brand, "active_brand": brand.pk, "details_label": "Inquiry notification recipients",
-        "submit_label": "Save recipients", "list_label": "Settings",
-        "return_url": reverse("workspace_brand_details", args=[brand.pk]), "workspace_nav_route": "workspace_brand_details",
-        "settings_tabs": settings_tabs(brand.pk, can_edit=True, owner=True, active="notifications"),
+    selected = {str(pk) for pk in (form["recipients"].value() or [])}
+    staff = [(user, str(user.pk) in selected) for user in eligible]
+    return render(request, "workspace/settings/inquiry_email.html", {
+        **context, **settings_header(code), "form": form, "heading": "Inquiry email",
+        "active_brand": code, "workspace_nav_route": "workspace_brand_details",
+        "staff_recipients": staff, "recipient_count": sum(checked for _, checked in staff),
+        "reply_addresses": reply_identity(code),
+        "settings_tabs": settings_tabs(code, can_edit=True, owner=True, active="notifications"),
     })

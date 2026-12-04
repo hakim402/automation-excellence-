@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=page-editor-media">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=page-editor-media"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}?v=demo-publishing"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=brand-settings">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=page-editor-media"></script>{% if kind == 'demo' %}<script defer src="{% static 'workspace/js/demo-editor.js' %}?v=demo-publishing"></script>{% endif %}{% if settings_section == 'navigation' %}<script defer src="{% static 'workspace/js/settings-navigation.js' %}?v=brand-settings"></script>{% endif %}{% if seo_site_name %}<script defer src="{% static 'workspace/js/seo-title.js' %}?v=brand-settings"></script>{% endif %}{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
@@ -15,6 +15,7 @@
             {% csrf_token %}
             {% for field in form.hidden_fields %}{{ field }}{% endfor %}
             {% include 'workspace/components/forms/errors.html' with form=form only %}
+            {% if settings_section == 'navigation' %}{% include 'workspace/settings/menus.html' %}{% endif %}
             {% for title, fields in form.groups %}
                 <section class="workspace-glass workspace-form-panel"{% if title == 'Service overview' %} data-service-overview{% elif title == 'Service media' or title == 'Capability media' %} data-editor-media{% elif kind == 'demo' %} data-demo-details{% elif obj.kind == 'caseStudy' %} data-case-editor{% elif title == 'Header navigation' %} id="settings-navigation"{% elif title == 'Search defaults' %} id="settings-seo"{% elif title == 'Service order' %} id="service-order"{% endif %}>
                     <div class="workspace-panel-heading">
@@ -41,24 +42,13 @@
                                 {% if obj.kind == 'home' and field.name == 'title' %}
                                     <div class="workspace-field" data-field-name="url-path"><label for="editor-url-path">URL path</label><input id="editor-url-path" readonly value="/{{ obj.locale_code }}/" dir="ltr"></div>
                                 {% endif %}
-                                {% if kind == 'identity' and field.name == 'site_name' %}
-                                    <div class="workspace-field" data-field-name="public-domain"><label for="settings-public-domain">Public domain</label><input id="settings-public-domain" readonly value="{{ website }}" dir="ltr"></div>
-                                {% endif %}
+                                {% if field.name == 'seo_title' %}{% include 'workspace/settings/seo_title.html' %}{% endif %}
                             {% endfor %}
                         </div>
                     {% endif %}
                 </section>
             {% endfor %}
             {% if kind == 'demo' %}{% include 'workspace/media/demo_editor.html' %}{% endif %}
-            {% if default_language %}
-                <section class="workspace-glass workspace-form-panel">
-                    <h2>Default language</h2>
-                    <dl class="workspace-publishing-scope workspace-settings-values">
-                        <div><dt>Default content language</dt><dd>{{ default_language }}</dd></div>
-                        <div><dt>Enabled languages</dt><dd>{{ enabled_languages|join:', ' }}</dd></div>
-                    </dl>
-                </section>
-            {% endif %}
             <span class="pending" role="status" hidden>Saving…</span>
         </form>
         <aside class="workspace-panel-stack" aria-label="Publishing">
@@ -68,12 +58,13 @@
                     <h2>Revision history</h2>
                     {% include 'workspace/editor/history_events.html' %}
                     {% if history_url %}
-                        <a class="workspace-history-more workspace-control" href="{{ history_url }}?page=2">See more{% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
+                        <a class="workspace-history-more workspace-control" href="{{ history_url }}">See more{% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
                     {% endif %}
                 </section>
             {% endif %}
         </aside>
     </div>
+    {% if settings_section == 'navigation' %}{% include 'workspace/settings/link_dialog.html' %}{% endif %}
     {% include 'workspace/media/picker.html' %}
     {% if kind == 'demo' and obj.latest_revision_id and preview_pages %}
         {% include 'workspace/media/demo_preview_dialog.html' %}

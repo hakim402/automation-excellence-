@@ -1,0 +1,32 @@
+<div class="workspace-panel-stack" data-settings-menus data-menu-limit="{{ menu_limit }}">
+    {{ form.navigation_pages|json_script:"settings-navigation-pages" }}
+    {% for field in form.hidden_fields %}
+        {% if field.name != 'revision' %}
+            <section class="workspace-glass workspace-form-panel" data-settings-menu="{{ field.name }}">
+                <div class="workspace-panel-heading">
+                    <h2>{{ field.label }}</h2>
+                    <button class="workspace-control" type="button" data-add-link aria-haspopup="dialog" hidden>{% include 'workspace/components/icons/icon.html' with icon='plus' only %} Add link</button>
+                </div>
+                <ol class="workspace-menu-links" data-menu-rows aria-label="{{ field.label }}"></ol>
+                <p data-menu-empty hidden>No links added.</p>
+            </section>
+        {% endif %}
+    {% endfor %}
+    <p class="workspace-visually-hidden" role="status" data-menu-announcement></p>
+    <noscript>Enable JavaScript to edit navigation links.</noscript>
+</div>
+<template id="settings-navigation-row">
+    <li>
+        <div class="workspace-menu-summary">
+            <strong data-menu-label dir="auto"></strong>
+            <small><bdi data-menu-path dir="ltr"></bdi><span data-menu-status></span></small>
+        </div>
+        <div class="workspace-menu-actions">
+            <button class="workspace-control" type="button" data-menu-action="up" aria-label="Move up" title="Move up">{% include 'workspace/components/icons/icon.html' with icon='down' only %}</button>
+            <button class="workspace-control" type="button" data-menu-action="down" aria-label="Move down" title="Move down">{% include 'workspace/components/icons/icon.html' with icon='down' only %}</button>
+            <button class="workspace-control" type="button" data-menu-action="edit" aria-haspopup="dialog">Edit</button>
+            <button class="workspace-control" type="button" data-menu-action="copy">Copy to footer</button>
+            <button class="workspace-control" type="button" data-menu-action="remove" aria-label="Remove link" title="Remove link">{% include 'workspace/components/icons/icon.html' with icon='trash' only %}</button>
+        </div>
+    </li>
+</template>
