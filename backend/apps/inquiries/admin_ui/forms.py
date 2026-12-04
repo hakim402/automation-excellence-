@@ -17,3 +17,14 @@ class AssignmentForm(forms.Form):
 
 class NoteForm(forms.Form):
     note = forms.CharField(max_length=2000, widget=forms.Textarea(attrs={"rows": 3, "dir": "auto"}))
+
+
+class ReplyForm(forms.Form):
+    subject = forms.CharField(max_length=180, widget=forms.TextInput(attrs={"dir": "auto", "autofocus": True}))
+    body = forms.CharField(label="Message", max_length=10_000, widget=forms.Textarea(attrs={"rows": 8, "dir": "auto"}))
+
+    def clean_subject(self):
+        subject = self.cleaned_data["subject"]
+        if any(char in subject for char in "\r\n"):
+            raise forms.ValidationError("Enter a single-line subject.")
+        return subject

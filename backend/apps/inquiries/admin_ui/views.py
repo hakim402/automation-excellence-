@@ -4,13 +4,16 @@ from apps.brands.registry import LANGUAGES, SITES
 from apps.content.catalog import ServiceKey
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.core.validators import validate_email
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
-from apps.inquiries.admin_ui.forms import AssignmentForm, NoteForm
+from apps.inquiries.admin_ui.forms import AssignmentForm, NoteForm, ReplyForm
 from apps.inquiries.models import Inquiry, InquiryEvent, NotificationJob
+from apps.inquiries.replies import prepare_reply, read_reply, reply_identity, send_reply
 from apps.inquiries.workflow import add_note, delete_inquiry, requeue, update_inquiry
 from wagtail.admin import messages
 from workspace.context import listing_brand, workspace_context, workspace_section_unavailable
@@ -151,10 +154,61 @@ def detail(request, pk):
     return render(request, "workspace/inquiries/detail.html", {
         **context, "active_brand": inquiry.brand_id, "inquiry": inquiry, "job": job,
         "assignment": assignment, "note_form": note, "activity": activities,
+        "reply_url": reverse("workspace_inquiry_reply", args=[pk], query=filters),
+        "reply_available": bool(reply_identity(inquiry.brand_id)),
         "language": LANGUAGES[inquiry.locale], "delivery_reason": reasons.get(job.failure, "") if job else "",
         "notes": inquiry.notes.select_related("actor").order_by("-created_at", "-pk"),
         "workspace_nav_route": "workspace_inbox", "phone_number": phone_number,
         "return_url": reverse("workspace_inbox", query=filters or {"brand": inquiry.brand_id}),
+    })
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def reply(request, pk):
+    inquiry = fetch_inquiry(request, pk)
+    back = reverse("workspace_inquiry_detail", args=[pk], query=inbox_filters(request))
+    identity = reply_identity(inquiry.brand_id)
+    if not identity:
+        messages.error(request, "Admin email replies are unavailable for this brand.")
+        return redirect(back)
+
+    initial = {"subject": f"Re: Your inquiry to {inquiry.brand}"}
+    data = request.POST if request.method == "POST" else None
+    intent = data.get("intent") if data is not None else ""
+    form = ReplyForm(data if intent == "preview" else None, initial=initial, label_suffix="")
+    preview = None
+    token = ""
+    reply_error = ""
+    try:
+        if intent == "preview" and form.is_valid():
+            validate_email(inquiry.email)
+            token = prepare_reply(inquiry, request.user, identity, form.cleaned_data)
+            preview = form.cleaned_data
+        elif intent in ("send", "edit"):
+            reviewed = read_reply(data.get("token", ""), inquiry, request.user, identity)
+            if intent == "edit":
+                form = ReplyForm(initial=reviewed, label_suffix="")
+            else:
+                outcome = send_reply(request.user, pk, reviewed)
+                if outcome == "accepted":
+                    messages.success(request, "The mail server accepted your reply. It is recorded in the inquiry history.")
+                elif outcome == "failed":
+                    messages.error(request, "The reply could not be sent. Check its history before composing another reply.")
+                elif outcome == "unconfirmed":
+                    messages.warning(request, "Mail server acceptance could not be confirmed. Check the brand mailbox before sending again.")
+                else:
+                    messages.info(request, "This reply was already submitted. Check the inquiry history for its result.")
+                return redirect(back)
+    except ValidationError as error:
+        reply_error = " ".join(error.messages)
+    except Inquiry.DoesNotExist as error:
+        raise Http404("Inquiry no longer exists.") from error
+
+    return render(request, "workspace/inquiries/reply.html", {
+        **workspace_context(request), "inquiry": inquiry, "active_brand": inquiry.brand_id,
+        "workspace_nav_route": "workspace_inbox", "form": form, "preview": preview,
+        "token": token, "reply_error": reply_error, "sender": identity[0], "reply_to": identity[1], "back": back,
     })
 
 

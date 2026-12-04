@@ -110,3 +110,10 @@ The Wagtail preview action issues a five-minute link for the matching frontend. 
 Quote submissions go to `POST /api/v1/inquiries/` with the same server-side bearer credential. Preserve the submission ID when retrying the same details. Django validates the brand and locale, checks the current source and selection, and stores the inquiry and one pending notification together. The frontend is responsible for its same-origin submission and visitor-facing validation and confirmation.
 
 For email delivery, configure an eligible recipient for each brand, configure SMTP, and run the scheduled inquiry worker. A saved inquiry appears in the brand inbox as soon as intake succeeds. The notification job tracks email delivery separately.
+
+
+### Send an inquiry reply
+
+In Inquiries, staff with inquiry access can choose **Reply by email**, review the message and addresses, then select **Send reply**. The inquiry history records the staff member, message, and mail server result. An accepted message may still bounce later. Customer responses go to the configured Reply-to mailbox.
+
+To enable replies, configure the existing SMTP backend and set `INQUIRY_REPLY_AUTOMEX_FROM` and `INQUIRY_REPLY_AUTOMEX_REPLY_TO` for Automex, or the corresponding `INQUIRY_REPLY_INFINITY_*` settings for Infinity. The relay must authorize each From address. Use a monitored Reply-to mailbox for each brand. Test outbound acceptance and the return reply with a test inquiry for each brand before enabling customer use.

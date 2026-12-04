@@ -655,3 +655,10 @@
 .inquiry-request-message p { margin: 0; }
 .inquiry-delivery-alert { margin-block-end: 0; color: #972f25; }
 .inquiry-delivery-alert a { color: inherit; font-weight: 700; }
+
+.inquiry-reply-dialog { inline-size: min(calc(100% - 2rem), 38rem); overflow-wrap: anywhere; }
+.inquiry-reply-addresses { margin-block-end: 1rem; }
+.inquiry-reply-preview { padding: .875rem; border-radius: .625rem; background: #edf4fa; }
+.workspace .inquiry-reply-preview h2 { margin: 0; font-size: .9375rem; }
+.inquiry-reply-record { margin-block-start: .375rem; }
+.inquiry-reply-record summary { cursor: pointer; font-weight: 650; }

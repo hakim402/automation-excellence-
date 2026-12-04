@@ -1,7 +1,7 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static %}
 {% block title %}Inquiry | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=inquiry-triage">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=inquiry-reply">{% endblock %}
 {% block content %}
     <header class="workspace-form-header">
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} Inquiries</a>
@@ -9,6 +9,7 @@
             <h1 class="workspace-page-heading"><bdi>{{ inquiry.name }}</bdi></h1>
             {% include 'workspace/components/status.html' with status=inquiry.get_status_display only %}
             <a class="workspace-primary button workspace-header-action" href="#assignment-heading" data-move-form="inquiry-assignment-form" data-dialog-id="inquiry-assignment-dialog">{% include 'workspace/components/icons/icon.html' with icon='people' only %} Assign or update</a>
+            {% if reply_available %}<a class="workspace-primary" href="{{ reply_url }}" aria-haspopup="dialog">{% include 'workspace/components/icons/icon.html' with icon='mail' only %} Reply by email</a>{% endif %}
         </div>
     </header>
     <div class="workspace-editor-grid">
@@ -20,6 +21,7 @@
             </section>
             <section class="workspace-glass workspace-form-panel">
                 <h2>Contact and source</h2>
+                {% if not reply_available %}<p class="workspace-form-muted">Admin email replies are unavailable for this brand. Use the requester’s email link to reply from your email app.</p>{% endif %}
                 <dl class="inquiry-data">
                     <div><dt>Contact</dt><dd dir="auto">{{ inquiry.name }}</dd></div>
                     <div><dt>Email</dt><dd><a href="mailto:{{ inquiry.email|urlencode }}"><bdi>{{ inquiry.email }}</bdi></a></dd></div>
@@ -80,11 +82,20 @@
                 </form>{% endif %}
             </section>
             <section class="workspace-glass workspace-form-panel">
-                <h2>Status history</h2>
+                <h2>Inquiry history</h2>
                 <ul class="workspace-activity">
                     {% for entry in activity %}
                         <li><div><strong>{{ entry.event.get_action_display }}</strong>
-                            <small>{% if entry.event.actor %}{{ entry.event.actor.get_full_name|default:entry.event.actor.username }}{% else %}Staff{% endif %} · {{ entry.event.recorded_at }}</small></div>
+                            <small>{% if entry.event.actor %}{{ entry.event.actor.get_full_name|default:entry.event.actor.username }}{% else %}Staff{% endif %} · {{ entry.event.recorded_at }}</small>
+                            {% if entry.event.action == 'replied' %}
+                                {% with reply=entry.event.change %}
+                                    <small>{% if reply.result == 'accepted' %}Accepted by mail server{% elif reply.result == 'failed' %}Send failed{% else %}Send result unconfirmed{% endif %} · To <bdi>{{ reply.recipient }}</bdi></small>
+                                    <details class="inquiry-reply-record"><summary><bdi>{{ reply.subject }}</bdi></summary>
+                                        <p class="preserve-lines" dir="auto">{{ reply.body }}</p>
+                                    </details>
+                                {% endwith %}
+                            {% endif %}
+                            </div>
                             {% if entry.status %}{% include 'workspace/components/status.html' with status=entry.status only %}{% endif %}</li>
                     {% endfor %}
                     <li><div><strong>New</strong><small>{{ inquiry.created_at }}</small></div>{% include 'workspace/components/status.html' with status='New' only %}</li>

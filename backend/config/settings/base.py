@@ -160,3 +160,13 @@ if len(set(_configured_tokens)) != len(_configured_tokens) or any(
     for token in _configured_tokens
 ):
     raise ImproperlyConfigured("Configure a distinct ASCII bearer token of at least 32 characters per frontend.")
+
+
+# Set both addresses per brand to enable replies from the inquiry detail.
+INQUIRY_REPLY_ADDRESSES = {
+    brand: (
+        os.getenv(f"INQUIRY_REPLY_{brand.upper()}_FROM", "").strip(),
+        os.getenv(f"INQUIRY_REPLY_{brand.upper()}_REPLY_TO", "").strip(),
+    )
+    for brand in SITES
+}

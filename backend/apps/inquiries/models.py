@@ -94,6 +94,7 @@ class InquiryEvent(models.Model):
         STATUS = "status", "Status changed"
         NOTED = "noted", "Internal note added"
         RETRIED = "retried", "Notification requeued"
+        REPLIED = "replied", "Customer email reply"
 
     inquiry = models.ForeignKey(Inquiry, on_delete=models.CASCADE, related_name="events")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)

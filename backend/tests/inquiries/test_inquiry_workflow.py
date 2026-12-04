@@ -77,6 +77,49 @@ class InquiryWorkflowTests(TestCase):
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(detail).status_code, 403)
 
+    @override_settings(INQUIRY_REPLY_ADDRESSES={
+        "automex": ("automex@example.test", "automex-inbox@example.test"),
+        "infinity": ("infinity@example.test", "infinity-inbox@example.test"),
+    })
+    def test_customer_reply_is_reviewed_scoped_and_recorded_only_once(self):
+        infinity = saved_inquiry(self.infinity, status=Inquiry.Status.IN_PROGRESS)
+        automex = saved_inquiry(self.automex)
+        target = reverse("workspace_inquiry_reply", args=[infinity.pk])
+        other_target = reverse("workspace_inquiry_reply", args=[automex.pk])
+        detail = reverse("workspace_inquiry_detail", args=[infinity.pk])
+        message = {"subject": "Your estimate", "body": "Thanks for contacting us."}
+
+        self.client.force_login(self.manager)
+        self.assertEqual(self.client.get(other_target).status_code, 403)
+        self.assertEqual(self.client.post(other_target, {"intent": "preview", **message}).status_code, 403)
+        self.assertEqual(self.client.post(target, {"intent": "send", "token": "invalid"}).status_code, 200)
+        reviewed = self.client.post(target, {"intent": "preview", **message})
+        self.assertContains(reviewed, "Review reply")
+        self.assertEqual(len(mail.outbox), 0)
+        token = reviewed.context["token"]
+        edit = self.client.post(target, {"intent": "edit", "token": token})
+        self.assertEqual(edit.context["form"].initial["body"], message["body"])
+        for _ in range(2):
+            self.assertRedirects(self.client.post(target, {"intent": "send", "token": token,
+                                                          "recipient": "ignored@example.test"}), detail)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [infinity.email])
+        self.assertEqual(mail.outbox[0].from_email, "infinity@example.test")
+        self.assertEqual(mail.outbox[0].reply_to, ["infinity-inbox@example.test"])
+        event = infinity.events.get(action=InquiryEvent.Action.REPLIED)
+        self.assertEqual(event.actor, self.manager)
+        self.assertEqual(event.change["result"], "accepted")
+        infinity.refresh_from_db()
+        self.assertEqual(infinity.status, Inquiry.Status.IN_PROGRESS)
+        self.assertContains(self.client.get(detail), "Accepted by mail server")
+
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(other_target), "automex@example.test")
+        reviewed = self.client.post(other_target, {"intent": "preview", **message})
+        with patch("apps.inquiries.replies.EmailMessage.send", side_effect=OSError):
+            self.assertEqual(self.client.post(other_target, {"intent": "send", "token": reviewed.context["token"]}).status_code, 302)
+        self.assertEqual(automex.events.get(action=InquiryEvent.Action.REPLIED).change["result"], "unconfirmed")
+
     def test_manager_inbox_assignment_status_notes_and_audit(self):
         inquiry = saved_inquiry(self.infinity, name="مشتري", capability_ref="known-ref", capability_title="SEO")
         hidden = saved_inquiry(self.automex)

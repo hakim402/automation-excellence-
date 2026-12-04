@@ -1,0 +1,43 @@
+{% extends 'workspace/layouts/admin.html' %}
+{% load static %}
+{% block title %}Reply to inquiry | Website Admin{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=inquiry-reply">{% endblock %}
+{% block content %}
+<dialog class="workspace-dialog inquiry-reply-dialog" open data-workspace-dialog aria-labelledby="inquiry-reply-heading">
+    <header class="workspace-dialog-header">
+        <h1 id="inquiry-reply-heading">{% if preview %}Review reply{% else %}Reply to inquiry{% endif %}</h1>
+        <p><bdi>{{ inquiry.name }}</bdi> · {{ inquiry.brand }}</p>
+    </header>
+    <div class="workspace-dialog-body">
+        <dl class="workspace-publishing-scope inquiry-reply-addresses">
+            <div><dt>To</dt><dd><bdi>{{ inquiry.email }}</bdi></dd></div>
+            <div><dt>From</dt><dd><bdi>{{ sender }}</bdi></dd></div>
+            {% if reply_to != sender %}<div><dt>Reply-to</dt><dd><bdi>{{ reply_to }}</bdi></dd></div>{% endif %}
+        </dl>
+        {% if reply_error %}<p class="workspace-form-errors" role="alert">{{ reply_error }}</p>{% endif %}
+        <form class="workspace-form" method="post" data-pending>
+            {% csrf_token %}
+            {% if preview %}
+                <div class="inquiry-reply-preview">
+                    <h2 dir="auto">{{ preview.subject }}</h2>
+                    <p dir="auto" class="preserve-lines">{{ preview.body }}</p>
+                </div>
+                <input type="hidden" name="token" value="{{ token }}">
+                <div class="workspace-form-actions">
+                    <span class="pending" role="status" hidden>Submitting…</span>
+                    <a class="workspace-control" href="{{ back }}">Cancel</a>
+                    <button class="workspace-control" type="submit" name="intent" value="edit" autofocus>Edit reply</button>
+                    <button class="workspace-primary" type="submit" name="intent" value="send">Send reply</button>
+                </div>
+            {% else %}
+                <input type="hidden" name="intent" value="preview">
+                {% include 'workspace/components/forms/errors.html' with form=form only %}
+                <div class="workspace-form-fields">
+                    {% for field in form.visible_fields %}{% include 'workspace/components/forms/field.html' with field=field only %}{% endfor %}
+                </div>
+                {% include 'workspace/components/forms/actions.html' with return_url=back submit_label='Review reply' only %}
+            {% endif %}
+        </form>
+    </div>
+</dialog>
+{% endblock %}
