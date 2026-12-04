@@ -1,0 +1,4 @@
+<span class="record-row-thumb" aria-hidden="true">
+    {% include 'workspace/components/icons/icon.html' with icon=icon only %}
+    {% if image %}<img src="{% url 'workspace_asset' image.pk %}" loading="lazy" alt="" data-record-thumbnail>{% endif %}
+</span>

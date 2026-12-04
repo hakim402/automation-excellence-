@@ -188,3 +188,9 @@ if (publishOnEdit) {
     form.addEventListener("change", updatePublish);
     window.addEventListener("pageshow", updatePublish);
 }
+
+for (const thumbnail of document.querySelectorAll("[data-record-thumbnail]")) {
+    const showThumbnail = () => thumbnail.toggleAttribute("data-thumbnail-ready", thumbnail.naturalWidth > 0);
+    if (thumbnail.complete) showThumbnail();
+    else thumbnail.addEventListener("load", showThumbnail, { once: true });
+}

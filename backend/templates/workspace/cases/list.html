@@ -1,10 +1,7 @@
 <ul class="workspace-record-rows" aria-label="Case studies">
     {% for row in rows %}
         <li>
-            <span class="record-row-thumb" aria-hidden="true">
-                {% if row.asset %}<img src="{% url 'workspace_asset' row.asset.pk %}" loading="lazy" alt="">
-                {% else %}{% include 'workspace/components/icons/icon.html' with icon='work' only %}{% endif %}
-            </span>
+            {% include 'workspace/components/lists/record_thumbnail.html' with icon='work' image=row.asset only %}
             <div class="record-row-title">
                 <a href="{{ row.url }}{% querystring source='cases' case=None %}"><bdi>{{ row.title }}</bdi></a>
                 {% if row.summary %}<small dir="auto">{{ row.summary|truncatechars:100 }}</small>{% endif %}

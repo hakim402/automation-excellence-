@@ -1,11 +1,13 @@
 <ul class="workspace-record-rows" aria-label="Work demos">
     {% for row in rows %}
         <li>
-            <span class="record-row-thumb" aria-hidden="true">
-                {% if row.asset.kind == 'image' %}<img src="{% url 'workspace_asset' row.asset.pk %}" loading="lazy" alt="">
-                {% elif row.asset.kind == 'video' %}{% include 'workspace/components/icons/icon.html' with icon='video' only %}
-                {% else %}{% include 'workspace/components/icons/icon.html' with icon='page' only %}{% endif %}
-            </span>
+            {% if row.asset.kind == 'image' %}
+                {% include 'workspace/components/lists/record_thumbnail.html' with icon='page' image=row.asset only %}
+            {% elif row.asset.kind == 'video' %}
+                {% include 'workspace/components/lists/record_thumbnail.html' with icon='video' only %}
+            {% else %}
+                {% include 'workspace/components/lists/record_thumbnail.html' with icon='page' only %}
+            {% endif %}
             <div class="record-row-title">
                 <a href="{{ row.url }}"><bdi>{{ row.title }}</bdi></a>
                 {% if row.caption %}<small dir="auto">{{ row.caption|truncatechars:100 }}</small>{% endif %}

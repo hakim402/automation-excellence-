@@ -186,24 +186,46 @@ details.workspace-record-extra summary { cursor: pointer; font-weight: 700; }
     .website-pages-tabs a { font-size: .75rem; }
 }
 
-.workspace-record-rows { list-style: none; margin: 0; padding: 0; }
-.workspace-record-rows li {
+.workspace-record-rows { container: record-rows / inline-size; list-style: none; margin: 0; padding: 0; }
+.workspace-record-rows > li {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 1fr) auto auto;
+    grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 1fr) 7.25rem 2.75rem;
     align-items: center;
     gap: .375rem .875rem;
-    padding: .875rem .5rem;
+    padding: .875rem 1.0625rem;
     border-block-end: 1px solid var(--line);
     font-size: .8125rem;
     overflow-wrap: anywhere;
 }
-.record-row-thumb { display: grid; place-items: center; aspect-ratio: 1; background: #edf3fa; border-radius: .625rem; overflow: hidden; }
-.record-row-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.record-row-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: #edf3fa;
+    color: var(--muted);
+    border-radius: .625rem;
+    overflow: hidden;
+}
+.record-row-thumb img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    visibility: hidden;
+}
+.record-row-thumb img[data-thumbnail-ready] { visibility: visible; }
+.record-row-thumb:has([data-thumbnail-ready]) > svg { visibility: hidden; }
 .record-row-title a { font-weight: 700; color: var(--ink); text-decoration: none; }
 .record-row-title a:is(:hover, :focus-visible) { color: var(--accent); }
 .workspace-record-rows small { display: block; margin-block-start: .2rem; color: var(--muted); }
-@media (max-width: 48rem) {
-    .workspace-record-rows li { grid-template-columns: 2.5rem minmax(0,1fr) auto; grid-template-areas: "thumb title menu" ". placement placement" ". status status"; }
+@container record-rows (max-width: 38rem) {
+    .workspace-record-rows > li {
+        grid-template-columns: 2.5rem minmax(0, 1fr) 2.75rem;
+        grid-template-areas: "thumb title menu" ". placement placement" ". status status";
+        padding-inline: .875rem;
+    }
     .record-row-thumb { grid-area: thumb; }
     .record-row-title { grid-area: title; }
     .record-row-context { grid-area: placement; }
