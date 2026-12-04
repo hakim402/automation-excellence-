@@ -8,9 +8,9 @@
     {% include 'workspace/components/branding/favicon.html' with code=workspace_brand only %}
     <link rel="stylesheet" href="{% static 'workspace/css/base.css' %}?v=custom-workspace">
     <link rel="stylesheet" href="{% static 'workspace/css/layout/ribbon.css' %}?v=custom-workspace">
-    <link rel="stylesheet" href="{% static 'workspace/css/layout/shell.css' %}?v=custom-workspace">
+    <link rel="stylesheet" href="{% static 'workspace/css/layout/shell.css' %}?v=page-controls">
     {% block styles %}{% endblock %}
-    <script defer src="{% static 'workspace/js/admin.js' %}?v=direct-publish"></script>
+    <script defer src="{% static 'workspace/js/admin.js' %}?v=page-controls"></script>
 </head>
 <body class="workspace workspace-shell" data-brand="{{ active_brand }}">
     {% include 'workspace/components/icons/sprite.html' %}

@@ -29,13 +29,9 @@ def row_for(page, locale, status, can_create=False, occupied=None):
     else:
         action = "Edit"
         url = reverse("workspace_editor", args=["page", page.pk])
-    kind = page.get_kind_display()
-    if page.kind == PageKind.HOME:
-        kind = "Homepage"
-    elif page.kind in {PageKind.ABOUT, PageKind.CONTACT, PageKind.PRIVACY}:
-        kind = "Company page"
     return {"title": page.title if status == "Missing" else editorial_value(page, "title"), "brand": SITES[page.brand_id].name, "code": page.brand_id,
-            "kind": kind, "locale": LANGUAGES[locale], "title_locale": page.locale_code, "updated": update_time(page),
+            "kind": page.get_kind_display(), "page_type": page.kind, "id": page.pk,
+            "live": page.live, "revision": page.latest_revision_id, "live_revision": page.live_revision_id, "locale": LANGUAGES[locale], "title_locale": page.locale_code, "updated": update_time(page),
             "status": status, "note": live_note(page, status) if status != "Missing" else "", "action": action, "url": url}
 
 

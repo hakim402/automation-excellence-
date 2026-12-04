@@ -388,3 +388,22 @@
     padding: .625rem .875rem;
     margin-block-end: 1rem;
 }
+
+.page-actions { display: inline-block; }
+.page-actions > summary {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: .5rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+}
+.page-actions > summary:hover, .page-actions[open] > summary {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, white);
+}
+.workspace .page-actions .workspace-popover-panel :is(a, button) { justify-content: start; }
+.workspace .page-actions .workspace-popover-panel .page-action-delete { color: #a52b19; border-block-start: 1px solid var(--line); }
+.page-actions form { margin: 0; }
+.page-actions[data-opens-up] > .workspace-popover-panel { inset-block: auto calc(100% + .25rem); }

@@ -1,16 +1,16 @@
 {% extends 'workspace/layouts/admin.html' %}
 {% load static wagtailadmin_tags %}
 {% block title %}{{ heading }} | Website Admin{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=dialog-upload">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=dialog-upload"></script>{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}?v=page-controls">{% if settings_tabs %}<link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">{% endif %}<script defer src="{% static 'workspace/js/media-picker.js' %}?v=dialog-upload"></script>{% if form.body %}{% include 'workspace/editor/rich_text/assets.html' %}{% endif %}{% endblock %}
 {% block extra_sprites %}
     {% if form.body %}<div data-sprite></div><script src="{% versioned_static 'wagtailadmin/js/icons.js' %}" data-icon-url="{% icon_sprite_url %}"></script>{% endif %}
 {% endblock %}
 {% block content %}
-    {% if settings_tabs %}{% include 'workspace/settings/header.html' %}{% else %}<header class="workspace-form-header">
+    {% if settings_tabs %}{% include 'workspace/settings/header.html' %}{% else %}<header class="workspace-form-header"{% if kind == "page" %} data-page-editor{% endif %}>
         <a class="workspace-form-back" href="{{ return_url }}">{% include 'workspace/components/icons/icon.html' with icon='left' only %} {{ list_label }}</a>
         <div class="workspace-heading-row"><h1 class="workspace-page-heading"><bdi>{{ heading }}</bdi></h1>{% include 'workspace/components/status.html' with status=status only %}</div>
     </header>{% endif %}
-    <div class="workspace-editor-grid">
+    <div class="workspace-editor-grid"{% if kind == "page" %} data-page-editor{% endif %}>
         <form method="post" data-pending class="workspace-form workspace-panel-stack" id="workspace-editor-form">
             {% csrf_token %}
             {% for field in form.hidden_fields %}{{ field }}{% endfor %}
@@ -63,23 +63,10 @@
             {% if events %}
                 <section class="workspace-glass workspace-form-panel">
                     <h2>Revision history</h2>
-                    <ul class="workspace-activity">
-                        {% for event in events %}
-                            <li>
-                                <div>
-                                    <strong>{{ event.get_action_display }}</strong>
-                                    <small>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }} · {% endif %}<time datetime="{{ event.timestamp|date:'c' }}">{{ event.timestamp|date:'M j, Y · H:i' }}</time></small>
-                                    {% if event.feedback %}<p class="preserve-lines" dir="auto">{{ event.feedback }}</p>{% endif %}
-                                </div>
-                                {% if event.revision_id and event.revision_id != obj.latest_revision_id %}
-                                    <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'restore' %}" data-pending>
-                                        {% csrf_token %}<input type="hidden" name="revision" value="{{ event.revision_id }}">
-                                        <button class="workspace-control" type="submit">Restore to draft</button>
-                                    </form>
-                                {% endif %}
-                            </li>
-                        {% endfor %}
-                    </ul>
+                    {% include 'workspace/editor/history_events.html' %}
+                    {% if more_history %}
+                        <a class="workspace-history-more workspace-control" href="{% url 'workspace_page_history' obj.pk %}?page=2">See more{% include 'workspace/components/icons/icon.html' with icon='right' only %}</a>
+                    {% endif %}
                 </section>
             {% endif %}
         </aside>

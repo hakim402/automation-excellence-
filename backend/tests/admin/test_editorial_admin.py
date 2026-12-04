@@ -228,6 +228,70 @@ class EditorialAdminTests(TestCase):
         self.assertContains(self.client.get(listing, {"locale": "en", "status": "Published"}), "About us")
         self.assertEqual(self.client.get(listing, {"brand": "automex"}).status_code, 403)
 
+    def test_page_quick_actions_follow_brand_role_and_displayed_revision(self):
+        listing = reverse("workspace_records", args=["pages"])
+        filters = {"brand": "infinity", "kind": PageKind.CAPABILITY, "locale": "ps"}
+        page = self.video_page
+        editor_url = reverse("workspace_editor", args=["page", page.pk], query={**filters, "source": "pages"})
+
+        publish_url = reverse("workspace_editorial_action", args=["page", page.pk, "publish"])
+        unpublish_url = reverse("workspace_editorial_action", args=["page", page.pk, "unpublish"])
+
+        def act(action, revision):
+            url = reverse("workspace_editorial_action", args=["page", page.pk, action], query=filters)
+            return self.client.post(url, {"revision": revision, "source": "pages"})
+
+        self.client.force_login(self.owner)
+        result = self.client.get(listing, filters)
+        self.assertEqual([row["id"] for row in result.context["page_obj"]], [page.pk])
+        for label in ("Create draft", "Unpublish", "Delete permanently"):
+            self.assertContains(result, label)
+        self.assertNotContains(result, publish_url)
+        page.refresh_from_db()
+        live = page.live_revision_id
+        self.assertRedirects(act("draft", live), editor_url)
+        page.refresh_from_db()
+        draft = page.latest_revision_id
+        self.assertNotEqual(draft, live)
+        self.assertEqual(page.live_revision_id, live)
+        self.assertContains(self.client.get(listing, filters), publish_url)
+        self.assertEqual(act("publish", live).status_code, 302)
+        page.refresh_from_db()
+        self.assertEqual(page.live_revision_id, live)
+
+        self.client.force_login(self.editor)
+        result = self.client.get(listing, filters)
+        for label in ("Delete permanently", publish_url, unpublish_url):
+            self.assertNotContains(result, label)
+        self.assertEqual(act("publish", draft).status_code, 403)
+        self.client.force_login(self.publisher)
+        self.assertRedirects(act("publish", draft), reverse("workspace_records", args=["pages"], query=filters))
+        self.assertEqual(act("unpublish", live).status_code, 302)
+        page.refresh_from_db()
+        self.assertTrue(page.live)
+        self.assertEqual(page.live_revision_id, draft)
+        self.assertEqual(act("unpublish", draft).status_code, 302)
+        page.refresh_from_db()
+        self.assertFalse(page.live)
+        self.assertNotContains(self.client.get(listing, filters), unpublish_url)
+
+    def test_page_history_shows_five_and_scopes_older_actions(self):
+        page = self.video_page
+        for index in range(6):
+            save_draft(page, self.owner, {"summary": f"Version {index}"})
+        self.client.force_login(self.editor)
+        editor = self.client.get(reverse("workspace_editor", args=["page", page.pk]))
+        events = editor.context["events"]
+        self.assertEqual(len(events), 5)
+        url = reverse("workspace_page_history", args=[page.pk])
+        self.assertContains(editor, url + "?page=2")
+        older = self.client.get(url, {"page": 2}).context["events"]
+        self.assertTrue(older)
+        self.assertGreater(events[-1].pk, older[0].pk)
+        self.assertContains(self.client.get(url), "Restore to draft")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
     def test_website_pages_pagination_keeps_the_search_and_language(self):
         for index in range(22):
             create_page(actor=self.owner, parent=self.marketing, kind=PageKind.CAPABILITY,

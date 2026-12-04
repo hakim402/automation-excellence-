@@ -1,0 +1,19 @@
+{% if row.url %}
+    <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+        <summary aria-label="Actions for {{ row.title }} · {{ row.locale }}" title="Page actions">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+        <div class="workspace-popover-panel popover-end">
+            <a href="{{ row.url }}{% if row.status != 'Missing' %}{% querystring source='pages' %}{% endif %}">{% include 'workspace/components/icons/icon.html' with icon='pencil' only %} {{ row.action }}</a>
+            {% if row.status != 'Missing' %}
+                {% if row.status == 'Published' %}
+                    {% include 'workspace/pages/action_form.html' with action='draft' label='Create draft' icon='page' revision=row.revision %}
+                {% elif row.revision and row.code in publishing_brands %}
+                    {% include 'workspace/pages/action_form.html' with action='publish' label='Publish' icon='upload' revision=row.revision %}
+                {% endif %}
+                {% if row.live and row.code in publishing_brands %}
+                    {% include 'workspace/pages/action_form.html' with action='unpublish' label='Unpublish' icon='withdraw' revision=row.live_revision %}
+                {% endif %}
+                {% include 'workspace/pages/secondary_actions.html' with revision=row.revision page_id=row.id from_pages=True %}
+            {% endif %}
+        </div>
+    </details>
+{% else %}<span>{{ row.action }}</span>{% endif %}

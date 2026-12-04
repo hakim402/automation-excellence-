@@ -5,7 +5,7 @@ from workspace.access import workspace_access
 
 from apps.brands.admin_ui.recipients import recipients
 from apps.content.admin_ui.views.actions import editorial_action, editorial_delete
-from apps.content.admin_ui.views.editor import add_record, editor
+from apps.content.admin_ui.views.editor import add_record, editor, page_history
 from apps.content.admin_ui.views.listings import records
 from apps.content.admin_ui.views.media import asset, edit_asset, upload_asset
 from apps.content.admin_ui.views.settings import public_settings
@@ -20,6 +20,7 @@ def editorial_urls():
         ("workspace/add/<slug:kind>/<slug:code>/", add_record, "workspace_add"),
         ("workspace/add/<slug:kind>/<slug:code>/<slug:locale>/", add_record, "workspace_add_translation"),
         ("workspace/edit/<slug:kind>/<int:record_id>/", editor, "workspace_editor"),
+        ("workspace/edit/page/<int:record_id>/history/", page_history, "workspace_page_history"),
         ("workspace/edit/<slug:kind>/<int:record_id>/<slug:action>/", editorial_action, "workspace_editorial_action"),
         ("workspace/delete/<slug:kind>/<int:record_id>/", editorial_delete, "workspace_editorial_delete"),
         ("workspace/assets/upload/<slug:code>/", upload_asset, "workspace_upload_asset"),

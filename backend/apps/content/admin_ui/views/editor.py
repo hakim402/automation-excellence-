@@ -15,6 +15,7 @@ from apps.content.admin_ui.views.records import (
     record_for,
     record_list_url,
     record_listing,
+    website_pages_return_url,
 )
 from apps.content.admin_ui.website_pages import translation_create_url
 from apps.content.media import create_asset
@@ -23,6 +24,7 @@ from apps.content.pages import canonical_path, create_page
 from apps.content.publishing import history, publish, save_draft
 from django import forms
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -125,10 +127,31 @@ def add_record(request, kind, code, locale=None):
     })
 
 
+PAGE_HISTORY_SIZE = 5
+
+
+def ordered_history(obj):
+    return history(obj).select_related("actor").order_by("-timestamp", "-pk")
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def page_history(request, record_id):
+    obj = record_for("page", record_id)
+    if not can_edit(request.user, obj.brand_id):
+        raise PermissionDenied
+    page = Paginator(ordered_history(obj), PAGE_HISTORY_SIZE).get_page(request.GET.get("page"))
+    return render(request, "workspace/pages/history.html", {
+        **editorial_context(request), "obj": obj, "kind": "page", "page_obj": page, "events": page,
+        "active_brand": obj.brand_id, "workspace_nav_listing": record_listing("page", obj),
+    })
+
+
 def edit_record(request, kind, obj, form_type, heading):
     context = editorial_context(request)
     if not can_edit(request.user, obj.brand_id):
         raise PermissionDenied
+    from_pages = kind == "page" and request.GET.get("source") == "pages"
     publishing = request.method == "POST" and request.POST.get("intent") == "publish"
     publisher = can_publish(request.user, obj.brand_id)
     if publishing and not publisher:
@@ -174,13 +197,16 @@ def edit_record(request, kind, obj, form_type, heading):
                                  buttons=buttons)
             else:
                 messages.success(request, "Published." if publishing else "Draft saved.")
+            if from_pages:
+                return redirect(reverse("workspace_editor", args=[kind, saved.pk], query=request.GET))
             return redirect(editor_url(kind, saved))
 
-    record_history = history(obj).select_related("actor").order_by("-pk")[:12] if obj.pk else []
+    history_limit = PAGE_HISTORY_SIZE if kind == "page" else 12
+    record_history = list(ordered_history(obj)[:history_limit + 1]) if obj.pk else []
     translations = []
     preview_pages = []
     rich_text_links = []
-    listing = record_listing(kind, obj)
+    listing = "pages" if from_pages else record_listing(kind, obj)
     capability_url = ""
     if isinstance(obj, ContentPage):
         if "body" in form.fields:
@@ -219,12 +245,13 @@ def edit_record(request, kind, obj, form_type, heading):
     section = "site" if kind == "identity" else "seo" if request.GET.get("section") == "seo" else "navigation"
     return render(request, "workspace/editor/edit.html", {
         **context, "form": form, "obj": obj, "kind": kind, "heading": heading, "active_brand": obj.brand_id,
-        "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history,
+        "website": SITES[obj.brand_id].hostname, "language": label_locale(obj), "events": record_history[:history_limit],
+        "more_history": kind == "page" and len(record_history) > history_limit,
         "status": status, "live_note": live_note(obj, status), "brand_name": SITES[obj.brand_id].name,
         "publisher": publisher, "translations": translations,
         "preview_pages": preview_pages, "rich_text_links": rich_text_links, "capability_url": capability_url, "workspace_nav_listing": listing,
         "list_label": LISTS[listing][0] if listing else "Settings",
-        "return_url": record_list_url(obj, listing),
+        "return_url": website_pages_return_url(request.GET) if from_pages else record_list_url(obj, listing),
         "settings_tabs": settings_tabs(obj.brand_id, can_edit=True, owner=context["is_owner"], active=section,
                                        locale=obj.branch.page.locale.language_code if kind == "locale" else None) if is_settings else None,
         "workspace_nav_route": "workspace_brand_details" if is_settings else None,

@@ -61,6 +61,15 @@ if (input && linkDialog) {
         // The toolbar can still use Wagtail's default if browser storage is unavailable.
     }
     const options = JSON.parse(input.dataset.wInitDetailValue);
+    if (document.querySelector("[data-publish-on-edit]")) {
+        options.onSave = (content) => {
+            const value = JSON.stringify(content);
+            if (value === input.value) return;
+            input.rawContentState = content;
+            input.value = value;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+    }
     const linkType = options.entityTypes.find((entity) => entity.type === "LINK");
     if (linkType) linkType.source = WorkspaceLinkSource;
     options.textDirectionality = input.dataset.copyDirection.toUpperCase();

@@ -320,3 +320,27 @@
 .workspace-picker-upload form { margin-block-start: .75rem; }
 .workspace-picker-upload input { inline-size: 100%; }
 .workspace-upload-status:empty { display: none; }
+
+[data-page-editor] .workspace-status::before { content: none; }
+[data-page-editor] .workspace-publishing-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: .25rem;
+}
+.workspace [data-page-editor] .workspace-publishing-actions > :is(button, form) {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+}
+.workspace [data-page-editor] .workspace-publishing-actions > button,
+.workspace [data-page-editor] .workspace-unpublish > button {
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: .25rem;
+    font-size: .75rem;
+}
+.workspace [data-publish-on-edit][hidden] { display: none; }
+.workspace-history-more { margin-block-start: .75rem; }
+@media (min-width: 53.01rem) {
+    .workspace-editor-grid[data-page-editor] { grid-template-columns: minmax(0, 2.3fr) minmax(17.5rem, 1fr); }
+}

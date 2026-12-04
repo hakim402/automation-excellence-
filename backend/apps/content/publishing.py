@@ -59,6 +59,14 @@ def save_draft(obj, actor, changes, *, expected_revision=_UNSPECIFIED):
 
 
 @transaction.atomic
+def draft_from_live(obj, actor, *, expected_revision):
+    obj = locked_for(obj, actor, can_edit)
+    if not obj.live or obj.latest_revision_id != obj.live_revision_id:
+        raise ValidationError("The page has changed. Reload before creating a draft.")
+    return save_draft(obj, actor, {}, expected_revision=expected_revision)
+
+
+@transaction.atomic
 def publish(obj, actor, *, expected_revision):
     obj = locked_for(obj, actor, can_publish)
     revision = obj.latest_revision
@@ -93,10 +101,12 @@ def restore(obj, actor, revision_id):
 
 
 @transaction.atomic
-def unpublish(obj, actor):
+def unpublish(obj, actor, *, expected_revision=_UNSPECIFIED):
     obj = locked_for(obj, actor, can_publish)
     if not obj.live:
         raise ValidationError("This record is already unpublished.")
+    if expected_revision is not _UNSPECIFIED and obj.live_revision_id != expected_revision:
+        raise ValidationError("The live version has changed. Reload before unpublishing.")
     revision = obj.live_revision
     action = UnpublishPageAction if isinstance(obj, ContentPage) else UnpublishAction
     action(obj, user=actor).execute(skip_permission_checks=True)

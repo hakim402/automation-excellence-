@@ -128,6 +128,18 @@ for (const trigger of document.querySelectorAll("[data-move-form]")) {
     });
 }
 
+for (const actions of document.querySelectorAll(".page-actions")) {
+    actions.addEventListener("toggle", () => {
+        if (!actions.open) return;
+        const trigger = actions.querySelector("summary").getBoundingClientRect();
+        const height = actions.querySelector(".workspace-popover-panel").offsetHeight + 8;
+        actions.toggleAttribute("data-opens-up", innerHeight - trigger.bottom < height && trigger.top >= height);
+    });
+    actions.addEventListener("focusout", (event) => {
+        if (event.relatedTarget && !actions.contains(event.relatedTarget)) actions.open = false;
+    });
+}
+
 const accountPopover = document.querySelector("[data-account-popover]");
 accountPopover?.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !accountPopover.contains(event.relatedTarget)) {
@@ -157,3 +169,14 @@ document.addEventListener("keydown", (event) => {
         event.preventDefault();
     }
 });
+
+const publishOnEdit = document.querySelector("[data-publish-on-edit]");
+if (publishOnEdit) {
+    const form = publishOnEdit.form;
+    const fieldValues = () => new URLSearchParams(new FormData(form)).toString();
+    const original = fieldValues();
+    const updatePublish = () => { publishOnEdit.hidden = fieldValues() === original; };
+    form.addEventListener("input", updatePublish);
+    form.addEventListener("change", updatePublish);
+    window.addEventListener("pageshow", updatePublish);
+}

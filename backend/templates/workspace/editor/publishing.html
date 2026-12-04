@@ -24,32 +24,42 @@
     <div class="workspace-form-actions workspace-publishing-actions">
         <button class="workspace-control" type="submit" form="workspace-editor-form" name="intent" value="draft">Save draft</button>
         {% if publisher %}
-            <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish">Publish</button>
+            <button class="workspace-primary" type="submit" form="workspace-editor-form" name="intent" value="publish"{% if kind == "page" and status == "Published" and not form.is_bound %} hidden data-publish-on-edit{% endif %}>Publish</button>
         {% endif %}
         {% if obj.live and publisher %}
             <form class="workspace-unpublish" method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'unpublish' %}" data-pending>
-                {% csrf_token %}<button class="workspace-control" type="submit">Unpublish</button>
+                {% csrf_token %}<input type="hidden" name="revision" value="{{ obj.live_revision_id|default_if_none:'' }}"><button class="workspace-control" type="submit">Unpublish</button>
             </form>
         {% endif %}
-    </div>
-    <div class="workspace-publishing-section">
-        {% if obj.latest_revision_id %}
-            {% if kind != 'demo' or preview_pages %}
-                <form action="{% url 'workspace_preview' obj.latest_revision_id %}" method="post"{% if preview_pages %} class="workspace-preview-form"{% endif %}>
-                    {% csrf_token %}
-                    {% if preview_pages %}
-                        <div class="workspace-field"><label for="id_preview_page">Preview placement</label><select id="id_preview_page" name="page" required>
-                            {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
-                        </select></div>
-                    {% endif %}
-                    <button class="workspace-control" type="submit">Preview</button>
-                </form>
-            {% endif %}
+        {% if kind == 'page' %}
+            <details class="workspace-popover page-actions" data-workspace-popover name="workspace-popover">
+                <summary aria-label="More page actions" title="More page actions">{% include 'workspace/components/icons/icon.html' with icon='more' only %}</summary>
+                <div class="workspace-popover-panel popover-end">
+                    {% include 'workspace/pages/secondary_actions.html' with revision=obj.latest_revision_id page_id=obj.pk %}
+                </div>
+            </details>
         {% endif %}
     </div>
-    {% if is_owner and obj.pk %}
+    {% if kind != 'page' %}
         <div class="workspace-publishing-section">
-            <a class="workspace-delete-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
+            {% if obj.latest_revision_id %}
+                {% if kind != 'demo' or preview_pages %}
+                    <form action="{% url 'workspace_preview' obj.latest_revision_id %}" method="post"{% if preview_pages %} class="workspace-preview-form"{% endif %}>
+                        {% csrf_token %}
+                        {% if preview_pages %}
+                            <div class="workspace-field"><label for="id_preview_page">Preview placement</label><select id="id_preview_page" name="page" required>
+                                {% for page in preview_pages %}<option value="{{ page.pk }}">{{ page.title }}</option>{% endfor %}
+                            </select></div>
+                        {% endif %}
+                        <button class="workspace-control" type="submit">Preview</button>
+                    </form>
+                {% endif %}
+            {% endif %}
         </div>
+        {% if is_owner and obj.pk %}
+            <div class="workspace-publishing-section">
+                <a class="workspace-delete-control" href="{% url 'workspace_editorial_delete' kind obj.pk %}">{% include 'workspace/components/icons/icon.html' with icon='trash' only %} Delete permanently</a>
+            </div>
+        {% endif %}
     {% endif %}
 </section>

@@ -68,6 +68,12 @@ def record_listing(kind, record):
     return {"demo": "demos", "media": "media"}.get(kind, "")
 
 
+def website_pages_return_url(query):
+    filters = query.copy()
+    filters.pop("source", None)
+    return reverse("workspace_records", args=["pages"], query=filters)
+
+
 def record_list_url(record, listing):
     if listing:
         return reverse("workspace_records", args=[listing], query={"brand": record.brand_id})

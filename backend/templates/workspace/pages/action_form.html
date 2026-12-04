@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'workspace_editorial_action' 'page' row.id action %}{% querystring %}" data-pending>
+    {% csrf_token %}
+    <input type="hidden" name="source" value="pages">
+    <input type="hidden" name="revision" value="{{ revision|default_if_none:'' }}">
+    <button type="submit">{% include 'workspace/components/icons/icon.html' with icon=icon only %} {{ label }}</button>
+</form>

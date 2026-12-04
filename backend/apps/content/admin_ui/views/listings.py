@@ -1,9 +1,10 @@
+from apps.brands.models import Role
 from apps.brands.registry import LANGUAGES, SITES
 from apps.content.admin_ui.editorial_lists import case_rows, demo_rows, service_rows, with_editorial_revision
 from apps.content.admin_ui.views.records import LISTS, editorial_context
 from apps.content.admin_ui.website_pages import website_page_rows
 from apps.content.catalog import ServiceKey
-from apps.content.models import ContentPage, Demo, MediaAsset
+from apps.content.models import ContentPage, Demo, MediaAsset, PageKind
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import OperationalError
@@ -146,18 +147,23 @@ def render_editorial_list(request, context, listing, selected, codes, heading, l
 
 def website_pages(request, context, codes, selected, locale, search, status, allowed_locales):
     brands = [brand for brand in context["editable_brands"] if brand.pk in codes]
+    page_type = request.GET.get("kind", "")
     missing_only = request.GET.get("view") == "missing"
     active_tab = "missing" if missing_only else {"Published": "published", "Draft": "draft"}.get(status, "all")
     tabs = [
         ("all", "All pages", None, None), ("published", "Published", "Published", None),
-        ("draft", "Draft", "Draft", None), ("missing", "Missing translations", None, "missing"),
+        ("draft", "Draft", "Draft", None),
     ]
+    if len(allowed_locales) > 1:
+        tabs.append(("missing", "Missing translations", None, "missing"))
     unavailable = False
     try:
         rows = website_page_rows(brands, locale, search, status, missing_only)
     except OperationalError:
         rows = []
         unavailable = True
+    if page_type:
+        rows = [row for row in rows if row["page_type"] == page_type]
     page = Paginator(rows, 20).get_page(request.GET.get("page"))
     list_url = reverse("workspace_records", args=["pages"])
     clear_url = reverse("workspace_records", args=["pages"], query={"brand": selected}) if "brand" in request.GET else list_url
@@ -165,10 +171,17 @@ def website_pages(request, context, codes, selected, locale, search, status, all
         context["active_brand"] == "all" or selected != context["active_brand"]
     )
     languages = [(code, label) for code, label in LANGUAGES.items() if code in allowed_locales]
-    filters = [choice_filter("locale", "Language", languages, locale, "All languages"),
-               choice_filter("status", "Status", [(name, name) for name in ("Published", "Draft", "Missing")],
-                             status, "All statuses")]
+    filters = [choice_filter("kind", "Page type", PageKind.choices, page_type, "All page types")]
+    if len(languages) > 1:
+        filters.append(choice_filter("locale", "Language", languages, locale, "All languages"))
+    if missing_only:
+        filters.append(choice_filter("status", "Translation status", [("Draft", "Draft"), ("Missing", "Missing")],
+                                     status, "All translation statuses"))
     hidden_filters = [("view", "missing")] if missing_only else []
+    if locale and len(languages) == 1:
+        hidden_filters.append(("locale", locale))
+    if status and not missing_only:
+        hidden_filters.append(("status", status))
     if show_brand_filter:
         choices = [("all", "All brands"), *((brand.pk, str(brand)) for brand in context["editable_brands"])]
         filters.insert(0, choice_filter("brand", "Brand", choices, selected))
@@ -177,8 +190,8 @@ def website_pages(request, context, codes, selected, locale, search, status, all
     return render(request, "workspace/pages/index.html", {
         **context, "active_brand": selected, "selection": selected, "creation_brands": brands,
         "list_url": list_url, "clear_url": clear_url, "filter_controls": filters, "hidden_filters": hidden_filters,
-        "search": search, "status_filter": status,
+        "search": search, "publishing_brands": [code for code in codes if Role.PUBLISHER in context["workspace_roles"][code]],
         "languages": languages, "missing_only": missing_only,
         "tabs": tabs, "active_tab": active_tab, "page_obj": page, "unavailable": unavailable,
-        "filters_active": bool(search or locale or status),
+        "filters_active": bool(search or locale or status or page_type),
     }, status=503 if unavailable else 200)

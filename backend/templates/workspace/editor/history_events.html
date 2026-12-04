@@ -1,0 +1,17 @@
+<ul class="workspace-activity">
+    {% for event in events %}
+        <li>
+            <div>
+                <strong>{{ event.get_action_display }}</strong>
+                <small>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }} · {% endif %}<time datetime="{{ event.timestamp|date:'c' }}">{{ event.timestamp|date:'M j, Y · H:i' }}</time></small>
+                {% if event.feedback %}<p class="preserve-lines" dir="auto">{{ event.feedback }}</p>{% endif %}
+            </div>
+            {% if event.revision_id and event.revision_id != obj.latest_revision_id %}
+                <form method="post" action="{% url 'workspace_editorial_action' kind obj.pk 'restore' %}" data-pending>
+                    {% csrf_token %}<input type="hidden" name="revision" value="{{ event.revision_id }}">
+                    <button class="workspace-control" type="submit">Restore to draft</button>
+                </form>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

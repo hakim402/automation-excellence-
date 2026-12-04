@@ -54,7 +54,7 @@
                             <tr role="row">
                                 <th scope="row" role="rowheader" class="page-record-name">
                                     {% if row.status != 'Missing' %}
-                                        <a href="{{ row.url }}"><bdi lang="{{ row.title_locale }}">{{ row.title }}</bdi></a>
+                                        <a href="{{ row.url }}{% querystring source='pages' %}"><bdi lang="{{ row.title_locale }}">{{ row.title }}</bdi></a>
                                     {% else %}<bdi lang="{{ row.title_locale }}">{{ row.title }}</bdi>{% endif %}
                                     {% if selection == 'all' %}{% include 'workspace/components/branding/label.html' with code=row.code label=row.brand only %}{% endif %}
                                 </th>
@@ -65,13 +65,7 @@
                                     <span class="page-record-date-label">Updated </span>{% if row.updated %}<time datetime="{{ row.updated|date:'c' }}" title="{{ row.updated|date:'M j, Y' }}">{{ row.updated|date:'M j' }}</time>{% else %}—{% endif %}
                                 </td>
                                 <td role="cell" class="page-record-action">
-                                    {% if row.url %}
-                                        <a href="{{ row.url }}">
-                                            {{ row.action }}
-                                            <span class="workspace-visually-hidden"><bdi lang="{{ row.title_locale }}">{{ row.title }}</bdi> · {{ row.locale }}{% if selection == 'all' %} · {{ row.brand }}{% endif %}</span>
-                                            {% include 'workspace/components/icons/icon.html' with icon='right' only %}
-                                        </a>
-                                    {% else %}<span>{{ row.action }}</span>{% endif %}
+                                    {% include 'workspace/pages/actions.html' %}
                                 </td>
                             </tr>
                         {% endfor %}
