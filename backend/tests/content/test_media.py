@@ -205,6 +205,25 @@ class PrivateMediaTests(TestCase):
         self.assertEqual(hero["kind"], "video")
         self.assertEqual(self.get_asset(hero["url"], HTTP_RANGE="bytes=0-31").status_code, 206)
 
+    def test_home_hero_library_image_is_scoped_and_saved_to_a_draft_demo(self):
+        home = ContentPage.objects.get(brand=self.infinity, kind=PageKind.HOME)
+        editor = reverse("workspace_editor", args=["page", home.pk])
+        self.client.force_login(self.owner)
+        data = {"title": home.title, "revision": home.latest_revision_id}
+        with self.image.original.open("rb") as original:
+            other = create_asset(self.owner, self.automex, "Other brand", SimpleUploadedFile("other.png", original.read()))
+        for invalid in (f"image:{other.pk}", f"image:{self.track.pk}"):
+            response = self.client.post(editor, {**data, "media_hero": invalid})
+            self.assertIn("media_hero", response.context["form"].errors)
+        response = self.client.post(editor, {**data, "media_hero": f"image:{self.image.pk}"})
+        self.assertEqual(response.status_code, 302)
+        home.refresh_from_db()
+        demo = Demo.objects.get(pk=home.get_latest_revision_as_object().media_slots["hero"][0])
+        self.assertFalse(demo.live)
+        self.assertEqual(demo.branch, self.branch)
+        self.assertEqual(demo.get_latest_revision_as_object().media_items, [{"assetId": self.image.pk}])
+        self.assertNotIn("hero", home.media_slots)
+
     def test_uploaded_home_hero_video_stays_draft_until_reviewed(self):
         home = ContentPage.objects.get(brand=self.infinity, kind=PageKind.HOME)
         editor = reverse("workspace_editor", args=["page", home.pk])

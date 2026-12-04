@@ -161,7 +161,7 @@ def edit_record(request, kind, obj, form_type, heading):
         draft=obj.get_latest_revision_as_object() if obj.pk else obj,
     )
     if request.method == "POST" and form.is_valid():
-        video_demos = {}
+        asset_demos = {}
         saved = obj
         try:
             with transaction.atomic():
@@ -175,24 +175,24 @@ def edit_record(request, kind, obj, form_type, heading):
                     saved, _ = model.objects.get_or_create(**key, defaults=defaults)
                 changes = form.changes()
                 if isinstance(form, PageEditorForm):
-                    for slot, video in form.video_uploads():
-                        if video.pk not in video_demos:
+                    for slot, asset in form.library_placements():
+                        if asset.pk not in asset_demos:
                             branch = locale_branch(obj.brand, obj.locale_code)
-                            demo = Demo.objects.create(branch=branch, title=video.title, live=False)
-                            save_draft(demo, request.user, {"media_items": [{"assetId": video.pk}]})
-                            video_demos[video.pk] = demo
-                        changes["media_slots"][slot] = [video_demos[video.pk].pk]
+                            demo = Demo.objects.create(branch=branch, title=asset.title, live=False)
+                            save_draft(demo, request.user, {"media_items": [{"assetId": asset.pk}]})
+                            asset_demos[asset.pk] = demo
+                        changes["media_slots"][slot] = [asset_demos[asset.pk].pk]
                 revision = save_draft(saved, request.user, changes, expected_revision=form.cleaned_data["revision"])
                 if publishing:
-                    if video_demos:
+                    if asset_demos:
                         raise ValidationError("Save the page as a draft first, then publish the linked Work Demos.")
                     publish(saved, request.user, expected_revision=revision.pk)
         except ValidationError as error:
             form.add_error(None, forms.ValidationError(error.messages))
         else:
-            if video_demos:
+            if asset_demos:
                 buttons = [messages.button(editor_url("demo", demo), f"Open Work Demo: {demo.title}")
-                           for demo in video_demos.values()]
+                           for demo in asset_demos.values()]
                 messages.success(request, "Page draft saved. Review and publish the linked Work Demos before publishing the page.",
                                  buttons=buttons)
             else:

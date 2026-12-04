@@ -28,7 +28,7 @@ SLOTS = {
 
 
 PLACEMENT_HELP = {
-    (PageKind.HOME, "hero"): "Choose a published Work Demo with an image or video. Leave blank to use the brand artwork.",
+    (PageKind.HOME, "hero"): "Leave empty to use the brand artwork.",
     (PageKind.SERVICE, "hero"): "Uses the first image or video in the example. Leave blank to use the featured video or the branded hero.",
     (PageKind.SERVICE, "featuredVideo"): "Supplies the hero when Hero media is empty.",
     (PageKind.CAPABILITY, "hero"): "Uses the first image or video in the example. Leave blank to use the first approved gallery asset.",
@@ -253,18 +253,23 @@ class PageEditorForm(EditorialForm):
                     first_media[pk] = items[0].get("assetId")
         assets = MediaAsset.objects.filter(brand_id=draft.brand_id).in_bulk(set(first_media.values())) if first_media else {}
         previews = {pk: assets.get(asset_id) for pk, asset_id in first_media.items()}
-        videos = MediaAsset.objects.filter(brand_id=draft.brand_id, kind=MediaAsset.Kind.VIDEO).order_by("title", "pk")
+        library = MediaAsset.objects.filter(brand_id=draft.brand_id).order_by("title", "pk")
         for slot in slots:
             multiple = slot in GALLERY_SLOTS
             field_type = forms.ModelMultipleChoiceField if multiple else forms.ModelChoiceField
             initial = draft.media_slots.get(slot, [])
             widget = DemoChoiceSelect if multiple else MediaChoiceSelect
             label = "Hero media" if slot == "hero" else SLOTS[slot]
+            if slot in home_fields and slot != "hero":
+                label = f"{SECTIONS[slot]} media"
             help_text = PLACEMENT_HELP.get((draft.kind, slot), "")
-            accepts_video_upload = (slot == "hero" and draft.kind in (PageKind.HOME, PageKind.SERVICE)
+            accepts_library_media = (slot == "hero" and draft.kind in (PageKind.HOME, PageKind.SERVICE)
                                     or slot == "featuredVideo" and draft.kind == PageKind.SERVICE)
-            if accepts_video_upload:
-                placement = self.video_placement_field(choices, videos, previews, label, help_text)
+            if accepts_library_media:
+                kinds = [MediaAsset.Kind.VIDEO]
+                if draft.kind == PageKind.HOME:
+                    kinds.insert(0, MediaAsset.Kind.IMAGE)
+                placement = self.library_placement_field(choices, library, kinds, previews, label, help_text)
             else:
                 placement = field_type(queryset=choices, required=False, label=label,
                                        help_text=help_text,
@@ -290,23 +295,27 @@ class PageEditorForm(EditorialForm):
                             [self["seo_title"], self["search_description"]]))
         self.set_copy_direction(draft.locale_code)
 
-    def video_placement_field(self, demos, videos, previews, label, help_text):
-        demo_choices = {str(demo.pk): demo for demo in demos}
-        video_choices = {f"video:{video.pk}": video for video in videos}
-        records = {**video_choices, **demo_choices}
-        choices = [("", "---------")]
-        if video_choices:
-            choices.append(("Uploaded videos", [(key, f"{video.title} (uploaded video)") for key, video in video_choices.items()]))
-        choices.append(("Work demos", [(key, demo.title) for key, demo in demo_choices.items()]))
+    def library_placement_field(self, demos, library, kinds, previews, label, help_text):
+        records = {str(demo.pk): demo for demo in demos}
+        demo_choices = [(key, demo.title) for key, demo in records.items()]
+        choices = [("", "No media selected")]
+        for kind in kinds:
+            assets = []
+            for asset in library.filter(kind=kind):
+                key = f"{kind}:{asset.pk}"
+                records[key] = asset
+                assets.append((key, f"{asset.title} (uploaded {kind})"))
+            if assets:
+                choices.append((f"Uploaded {kind}s", assets))
+        choices.append(("Work demos", demo_choices))
         return forms.TypedChoiceField(
-            choices=choices,
-            coerce=records.__getitem__, empty_value=None, required=False, label=label,
-            help_text=f"{help_text} Saving an uploaded video creates a Work Demo draft. "
-                      "Add a caption and publish the demo before publishing the page.",
-            widget=MediaChoiceSelect(attrs={"data-picker": "work demos and videos", "data-upload-kinds": "video", "data-upload-prefix": "video:"}, previews=previews, records=records),
+            choices=choices, coerce=records.__getitem__, empty_value=None, required=False, label=label,
+            help_text=f"{help_text} For a library file, save a draft and review the new Work Demo before publishing.",
+            widget=MediaChoiceSelect(attrs={"data-picker": "media", "data-upload-kinds": " ".join(kinds),
+                                            "data-asset-keys": "typed"}, previews=previews, records=records),
         )
 
-    def video_uploads(self):
+    def library_placements(self):
         for slot in self.slot_keys:
             choice = self.cleaned_data[f"media_{slot}"]
             if isinstance(choice, MediaAsset):

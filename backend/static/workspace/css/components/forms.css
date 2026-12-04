@@ -90,11 +90,31 @@
 .workspace-dialog-body .workspace-form-actions { margin-block-start: 1rem; }
 .workspace-media-picker { inline-size: min(calc(100% - 2rem), 48.75rem); }
 .workspace-picker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; font-size: .8125rem; }
-.workspace-picker-choices { display: grid; align-content: start; gap: .375rem; max-block-size: 18rem; margin-block-start: .5rem; overflow-y: auto; padding: .25rem; }
+.workspace-picker-choices { display: grid; align-content: start; gap: .375rem; max-block-size: 17rem; margin-block-start: .5rem; overflow-y: auto; padding: .25rem; }
 .workspace .workspace-picker-choices button { padding: .5rem .625rem; border-color: var(--line); color: var(--ink); background: #ffffffb0; text-align: start; overflow-wrap: anywhere; }
 .workspace .workspace-picker-choices button[aria-pressed="true"] { background: #e4f0fc; border-color: #8cb8e2; }
 .workspace-picker-preview { display: grid; align-content: start; gap: .5rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .workspace-picker-preview :is(img, video) { inline-size: 100%; max-block-size: 15rem; object-fit: contain; border-radius: .5rem; background: #e8f1fa; }
+.workspace-picker-tools { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .75rem; margin-block-end: 1rem; }
+.workspace-picker-pane { display: flex; flex-direction: column; min-inline-size: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
+.workspace-picker-pane > [data-picker-clear] { align-self: start; margin-block-start: auto; }
+.workspace-picker-pane [hidden] { display: none; }
+.workspace-picker-count { color: var(--muted); font-size: .75rem; }
+.workspace .workspace-picker-choices button { display: flex; align-items: center; gap: .625rem; min-block-size: 2.75rem; }
+.workspace-picker-choices img { width: 2.25rem; height: 2.25rem; border-radius: .25rem; object-fit: cover; }
+.workspace-picker-preview { padding-block-end: .75rem; }
+.workspace-picker-preview :is(img, video) { aspect-ratio: 16 / 9; }
+[data-page-editor] .workspace-field:has(select[data-picker][hidden]) .workspace-picker-open {
+    justify-self: stretch; justify-content: space-between; gap: .75rem; min-block-size: 2.75rem;
+    white-space: normal; text-align: start; overflow-wrap: anywhere;
+}
+[data-page-editor] .workspace-picker-open::after { content: "⌄"; color: var(--muted); }
+@media (min-width: 40.01rem) {
+    .workspace-picker-pane { min-block-size: 17.5rem; }
+    .workspace-section-disclosure > .workspace-form-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workspace-section-disclosure .workspace-field { grid-column: 1 / -1; }
+    .workspace-section-disclosure :is([data-field-name$="_label"], [data-field-name$="_page"]) { grid-column: auto; }
+}
 .workspace .workspace-picker-open { justify-self: start; }
 .workspace-form-panel .inquiry-data { margin-block: 0 1rem; }
 .workspace-form-panel .inquiry-data dt, .workspace-inquiry-message h3 { color: var(--muted); font-size: .6875rem; }
@@ -217,7 +237,17 @@
 @media (max-width: 40rem) {
     .workspace-form-panel { padding: .875rem; }
     .workspace-picker-grid { grid-template-columns: 1fr; }
-    .workspace-picker-choices { max-block-size: 9rem; }
+    .workspace-picker-tools { grid-template-columns: minmax(0, 1fr) minmax(7.5rem, .65fr); }
+    .workspace-picker-choices { max-block-size: 12rem; }
+    .workspace-picker-preview :is(img, video) { max-block-size: 8rem; }
+    .workspace-media-picker .workspace-dialog-body { padding-block-end: 0; }
+    .workspace-media-picker .workspace-form-actions {
+        position: sticky;
+        inset-block-end: 0;
+        margin-inline: -1.1875rem;
+        padding: .625rem 1.1875rem;
+        background: #f4f8fc;
+    }
     .workspace-form-page-fields, .workspace-editor-fields, .workspace-editor-fields:has([data-field-name="public-domain"]), .workspace-staff-fields { grid-template-columns: 1fr; }
     .workspace .workspace-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
         min-block-size: 2.75rem;

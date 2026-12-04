@@ -1,14 +1,26 @@
 <dialog class="workspace-dialog workspace-media-picker" data-media-picker aria-labelledby="picker-title">
     <header class="workspace-dialog-header">
-        <h2 id="picker-title">Select media or demo</h2><p data-picker-placement></p>
+        <h2 id="picker-title">Choose media</h2><p data-picker-placement></p>
     </header>
     <div class="workspace-dialog-body">
-        <div class="workspace-picker-grid">
-            <div>
-                <div class="workspace-field"><label for="picker-search">Search choices</label><input id="picker-search" type="search"></div>
-                <div class="workspace-picker-choices" data-picker-choices></div>
+        <div class="workspace-picker-tools">
+            <div class="workspace-field"><label for="picker-search">Search media</label><input id="picker-search" type="search" placeholder="Search by title"></div>
+            <div class="workspace-field"><label for="picker-type">File type</label>
+                <select id="picker-type">
+                    <option value="">All types</option><option value="image">Images</option>
+                    <option value="video">Videos</option><option value="captions">Caption files</option>
+                </select>
             </div>
-            <div class="workspace-picker-preview" data-picker-preview></div>
+        </div>
+        <div class="workspace-picker-grid">
+            <section class="workspace-picker-pane" aria-label="Media results">
+                <p class="workspace-picker-count" data-picker-count role="status"></p>
+                <div class="workspace-picker-choices" data-picker-choices></div>
+            </section>
+            <section class="workspace-picker-pane" aria-label="Selection preview">
+                <div class="workspace-picker-preview" data-picker-preview></div>
+                <button type="button" class="workspace-control" data-picker-clear>Clear selection</button>
+            </section>
         </div>
         <details class="workspace-picker-upload" data-picker-upload hidden>
             <summary>Upload new media</summary>
