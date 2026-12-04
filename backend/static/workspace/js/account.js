@@ -1,51 +1,70 @@
-const accountTabList = document.querySelector("[data-account-tabs]");
+const previousNotificationsLink = document.querySelector('[data-account-section="notifications"]');
+if (location.hash === "#account-notifications" && previousNotificationsLink &&
+    !new URLSearchParams(location.search).has("section")) {
+    location.replace(previousNotificationsLink.href);
+}
 
-if (accountTabList) {
-    const tabs = Array.from(accountTabList.querySelectorAll("a"));
-    const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1)));
-    accountTabList.setAttribute("role", "tablist");
+const profilePhoto = document.querySelector("[data-profile-photo]");
+if (profilePhoto) {
+    const file = profilePhoto.querySelector("[data-photo-file]");
+    const image = profilePhoto.querySelector("[data-photo-image]");
+    const initials = profilePhoto.querySelector("[data-photo-initials]");
+    const clear = profilePhoto.querySelector("[data-photo-clear]");
+    const remove = profilePhoto.querySelector("[data-photo-remove]");
+    const undo = profilePhoto.querySelector("[data-photo-undo]");
+    const note = profilePhoto.querySelector("[data-photo-note]");
+    const existing = image.getAttribute("src");
+    let previewURL;
 
-    function selectAccountTab(index, { focus = false, updateLocation = false } = {}) {
-        for (const [position, tab] of tabs.entries()) {
-            const selected = index === position;
-            tab.setAttribute("aria-selected", String(selected));
-            tab.tabIndex = selected ? 0 : -1;
-            if (selected) tab.setAttribute("aria-current", "page");
-            else tab.removeAttribute("aria-current");
-            panels[position].hidden = !selected;
+    function updatePhoto() {
+        const selected = file.files[0];
+        const removed = clear?.checked;
+        const current = selected ? previewURL : (removed ? null : existing);
+        if (current) image.src = current;
+        else image.removeAttribute("src");
+        image.hidden = !current;
+        initials.hidden = Boolean(current);
+        remove.hidden = !existing || Boolean(selected || removed);
+        undo.hidden = !selected && !removed;
+        note.textContent = selected ? note.dataset.replace : (removed ? note.dataset.remove : "");
+        note.hidden = !note.textContent;
+    }
+
+    function releasePreview() {
+        if (previewURL) URL.revokeObjectURL(previewURL);
+        previewURL = undefined;
+    }
+
+    file.addEventListener("change", () => {
+        releasePreview();
+        if (file.files[0]) {
+            previewURL = URL.createObjectURL(file.files[0]);
+            if (clear) clear.checked = false;
         }
-        if (focus) tabs[index].focus();
-        if (updateLocation && location.hash !== tabs[index].hash) {
-            history.pushState(null, "", tabs[index].hash);
-        }
-    }
+        updatePhoto();
+    });
 
-    for (const [index, tab] of tabs.entries()) {
-        tab.setAttribute("role", "tab");
-        tab.setAttribute("aria-controls", panels[index].id);
-        panels[index].setAttribute("role", "tabpanel");
-        panels[index].setAttribute("aria-labelledby", tab.id);
-        tab.addEventListener("click", (event) => {
-            event.preventDefault();
-            selectAccountTab(index, { updateLocation: true });
-        });
-        tab.addEventListener("keydown", (event) => {
-            let next;
-            if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-            else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
-            else if (event.key === "Home") next = 0;
-            else if (event.key === "End") next = tabs.length - 1;
-            else return;
-            event.preventDefault();
-            selectAccountTab(next, { focus: true, updateLocation: true });
+    image.addEventListener("error", () => {
+        image.hidden = true;
+        initials.hidden = false;
+    });
+
+    if (clear) {
+        profilePhoto.querySelector("[data-photo-clear-fallback]").hidden = true;
+        remove.addEventListener("click", () => {
+            clear.checked = true;
+            updatePhoto();
+            undo.focus();
         });
     }
 
-    const locationTab = () => Math.max(0, tabs.findIndex((tab) => tab.hash === location.hash));
-    const errorTab = panels.findIndex((panel) => panel.querySelector("[data-form-errors]"));
-    selectAccountTab(errorTab < 0 ? locationTab() : errorTab);
-    if (errorTab >= 0) {
-        window.addEventListener("load", () => panels[errorTab].querySelector("[data-form-errors]").focus(), { once: true });
-    }
-    window.addEventListener("hashchange", () => selectAccountTab(locationTab()));
+    undo.addEventListener("click", () => {
+        file.value = "";
+        if (clear) clear.checked = false;
+        releasePreview();
+        updatePhoto();
+        file.focus();
+    });
+
+    updatePhoto();
 }

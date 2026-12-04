@@ -12,8 +12,7 @@
         </summary>
         <div class="workspace-popover-panel popover-end workspace-account-menu">
             <div class="workspace-account-menu-name">{{ request.user.get_full_name|default:request.user.get_username }}</div>
-            <a href="{% url 'wagtailadmin_account' %}#account-profile-details">{% include 'workspace/components/icons/icon.html' with icon='user' only %} Profile</a>
-            <a href="{% url 'wagtailadmin_account' %}"{% if request.resolver_match.url_name == 'wagtailadmin_account' %} aria-current="page"{% endif %}>{% include 'workspace/components/icons/icon.html' with icon='account' only %} Account</a>
+            <a href="{% url 'wagtailadmin_account' %}#account-profile-details"{% if request.resolver_match.url_name == 'wagtailadmin_account' %} aria-current="page"{% endif %}>{% include 'workspace/components/icons/icon.html' with icon='user' only %} Profile</a>
             {% include 'workspace/settings/navigation.html' %}
             {% include 'workspace/navigation/logout_button.html' %}
         </div>

@@ -134,7 +134,7 @@ class BrandScopeTests(TestCase):
         self.assertIsNotNone(footer.select_one(f'form[method="post"][action="{logout}"] use[href="#workspace-icon-log-out"]'))
         menu = document.select_one(".workspace-account-menu")
         self.assertEqual(menu.select_one(f'a[href="{account}#account-profile-details"]').get_text(strip=True), "Profile")
-        self.assertEqual(menu.select_one(f'a[href="{account}"]').get_text(strip=True), "Account")
+        self.assertIsNone(menu.select_one(f'a[href="{account}"]'))
         self.assertTrue(menu.find("a", href=reverse("workspace_brand_details", args=["automex"])))
 
         for brand, name in (("automex", "Automex"), ("infinity", "Infinity")):
@@ -233,8 +233,9 @@ class BrandScopeTests(TestCase):
         self.assertEqual(active.status_code, 302)
         response = self.client.get(account)
         self.assertContains(response, 'data-brand="infinity"')
-        self.assertContains(response, 'id="account-profile"')
-        self.assertContains(response, 'id="account-notifications"')
+        self.assertContains(response, 'id="account-profile-details"')
+        self.assertContains(response, 'href="/admin/account/?section=notifications"')
+        self.assertNotContains(response, 'name="password-old_password"')
         profile = UserProfile.get_for_user(self.owner)
         payload = {
             "name_email-first_name": "Account",
@@ -282,6 +283,85 @@ class BrandScopeTests(TestCase):
         self.client.force_login(self.staff["editor"])
         self.assertContains(self.client.get(account), 'data-brand="automex"')
         self.assertEqual(self.client.get(photo_url).status_code, 404)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        WAGTAILADMIN_BASE_URL="http://testserver",
+    )
+    def test_account_sections_save_independently_and_keep_their_route(self):
+        self.client.force_login(self.owner)
+        account = reverse("wagtailadmin_account")
+        profile = UserProfile.get_for_user(self.owner)
+        self.assertContains(self.client.get(account), "Sign-in ID")
+        preferences = reverse("wagtailadmin_account", query={"section": "preferences"})
+        security = reverse("wagtailadmin_account", query={"section": "security"})
+        notifications = reverse("wagtailadmin_account", query={"section": "notifications"})
+        original_notifications = (
+            profile.submitted_notifications, profile.rejected_notifications, profile.updated_comments_notifications,
+        )
+
+        self.assertRedirects(self.client.post(account, {
+            "account_section": "profile", "name_email-first_name": "Profile", "name_email-last_name": "Owner",
+            "name_email-email": "new-owner@example.test", "locale-current_time_zone": "Asia/Kabul",
+            "password-old_password": "wrong-test-password", "password-new_password1": "do-not-set-this",
+        }), account)
+        profile.refresh_from_db()
+        self.owner.refresh_from_db()
+        self.assertNotEqual(profile.current_time_zone, "Asia/Kabul")
+        self.assertTrue(self.owner.check_password("owner-test-password"))
+        self.assertEqual(self.owner.username, "owner")
+        self.assertEqual(self.owner.email, "new-owner@example.test")
+
+        page = self.client.get(preferences)
+        self.assertContains(page, 'data-account-section="preferences" aria-current="page"')
+        self.assertNotContains(page, 'name="name_email-email"')
+        self.assertRedirects(self.client.post(preferences, {
+            "account_section": "preferences", "locale-current_time_zone": "Asia/Kabul",
+            "theme-theme": profile.theme, "theme-contrast": profile.contrast, "theme-density": profile.density,
+            "name_email-email": "ignored@example.test",
+        }), preferences)
+        profile.refresh_from_db()
+        self.owner.refresh_from_db()
+        self.assertEqual(profile.current_time_zone, "Asia/Kabul")
+        self.assertEqual(self.owner.email, "new-owner@example.test")
+        self.assertEqual(original_notifications, (
+            profile.submitted_notifications, profile.rejected_notifications, profile.updated_comments_notifications,
+        ))
+
+        self.assertContains(self.client.post(security, {
+            "account_section": "security", "password-old_password": "owner-test-password",
+        }), 'href="#id_password-new_password1"')
+        invalid = self.client.post(security, {
+            "account_section": "security", "password-old_password": "wrong-test-password",
+            "password-new_password1": "scoped-test-password", "password-new_password2": "scoped-test-password",
+        })
+        self.assertContains(invalid, 'data-account-section="security" aria-current="page"')
+        self.assertContains(invalid, 'href="#id_password-old_password"')
+        self.assertRedirects(self.client.post(security, {
+            "account_section": "security", "password-old_password": "owner-test-password",
+            "password-new_password1": "scoped-test-password", "password-new_password2": "scoped-test-password",
+        }), security)
+        self.assertEqual(self.client.get(account).status_code, 200)
+
+        self.assertRedirects(self.client.post(notifications, {
+            "account_section": "notifications", "notifications-approved_notifications": "on",
+            "locale-current_time_zone": "Pacific/Auckland",
+        }), notifications)
+        profile.refresh_from_db()
+        self.assertTrue(profile.approved_notifications)
+        self.assertEqual(profile.current_time_zone, "Asia/Kabul")
+        self.assertEqual(self.client.post(account, {"account_section": "unknown"}).status_code, 404)
+
+        self.client.logout()
+        self.assertTrue(self.client.login(username="owner", password="scoped-test-password"))
+        self.client.logout()
+        self.client.post(reverse("wagtailadmin_password_reset"), {"email": "new-owner@example.test"})
+        self.assertEqual(mail.outbox[0].to, ["new-owner@example.test"])
+
+        self.client.force_login(self.staff["editor"])
+        self.assertNotContains(self.client.get(account), "Sign-in ID")
+        self.assertNotContains(self.client.get(account), 'data-account-section="notifications"')
+        self.assertEqual(self.client.post(notifications, {"account_section": "notifications"}).status_code, 404)
 
     def test_role_matrix(self):
         expected = {

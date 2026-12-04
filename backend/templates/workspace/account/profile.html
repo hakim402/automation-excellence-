@@ -1,65 +1,97 @@
 {% extends 'workspace/layouts/admin.html' %}
-{% load i18n static wagtailadmin_tags %}
-{% block title %}{{ page_title }} | Website Admin{% endblock %}
+{% load i18n static %}
+{% block title %}{{ account_section_title }} | Website Admin{% endblock %}
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'workspace/css/components/lists.css' %}">
     <link rel="stylesheet" href="{% static 'workspace/css/components/forms.css' %}">
-    <link rel="stylesheet" href="{% static 'workspace/css/features/account.css' %}">
+    <link rel="stylesheet" href="{% static 'workspace/css/features/account.css' %}?v=profile-sections">
     {{ media }}
-    <script defer src="{% static 'workspace/js/account.js' %}"></script>
+    <script defer src="{% static 'workspace/js/account.js' %}?v=profile-sections"></script>
 {% endblock %}
 {% block content %}
 <div class="workspace-account-page">
     <header class="workspace-form-header">
-        <h1 class="workspace-page-heading">{{ page_title }}</h1>
+        <h1 class="workspace-page-heading">{% translate 'My profile' %}</h1>
     </header>
-    <form class="workspace-form workspace-account-form" method="post" action="{% url 'wagtailadmin_account' %}" enctype="multipart/form-data" novalidate data-pending>
+    <nav class="workspace-account-sections" aria-label="{% translate 'Account sections' %}">
+        {% for key, label, href in account_sections %}
+            <a href="{{ href }}" data-account-section="{{ key }}"{% if key == account_section %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <form class="workspace-form workspace-account-form" method="post" action="{{ account_form_url }}"{% if account_section == 'profile' %} enctype="multipart/form-data"{% endif %} novalidate data-pending>
         {% csrf_token %}
-        {% if panels_by_tab|length > 1 or menu_items %}
-            <nav class="workspace-glass website-pages-tabs" aria-label="{% translate 'Account sections' %}" data-account-tabs>
-                {% for tab in panels_by_tab.keys %}
-                    <a id="account-link-{{ tab.name|cautious_slugify }}" href="#account-{{ tab.name|cautious_slugify }}">{{ tab.title }}</a>
+        <input type="hidden" name="account_section" value="{{ account_section }}">
+        {% if account_section == 'profile' %}
+            <section id="account-profile-details" class="workspace-glass workspace-form-panel workspace-profile-card" aria-labelledby="profile-details-heading">
+                <h2 id="profile-details-heading">{% translate 'Personal details' %}</h2>
+                {% for panel, form in account_forms %}
+                    {% include 'workspace/components/forms/errors.html' with form=form only %}
                 {% endfor %}
-                {% if menu_items %}<a id="account-link-actions" href="#account-actions">{% translate 'More actions' %}</a>{% endif %}
-            </nav>
-        {% endif %}
-        {% for tab, panels in panels_by_tab.items %}
-            <div id="account-{{ tab.name|cautious_slugify }}" class="workspace-panel-stack" data-account-panel>
-                {% for panel, form in panels %}
-                    <section class="workspace-glass workspace-form-panel"{% if panel.name == 'name_email' %} id="account-profile-details"{% endif %}>
-                        <h2>{{ panel.title }}</h2>
+                <div class="workspace-profile-details">
+                    {% for panel, form in account_forms %}
+                        {% if panel.name == 'avatar' %}
+                            {% include 'workspace/account/photo.html' with field=form.avatar request=request only %}
+                        {% endif %}
+                    {% endfor %}
+                    <div class="workspace-form-fields workspace-account-fields">
+                        {% for panel, form in account_forms %}
+                            {% if panel.name != 'avatar' %}
+                                {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+                                {% for field in form.visible_fields %}
+                                    {% include 'workspace/components/forms/field.html' with field=field only %}
+                                {% endfor %}
+                                {% if not form %}{{ panel.render }}{% endif %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if account_sign_in %}
+                            <dl class="workspace-account-sign-in"><dt>{% translate 'Sign-in ID' %}</dt><dd><bdi dir="auto">{{ account_sign_in }}</bdi></dd></dl>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        {% else %}
+            <div id="account-{{ account_section }}" class="workspace-panel-stack">
+                {% for panel, form in account_forms %}
+                    <section class="workspace-glass workspace-form-panel">
+                        {% if panel.name == 'locale' %}<h2>{% translate 'Language and time zone' %}</h2>
+                        {% elif panel.name == 'theme' %}<h2>{% translate 'Appearance' %}</h2>
+                        {% elif panel.name == 'password' %}<h2>{% translate 'Change password' %}</h2>
+                        {% elif panel.name == 'notifications' %}<h2>{% translate 'Editorial notifications' %}</h2>
+                        {% else %}<h2>{{ panel.title }}</h2>{% endif %}
+                        {% if panel.name == 'notifications' %}<p class="workspace-form-muted">{% translate 'Choose which emails to receive about page reviews and comments.' %}</p>{% endif %}
                         {% if panel.help_text %}<p class="workspace-form-muted">{{ panel.help_text }}</p>{% endif %}
                         {% if form %}
                             {% include 'workspace/components/forms/errors.html' with form=form only %}
-                            {% if panel.name == 'avatar' %}
-                                {% include 'workspace/account/photo.html' with field=form.avatar request=request only %}
-                            {% else %}
-                                <div class="workspace-form-fields workspace-account-fields">
-                                    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
-                                    {% for field in form.visible_fields %}
-                                        {% include 'workspace/components/forms/field.html' with field=field only %}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
+                            <div class="workspace-form-fields workspace-account-fields">
+                                {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+                                {% for field in form.visible_fields %}
+                                    {% include 'workspace/components/forms/field.html' with field=field only %}
+                                {% endfor %}
+                            </div>
                         {% else %}
                             {{ panel.render }}
                         {% endif %}
                     </section>
                 {% endfor %}
             </div>
-        {% endfor %}
-        {% if menu_items %}
-            <div id="account-actions" class="workspace-glass workspace-form-panel" data-account-panel>
-                <h2>{% translate 'More actions' %}</h2>
-                <ul class="workspace-activity">
-                    {% for item in menu_items %}<li><a href="{{ item.url }}">{{ item.label }}</a><small>{{ item.help_text }}</small></li>{% endfor %}
-                </ul>
-            </div>
         {% endif %}
-        <div class="workspace-form-actions">
+        <div class="workspace-form-actions workspace-account-actions">
             <span class="pending" role="status" hidden>{{ submit_button_active_label }}</span>
-            <button class="workspace-primary" type="submit">{% translate 'Save changes' %}</button>
+            <button class="workspace-primary" type="submit">
+                {% if account_section == 'profile' %}{% translate 'Save profile' %}
+                {% elif account_section == 'preferences' %}{% translate 'Save preferences' %}
+                {% elif account_section == 'security' %}{% translate 'Change password' %}
+                {% elif account_section == 'notifications' %}{% translate 'Save notifications' %}
+                {% else %}{% translate 'Save changes' %}{% endif %}
+            </button>
         </div>
     </form>
+    {% if menu_items %}
+        <section class="workspace-glass workspace-form-panel workspace-account-extra">
+            <h2>{% translate 'More account actions' %}</h2>
+            <ul class="workspace-activity">
+                {% for item in menu_items %}<li><a href="{{ item.url }}">{{ item.label }}</a><small>{{ item.help_text }}</small></li>{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 </div>
 {% endblock %}
